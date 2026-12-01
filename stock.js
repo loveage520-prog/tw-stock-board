@@ -207,12 +207,12 @@
       '<div class="card"><div class="rv-head"><h2>大盤本益比河流圖 <small>每週一點，' + P.date.slice(0, 4) + "/" + P.date.slice(4, 6) + "/" + P.date.slice(6) + ' 資料</small></h2><span class="sp"></span>' + segR + "</div>" +
       '<div class="rv-tip" id="peTip">在圖上移動可查看每一週的數值</div><div id="peMk"></div>' + legend() + "</div></div>";
     // 選股排行
-    var all = Object.keys(PE).filter(function (c) { return PE[c][0] != null; }), liq = function (c) { return Q[c] && Q[c].a >= 0.5; };
-    var pos = function (c) { return posOf(c, "pe", r); };
+    var all = Object.keys(PE).filter(function (c) { return PE[c][0] != null && PE[c][0] <= 100; }), liq = function (c) { return Q[c] && Q[c].a >= 0.5; };
+    var pos = function (c) { var p = posOf(c, "pe", r); return p != null && Math.abs(p) <= 5 ? p : null; };  // 位階超過 ±5 多半是獲利驟變，不列入排行
     var lists = [
-      ["位階最便宜", "有獲利、今日成交值 0.5 億以上", all.filter(function (c) { return liq(c) && pos(c) != null; }).sort(function (a, b) { return pos(a) - pos(b); })],
-      ["位階最昂貴", "有獲利、今日成交值 0.5 億以上", all.filter(function (c) { return liq(c) && pos(c) != null; }).sort(function (a, b) { return pos(b) - pos(a); })],
-      ["殖利率最高", "有獲利、今日成交值 0.5 億以上", all.filter(function (c) { return liq(c) && PE[c][2] != null; }).sort(function (a, b) { return PE[b][2] - PE[a][2]; })],
+      ["位階最便宜", "有獲利、本益比 100 倍以下、成交值 0.5 億以上", all.filter(function (c) { return liq(c) && pos(c) != null; }).sort(function (a, b) { return pos(a) - pos(b); })],
+      ["位階最昂貴", "有獲利、本益比 100 倍以下、成交值 0.5 億以上", all.filter(function (c) { return liq(c) && pos(c) != null; }).sort(function (a, b) { return pos(b) - pos(a); })],
+      ["殖利率最高", "有獲利、成交值 0.5 億以上（排除 15% 以上的特殊配息）", all.filter(function (c) { return liq(c) && PE[c][2] != null && PE[c][2] <= 15; }).sort(function (a, b) { return PE[b][2] - PE[a][2]; })],
       ["成交值前十的位階", "今日資金最集中的股票", Object.keys(Q).sort(function (a, b) { return Q[b].a - Q[a].a; })]
     ];
     html += '<div class="pe-rank">' + lists.map(function (L, li) {
