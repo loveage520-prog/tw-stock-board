@@ -152,6 +152,8 @@ def backfill(src: Src, h: dict, budget: int) -> int:
                 if got:
                     add_day(h, d, got)
                     log.info("  補 %s：上市 %d、上櫃 %d 檔", d, len(got["tw"]), len(got["otc"]))
+                    if len(h["days"]) % 20 == 0:  # 途中先存檔，工作逾時也不會白抓
+                        save_hist(h)
                     break
             if not got:
                 tried.add(f"{fri:%Y%m%d}")
