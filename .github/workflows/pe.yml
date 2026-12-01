@@ -31,5 +31,10 @@ jobs:
           mkdir -p kline_out
           git fetch -q --depth 1 origin kline && git archive FETCH_HEAD | tar -x -C kline_out || true
       - run: python pe_hist.py --backfill ${{ inputs.weeks }}
-      - run: bash cloud/git_push_dir.sh kline_out kline
-      - run: bash cloud/data_push_part.sh "pe" ""
+        timeout-minutes: 55
+      - if: always()
+        run: python pe_hist.py --build-only
+      - if: always()
+        run: bash cloud/git_push_dir.sh kline_out kline
+      - if: always()
+        run: bash cloud/data_push_part.sh "pe" ""
