@@ -232,7 +232,7 @@ def build(h: dict, names: dict) -> None:
         pbs = [x[1] if x else None for x in ser]
         a5, a3 = stats(pes), stats(pes[-len(d3):])
         b5, b3 = stats(pbs), stats(pbs[-len(d3):])
-        s_out[c] = [pe, pb, dy, pos(pe, a5), pos(pe, a3), pos(pb, b5), pos(pb, b3)]
+        s_out[c] = [pe, pb, dy, pos(pe, a5), pos(pe, a3), pos(pb, b5), pos(pb, b3), names.get(c, "")]
         eps = [r2(x[3] / x[0]) if x and x[0] and x[3] else None for x in ser]
         f = {"c": c, "n": names.get(c, ""), "d": d5, "pe": pes, "pb": pbs, "eps": eps, "dy": dy,
              "st": {"pe5": [r2(x) for x in a5[:2]] if a5 else None, "pe3": [r2(x) for x in a3[:2]] if a3 else None,
@@ -240,7 +240,7 @@ def build(h: dict, names: dict) -> None:
              "rev": rev.get(c, [])}
         (KOUT / f"f_{c}.json").write_text(json.dumps(f, ensure_ascii=False, separators=(",", ":")), "utf-8")
     web = {"t": f"{datetime.now():%Y-%m-%d %H:%M}", "date": last, "weeks": len(d5), "mkt": mkt,
-           "cols": ["pe", "pb", "dy", "pe5", "pe3", "pb5", "pb3"], "s": s_out}
+           "cols": ["pe", "pb", "dy", "pe5", "pe3", "pb5", "pb3", "n"], "s": s_out}
     (OUT / "web.json").write_text(json.dumps(web, ensure_ascii=False, separators=(",", ":")), "utf-8")
     log.info("本益比位階：%s，%d 週，%d 檔；大盤本益比 %s（5 年位階 %s）", last, len(d5), len(s_out), mkt["now"], mkt["pos5"])
 

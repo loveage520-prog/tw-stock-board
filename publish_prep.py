@@ -183,6 +183,33 @@ ICONS = {  # 導覽圖示（線條）
 PAGES = [("pulse", URL_PULSE, "盤中脈動", "盤中"), ("flow", URL_FLOW, "盤後資金流向", "盤後"), ("chain", "chain.html", "產業鏈地圖", "產業鏈"), ("ai", "ai.html", "AI 營收", "AI營收")]
 
 
+def index_now() -> dict:
+    """加權、櫃買最新值（盤中紀錄 pulse_*.csv）：{"TAIEX": [指數, 漲跌幅, "12/01 13:30", "2026-12-01"], "OTC": [...]}"""
+    from pathlib import Path
+    import csv
+    base = Path(__file__).resolve().parent / "pulse_data"
+    fs = sorted(f for f in base.glob("pulse_2*.csv") if "_demo" not in f.name)
+
+    def last(f):
+        rows = [r for r in csv.DictReader(open(f, encoding="utf-8-sig")) if r.get("taiex")]
+        return rows[-1] if rows else None
+    try:
+        cur = last(fs[-1]) if fs else None
+        prev = next((last(f) for f in reversed(fs[:-1]) if last(f)), None)
+    except Exception:  # noqa: BLE001
+        return {}
+    if not cur:
+        return {}
+    d = fs[-1].stem.split("_")[1]
+    out = {}
+    for k, col in (("TAIEX", "taiex"), ("OTC", "otc")):
+        v = float(cur[col]) if cur.get(col) else None
+        pv = float(prev[col]) if prev and prev.get(col) else None
+        if v:
+            out[k] = [v, (v / pv - 1) if pv else None, f"{d[4:6]}/{d[6:]} {cur['time']}", f"{d[:4]}-{d[4:6]}-{d[6:]}"]
+    return out
+
+
 def ticker() -> str:
     """頂部指數報價帶：台股（盤中紀錄）＋美股（最近一次美股資料）"""
     from pathlib import Path
@@ -278,12 +305,20 @@ def mk_js(default: str) -> str:
 """.replace("__DEF__", default)
 
 
+TW_VIEWS = ('<div class="tw-views"><div class="tw-vin" role="tablist" aria-label="台股盤中">'
+            '<button data-twv="pulse" class="on" role="tab">盤中脈動</button>'
+            '<button data-twv="pe" role="tab">本益比位階</button>'
+            '<button data-twv="stock" role="tab">個股・大盤</button></div></div>\n')
+
+
 def embed_pulse_us(h: str, frag: str) -> str:
-    """盤中脈動頁：最上層加「台股／美股」切換，美股盤中放在美股畫面"""
+    """盤中脈動頁：最上層加「台股／美股」切換，美股盤中放在美股畫面；台股畫面再分「盤中脈動｜本益比位階｜個股・大盤」"""
     assert "<main>" in h and "</main>" in h, "盤中脈動頁面的結構變了"
-    h = h.replace("<main>", mk_nav("pulse") + '<div id="mkTw">\n<main>', 1)
+    h = h.replace("<main>", mk_nav("pulse") + '<div id="mkTw">\n' + TW_VIEWS + '<div data-twview="pulse">\n<main>', 1)
     i = h.rfind("</main>") + len("</main>")
-    h = h[:i] + '\n</div>\n<div id="mkUs" class="mk-us" hidden>\n<h1>美股盤中脈動</h1>\n' + frag + "\n</div>\n" + h[i:]
+    h = (h[:i] + '\n</div>\n<div data-twview="pe" hidden><div id="wsPE"><div class="ws"><div class="card loading">載入中…</div></div></div></div>\n'
+         '<div data-twview="stock" hidden><div id="wsStock"><div class="ws"><div class="card loading">載入中…</div></div></div></div>\n'
+         '</div>\n<div id="mkUs" class="mk-us" hidden>\n<h1>美股盤中脈動</h1>\n' + frag + "\n</div>\n" + h[i:])
     return h + mk_js("time")
 
 

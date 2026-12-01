@@ -23,6 +23,8 @@ STEPS = [
     ("融資借券營收期權", ["extra_board.py"]),
     ("主動式 ETF 持股", ["etf_board.py"]),
     ("AI 營收與 EPS", ["ai_fin.py"]),
+    ("本益比位階", ["pe_hist.py"]),
+    ("個股新聞", ["stock_news.py"]),
     ("個股日 K 線（技術線圖用）", ["kline.py"]),
 ]
 

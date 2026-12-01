@@ -69,7 +69,22 @@ PULSE_ICON = ('<link rel="icon" type="image/png" sizes="32x32" href="icons/pulse
               '<meta name="apple-mobile-web-app-title" content="盤中脈動">\n'
               '<meta name="theme-color" content="#111113">\n<title>盤中脈動</title>\n')
 prep("pulse", "dashboard.html", [frag("market_board_fragment.html"), frag("us_live_fragment.html")], "pulse.html",
-     '<meta http-equiv="refresh" content="300">\n' + PULSE_ICON)
+     '<meta http-equiv="refresh" content="300">\n' + PULSE_ICON + '<link rel="stylesheet" href="ws.css">\n<script src="stock.js" defer></script>\n')
+# 個股・大盤、本益比位階分頁用的資料（stock.js 讀取）
+WS = SITE / "ws"
+WS.mkdir(exist_ok=True)
+for src_, dst in (("pulse_data/board/live.json", "live.json"), ("pulse_data/pe/web.json", "pe.json"), ("pulse_data/snews/idx.json", "news.json")):
+    if (BASE / src_).exists():
+        shutil.copyfile(BASE / src_, WS / dst)
+try:
+    import yaml
+    cfg = yaml.safe_load((BASE / "pulse_config.yaml").read_text("utf-8")) or {}
+    (WS / "groups.json").write_text(json.dumps({"custom": {k: [str(x) for x in v] for k, v in (cfg.get("groups") or {}).items()}}, ensure_ascii=False), "utf-8")
+except Exception as e:  # noqa: BLE001
+    print("族群設定讀取失敗：", e)
+sys.path.insert(0, str(BASE))
+import publish_prep as _pp  # noqa: E402
+(WS / "idx.json").write_text(json.dumps(_pp.index_now(), ensure_ascii=False), "utf-8")
 (SITE / "icons").mkdir(exist_ok=True)
 for f in (BASE / "cloud" / "icons").glob("*.png"):
     shutil.copyfile(f, SITE / "icons" / f.name)
@@ -85,6 +100,8 @@ for f in (BASE / "cloud" / "icons").glob("*.png"):
               {"src": "icons/pulse2-512.png", "sizes": "512x512", "type": "image/png"}]}, ensure_ascii=False), "utf-8")
 shutil.copyfile(BASE / "kchart.js", SITE / "kchart.js")
 shutil.copyfile(BASE / "cloud" / "ds.css", SITE / "ds.css")
+shutil.copyfile(BASE / "cloud" / "ws.css", SITE / "ws.css")
+shutil.copyfile(BASE / "stock.js", SITE / "stock.js")
 # 產業鏈地圖（靜態內容，資料在 chain_data.json）
 sys.path.insert(0, str(BASE))
 import publish_prep  # noqa: E402  （SITE_LINKS=1 已設定，頁面連結為相對路徑）

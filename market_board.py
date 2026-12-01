@@ -141,6 +141,7 @@ class Mis:
 
 
 LAST_PX: dict[str, float] = {}  # 盤中連續掃描時記住每檔最後一次有效價格
+BOOK: dict[str, list] = {}  # 最佳五檔：{代號: [賣價5, 賣量5, 買價5, 買量5]}（個股頁用）
 
 
 def scan_intraday(uni: dict[str, dict]) -> dict:
@@ -177,6 +178,11 @@ def scan_intraday(uni: dict[str, dict]) -> dict:
         touched_up = ok(up) and ok(h) and h >= up - 1e-9 and not at_up
         touched_dn = ok(dn) and ok(l) and l <= dn + 1e-9 and not at_dn
         mkt = {"tse": "上市", "otc": "上櫃"}.get(m.get("ex", ""))
+        try:
+            nums = lambda k: [fnum(x) for x in str(m.get(k, "")).split("_") if x]  # noqa: E731
+            BOOK[c] = [[round(x, 2) for x in nums("a")], [int(x) for x in nums("f")], [round(x, 2) for x in nums("b")], [int(x) for x in nums("g")]]
+        except (TypeError, ValueError):
+            pass
         rows.append(row(c, uni[c], z, ref, amt, v, at_up, at_dn, lock_up, lock_dn, touched_up, touched_dn, mkt))
         rows[-1].update({"o": o if pos(o) else None, "h": h if pos(h) else None, "l": l if pos(l) else None})  # 技術線圖補今天 K 棒用
     log.info("全市場掃描 %d 檔，耗時 %.0f 秒", len(rows), time.time() - t0)
@@ -236,6 +242,7 @@ def parse_twse(js: dict, uni: dict) -> tuple[list[dict], dict]:
                 if not ok(amt) or amt <= 0:
                     continue
                 rows.append(row(c, uni[c], z, ref, amt, vol, z >= up - 1e-9, z <= dn + 1e-9, mkt="上市"))
+                rows[-1].update({k: (fnum(r[ix[f]]) if f in ix and ok(fnum(r[ix[f]])) else None) for k, f in (("o", "開盤價"), ("h", "最高價"), ("l", "最低價"))})
     return rows, official
 
 
@@ -275,6 +282,7 @@ def tpex_daily(d: date, uni: dict) -> list[dict] | None:
         ref = z - (chg if ok(chg) else 0)
         up, dn = limit_prices(ref) if ref > 0 else (math.nan, math.nan)
         rows.append(row(c, uni[c], z, ref, amt, vol / 1000 if ok(vol) else 0, z >= up - 1e-9, z <= dn + 1e-9, mkt="上櫃"))
+        rows[-1].update({k: (fnum(pick(x, *fs)) if ok(fnum(pick(x, *fs))) else None) for k, fs in (("o", ("Open", "開盤")), ("h", ("High", "最高")), ("l", ("Low", "最低")))})
     return rows
 
 
@@ -348,6 +356,11 @@ def save(res: dict) -> None:
     (OUT_DIR / "latest.json").write_text(json.dumps({k: v for k, v in res.items() if k != "rows"}, ensure_ascii=False), "utf-8")
     for old in sorted(OUT_DIR.glob("board_*.json"))[:-20]:
         old.unlink(missing_ok=True)
+    # 個股頁用：全市場即時報價（每 5 分鐘）＋最佳五檔
+    live = {"t": res["at"], "d": res["date"], "mode": res["mode"], "cols": ["c", "n", "m", "i", "p", "ch", "o", "h", "l", "v", "a"],
+            "r": [[r["c"], r["n"], r["m"], r["i"], r["p"], r["ch"], r.get("o"), r.get("h"), r.get("l"), r["v"], r["a"]] for r in res.get("rows", [])],
+            "book": BOOK if res["mode"] != "收盤" else {}}
+    (OUT_DIR / "live.json").write_text(json.dumps(live, ensure_ascii=False, separators=(",", ":")), "utf-8")
     page = {k: v for k, v in res.items() if k != "rows"}
     tpl = (BASE / "market_board_template.html").read_text("utf-8")
     frag = tpl.replace("/*__DATA__*/null", json.dumps(page, ensure_ascii=False))

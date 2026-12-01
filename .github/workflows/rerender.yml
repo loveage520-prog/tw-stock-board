@@ -19,5 +19,6 @@ jobs:
       - run: pip install -r requirements.txt
       - run: bash cloud/data_pull.sh
       - run: python cloud/rerender.py
+      - run: python stock_news.py || true
       - run: python cloud/build_site.py && bash cloud/git_push_dir.sh site gh-pages
-      - run: bash cloud/data_push_part.sh "" "market_board_fragment.html post_board_fragment.html extra_board_fragment.html etf_board_fragment.html us_live_fragment.html us_flow_fragment.html morning_fragment.html"
+      - run: bash cloud/data_push_part.sh "snews" "market_board_fragment.html post_board_fragment.html extra_board_fragment.html etf_board_fragment.html us_live_fragment.html us_flow_fragment.html morning_fragment.html"
