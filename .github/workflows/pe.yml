@@ -1,0 +1,35 @@
+name: 本益比位階（補歷史／手動更新）
+on:
+  workflow_dispatch:
+    inputs:
+      weeks:
+        description: "這次最多補幾週"
+        default: "300"
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    concurrency:
+      group: pe
+      cancel-in-progress: false
+    env:
+      TZ: Asia/Taipei
+      PYTHONIOENCODING: utf-8
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: bash cloud/data_pull.sh
+      - name: 取回現有日 K（只加上本益比檔，不洗掉 K 線）
+        run: |
+          mkdir -p kline_out
+          git fetch -q --depth 1 origin kline && git archive FETCH_HEAD | tar -x -C kline_out || true
+      - run: python pe_hist.py --backfill ${{ inputs.weeks }}
+      - run: bash cloud/git_push_dir.sh kline_out kline
+      - run: bash cloud/data_push_part.sh "pe" ""
