@@ -234,7 +234,7 @@
   /* ================= 個股・大盤分頁 ================= */
   function groupRows(codes, gch) {
     codes = codes.slice().sort(function (a, b) { return ((Q[b] && Q[b].a) || 0) - ((Q[a] && Q[a].a) || 0); });
-    return '<table class="mt"><thead><tr><th>股票</th><th>股價</th><th>漲跌幅</th>' + (gch != null ? "<th>相對族群</th>" : "") + "<th>位階</th></tr></thead><tbody>" + codes.map(function (c) {
+    return '<table class="mt"><thead><tr><th>股票</th><th>股價</th><th>漲跌幅</th>' + (gch != null ? "<th>相對</th>" : "") + "<th>位階</th></tr></thead><tbody>" + codes.map(function (c) {
       var q = Q[c] || {}, rel = gch != null && q.ch != null ? q.ch - gch : null;
       return '<tr data-sc="' + c + '" class="' + (S.code === c ? "on" : "") + '"><td><b>' + esc(nameOf(c)) + "</b><small>" + c + "</small></td><td>" + fmt(q.p, pd(q.p || 0)) + '</td><td class="' + cls(q.ch) + '">' + pct(q.ch) + "</td>" +
         (gch != null ? '<td class="' + cls(rel) + '">' + pct(rel) + "</td>" : "") + "<td>" + badge(posOf(c, "pe", 5), true) + "</td></tr>";
