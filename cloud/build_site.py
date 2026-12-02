@@ -14,6 +14,9 @@ import sys
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent.parent
+# 常駐工作（盤中、美股）裡的 sync_site_src.sh 是啟動當時的版本：用剛抓到的 main 把它自己也換成最新版
+if os.environ.get("GITHUB_ACTIONS"):
+    subprocess.run(["git", "checkout", "-q", "FETCH_HEAD", "--", "cloud/sync_site_src.sh"], cwd=BASE, capture_output=True)
 SITE = BASE / "site"
 SITE.mkdir(exist_ok=True)
 os.environ["SITE_LINKS"] = "1"
