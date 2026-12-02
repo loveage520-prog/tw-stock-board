@@ -160,10 +160,17 @@ def scan_intraday(uni: dict[str, dict]) -> dict:
         o, h, l, z = (x if pos(x) else math.nan for x in (o, h, l, z))
         bids = [x for x in (fnum(x) for x in str(m.get("b", "")).split("_") if x) if pos(x)]
         asks = [x for x in (fnum(x) for x in str(m.get("a", "")).split("_") if x) if pos(x)]
-        if not pos(z):  # 這 5 秒沒有成交：用上次成交價／最佳買賣價中間／開盤價代替
-            z = LAST_PX.get(c, math.nan)
+        if not pos(z):  # 這 5 秒沒有成交：用最近一筆成交價（pz）／上次掃描價，並限制在目前最佳買賣價之間
+            z = fnum(m.get("pz"))
+            if not pos(z):
+                z = LAST_PX.get(c, math.nan)
             if not pos(z):
                 z = (bids[0] + asks[0]) / 2 if bids and asks else (bids or asks or [o])[0]
+            # 漲停打開後，舊的漲停價不能再沿用：成交價不會高於最佳賣價、低於最佳買價
+            if asks and pos(z):
+                z = min(z, asks[0])
+            if bids and pos(z):
+                z = max(z, bids[0])
             if pos(z) and pos(h) and pos(l):
                 z = min(max(z, l), h)  # 不會超出今天的高低點
         if not pos(z) or not ok(ref) or not ok(v) or v <= 0:
@@ -318,6 +325,14 @@ def scan_close(uni: dict, d: date) -> dict:
 # -----------------------------------------------------------------------------
 def build(rows: list[dict], d: date, mode: str, at: str, amount_note: str, official: dict | None) -> dict:
     total = sum(r["a"] for r in rows)
+    try:  # 本益比位階（pe_hist.py 每天盤後產生）：pe＝本益比、pv＝5 年位階
+        pe = json.loads((BASE / "pulse_data" / "pe" / "web.json").read_text("utf-8"))["s"]
+        for r in rows:
+            x = pe.get(r["c"])
+            if x:
+                r["pe"], r["pv"] = x[0], x[3]
+    except (OSError, ValueError, KeyError):
+        pass
     top = sorted(rows, key=lambda r: -r["a"])[:TOP_N]
     for i, r in enumerate(top, 1):
         r["rk"] = i

@@ -5,6 +5,14 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 if git fetch -q --depth 1 origin main 2>/dev/null; then
+  # 全市場掃描程式在盤中是常駐的：main 上的版本改了就換成新版重新啟動（修正錯誤不用等到隔天）
+  old_mb="$(cat market_board.py market_board_template.html 2>/dev/null | md5sum)"
+  git checkout -q FETCH_HEAD -- market_board.py market_board_template.html 2>/dev/null || true
+  if [ "$old_mb" != "$(cat market_board.py market_board_template.html | md5sum)" ] && pgrep -f "market_board.py --auto" >/dev/null; then
+    pkill -f "market_board.py --auto"; sleep 2
+    nohup setsid python market_board.py --auto >> market_board_restart.log 2>&1 &
+    echo "$(date '+%H:%M') 全市場掃描已換成新版"
+  fi
   for f in cloud/build_site.py publish_prep.py kchart.js stock.js stock_news.py cloud/ws.css cloud/ds.css chain_data.json chain_template.html ai_template.html cloud/icons; do
     git checkout -q FETCH_HEAD -- "$f" 2>/dev/null || true
   done

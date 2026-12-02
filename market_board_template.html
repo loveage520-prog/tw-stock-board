@@ -55,6 +55,11 @@
 #mb .code{color:var(--mb-muted);font-family:ui-monospace,Consolas,monospace;font-size:12px;margin-left:6px}
 #mb .mk{font-size:11px;padding:0 5px;border-radius:4px;background:var(--mb-soft);color:var(--mb-muted)}
 #mb .st{font-size:11px;padding:1px 6px;border-radius:4px;font-weight:600}
+#mb td.pvc,#mb th.pvc{text-align:center;white-space:nowrap}
+#mb .pv{display:inline-block;border:1px solid currentColor;border-radius:6px;padding:1px 6px;font-size:12px;font-weight:700;white-space:nowrap}
+#mb .pv.v1{color:#3E78B2;background:#E5EEF8}#mb .pv.v2{color:#2E8A82;background:#E2F3F1}#mb .pv.v3{color:#9C8420;background:#F5F0DC}
+#mb .pv.v4{color:#C56E22;background:#FAEBDD}#mb .pv.v5{color:#B4405A;background:#F7E3E8}#mb .pv.v0{color:var(--mb-muted,#888);border-color:transparent}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #mb .pv.v1{color:#6FA6E0;background:#1C2B3E}:root:not([data-theme="light"]) #mb .pv.v2{color:#5CC7BC;background:#183330}:root:not([data-theme="light"]) #mb .pv.v3{color:#D9C25A;background:#322D18}:root:not([data-theme="light"]) #mb .pv.v4{color:#F0A055;background:#3A2918}:root:not([data-theme="light"]) #mb .pv.v5{color:#E8728C;background:#3A1E28}}
 #mb .st.U{background:var(--mb-up-bg);color:var(--mb-up)}#mb .st.D{background:var(--mb-down-bg);color:var(--mb-down)}#mb .st.o{background:var(--mb-soft);color:var(--mb-warn)}
 #mb .amt{display:flex;align-items:center;justify-content:flex-end;gap:6px}
 #mb .amt i{display:block;height:6px;border-radius:3px;background:var(--mb-accent);opacity:.35}
@@ -148,17 +153,22 @@ function status(r){
   if (r.TD) return `<span class="st o">跌停打開</span>`;
   return "";
 }
+function pev(r){  // 本益比位階：5 年平均 ±0.5／±1.5 個標準差分五段
+  if (r.pv == null) return r.pe === null ? `<span class="pv v0">虧損</span>` : `<span class="pv v0">—</span>`;
+  const b = r.pv < -1.5 ? ["v1", "便宜"] : r.pv < -0.5 ? ["v2", "偏低"] : r.pv < 0.5 ? ["v3", "合理"] : r.pv < 1.5 ? ["v4", "偏高"] : ["v5", "昂貴"];
+  return `<span class="pv ${b[0]}" title="本益比 ${r.pe}，5 年位階 ${r.pv}">${b[1]} ${r.pv > 0 ? "+" : ""}${r.pv.toFixed(1)}</span>`;
+}
 function render(){
   document.querySelectorAll("#mb-tabs .mb-tab").forEach(b => b.classList.toggle("on", b.dataset.v === view));
   $("mb-tab-O").hidden = !live;
   $("mb-desc").textContent = DESC[view];
   const rows = list(), mx = Math.max(...rows.map(r => r.a), 0.01);
   if (!rows.length){ $("mb-body").innerHTML = `<div class="mb-empty">目前沒有符合的股票</div>`; return; }
-  $("mb-body").innerHTML = `<table><thead><tr><th class="n">#</th><th>名稱</th><th class="ind">產業</th><th class="n px">價格</th><th class="n">漲跌</th><th class="n">成交值(億)</th><th class="stc">狀態</th></tr></thead><tbody>
+  $("mb-body").innerHTML = `<table><thead><tr><th class="n">#</th><th>名稱</th><th class="ind">產業</th><th class="n px">價格</th><th class="n">漲跌</th><th class="n">成交值(億)</th><th class="pvc">本益比位階</th><th class="stc">狀態</th></tr></thead><tbody>
   ${rows.map((r, i) => `<tr data-k="${r.c}" data-kn="${esc(r.n)}" data-km="${esc(r.m)}"${B.mode === "盤中" ? ` data-kp="${r.p}" data-kv="${r.v}"${r.o ? ` data-ko="${r.o}" data-kh="${r.h}" data-kl="${r.l}"` : ""}` : ""}><td class="rk">${view === "top" ? r.rk : i + 1}</td>
     <td>${esc(r.n)}<span class="code">${r.c}</span> <span class="mk">${r.m}</span> <span class="sti">${status(r)}</span></td>
     <td class="ind">${esc(r.i)}</td><td class="n px">${pxf(r.p)}</td><td class="n ${cls(r.ch)}">${pct(r.ch)}</td>
-    <td class="n"><span class="amt"><i style="width:${Math.max(r.a / mx * 60, 2)}px"></i>${yi(r.a)}</span></td><td class="stc">${status(r)}</td></tr>`).join("")}
+    <td class="n"><span class="amt"><i style="width:${Math.max(r.a / mx * 60, 2)}px"></i>${yi(r.a)}</span></td><td class="pvc">${pev(r)}</td><td class="stc">${status(r)}</td></tr>`).join("")}
   </tbody></table>`;
 }
 document.querySelectorAll("#mb-tabs .mb-tab").forEach(b => b.onclick = () => { view = b.dataset.v; render(); });
