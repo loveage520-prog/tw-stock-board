@@ -403,8 +403,10 @@
     var root = document.getElementById(v === "pe" ? "wsPE" : "wsStock");
     ready.then(function () { if (!rendered[v]) { rendered[v] = 1; (v === "pe" ? renderPE : renderStockShell)(root); } });
   }
+  // 網址 # 可以被任何人改：代號只接受英數字，避免把惡意字串塞進畫面（XSS）
+  function safeCode(c) { return /^[A-Za-z0-9]{2,8}$/.test(c || "") ? c.toUpperCase() : "TAIEX"; }
   function select(code) {
-    S.code = code; setHash("stock-" + code);
+    S.code = safeCode(code); setHash("stock-" + S.code);
     if (S.view !== "stock") { show("stock", true); return; }
     renderDetail();
     var M = $("#wsM"); if (M && window.innerWidth <= 760) M.scrollIntoView({behavior: "smooth", block: "start"});
@@ -417,10 +419,14 @@
     var fix = function () { if (top) document.documentElement.style.setProperty("--ds-top-h", top.offsetHeight + "px"); };
     fix(); addEventListener("resize", fix);
     ready = boot();
-    var h = location.hash.slice(1);
-    if (h.indexOf("stock-") === 0) { S.code = h.slice(6) || "TAIEX"; show("stock", true); }
-    else if (h === "stock" || h === "pe") show(h, true);
-    else show("pulse", true);
+    var route = function () {
+      var h = location.hash.slice(1);
+      if (h.indexOf("stock-") === 0) { var raw = h.slice(6); try { raw = decodeURIComponent(raw); } catch (e) { /* 格式錯誤 */ } S.code = safeCode(raw); show("stock", true); if (rendered.stock) renderDetail(); }
+      else if (h === "stock" || h === "pe") show(h, true);
+      else if (h === "" || h === "tw" || h === "pulse") show("pulse", true);
+    };
+    route();
+    addEventListener("hashchange", route);  // 上一頁／書籤／連結改了 # 也會切到對的分頁
     document.addEventListener("click", function (e) {
       var t = e.target.closest("[data-twv],[data-sc],[data-og],[data-mode],[data-tab],[data-rng],[data-metric],[data-perng],[data-pemode],[data-kfull]");
       if (!t || !t.closest(".tw-views, .ws")) return;

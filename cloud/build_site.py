@@ -21,20 +21,26 @@ SITE = BASE / "site"
 SITE.mkdir(exist_ok=True)
 os.environ["SITE_LINKS"] = "1"
 
+from datetime import datetime, timedelta, timezone  # noqa: E402
+BUILT = datetime.now(timezone(timedelta(hours=8))).isoformat(timespec="seconds")  # 網頁產生時間（site.js 判斷有沒有新版）
 HEAD = """<!doctype html>
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="built" content="__BUILT__">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;800&display=swap">
 <link rel="stylesheet" href="ds.css">
 {extra}<script src="kchart.js" defer></script>
+<script src="site.js" defer></script>
 <style>[hidden]{{display:none!important}}body{{margin:0}}</style>
 </head>
 <body>
-"""
+""".replace("__BUILT__", BUILT)
 
 
 def frag(name: str) -> str:
@@ -72,7 +78,7 @@ PULSE_ICON = ('<link rel="icon" type="image/png" sizes="32x32" href="icons/pulse
               '<meta name="apple-mobile-web-app-title" content="盤中脈動">\n'
               '<meta name="theme-color" content="#111113">\n<title>盤中脈動</title>\n')
 prep("pulse", "dashboard.html", [frag("market_board_fragment.html"), frag("us_live_fragment.html")], "pulse.html",
-     '<meta http-equiv="refresh" content="300">\n' + PULSE_ICON + '<link rel="stylesheet" href="ws.css">\n<script src="stock.js" defer></script>\n')
+     PULSE_ICON + '<link rel="stylesheet" href="ws.css">\n<script src="stock.js" defer></script>\n')
 # 個股・大盤、本益比位階分頁用的資料（stock.js 讀取）
 WS = SITE / "ws"
 WS.mkdir(exist_ok=True)
@@ -105,6 +111,7 @@ shutil.copyfile(BASE / "kchart.js", SITE / "kchart.js")
 shutil.copyfile(BASE / "cloud" / "ds.css", SITE / "ds.css")
 shutil.copyfile(BASE / "cloud" / "ws.css", SITE / "ws.css")
 shutil.copyfile(BASE / "stock.js", SITE / "stock.js")
+shutil.copyfile(BASE / "site.js", SITE / "site.js")
 # 產業鏈地圖（靜態內容，資料在 chain_data.json）
 sys.path.insert(0, str(BASE))
 import publish_prep  # noqa: E402  （SITE_LINKS=1 已設定，頁面連結為相對路徑）
@@ -126,3 +133,6 @@ if af.exists():
 if (BASE / "markets_data.js").exists():
     shutil.copyfile(BASE / "markets_data.js", SITE / "markets_data.js")
 (SITE / ".nojekyll").write_text("", "utf-8")
+
+# 最後才寫：網頁都產生好了，site.js 看到新時間才會重新載入
+(SITE / "build.json").write_text(json.dumps({"t": BUILT}), "utf-8")

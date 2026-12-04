@@ -63,7 +63,7 @@ def flow(h: str) -> str:
         for r in rows:
             if len(r) > 6:
                 r[6] = False
-    lines[idx] = "const D = " + json.dumps(d, ensure_ascii=False) + ";"
+    lines[idx] = "const D = " + json.dumps(d, ensure_ascii=False).replace("</", "<\\/") + ";"
     h = "\n".join(lines)
     h = h.replace('<div class="card"><h3>我的持股</h3>', '<div class="card" hidden><h3>我的持股</h3>', 1)
     h = h.replace('<option value="mine">含我的持股</option>', "")
@@ -159,7 +159,7 @@ def embed_tab(h: str, frag: str, view: str, label: str) -> str:
 
 HASH_JS = """<script>
 /* 網址加 #分頁名稱（例：#morning、#us、#etf）可直接打開該分頁 */
-(function(){ const v = location.hash.slice(1); const b = v && document.querySelector('.tab[data-v="' + v + '"]'); if (b) b.click(); })();
+(function(){ const v = location.hash.slice(1); if (!/^[A-Za-z0-9_-]+$/.test(v)) return; const b = document.querySelector('.tab[data-v="' + v + '"]'); if (b) b.click(); })();
 </script>
 """
 

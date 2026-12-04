@@ -143,7 +143,7 @@ def save(res: dict) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "flow.json").write_text(json.dumps(res, ensure_ascii=False), "utf-8")
     tpl = (BASE / "us_flow_template.html").read_text("utf-8")
-    frag = tpl.replace("/*__DATA__*/null", json.dumps(res, ensure_ascii=False))
+    frag = tpl.replace("/*__DATA__*/null", json.dumps(res, ensure_ascii=False).replace("</", "<\\/"))  # 資料裡若有「</script>」也不會跳出 script（防 XSS）
     (BASE / "us_flow_fragment.html").write_text(frag, "utf-8")
     (BASE / "us_flow.html").write_text(
         '<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">\n'

@@ -378,7 +378,7 @@ def save(res: dict) -> None:
     (OUT_DIR / "live.json").write_text(json.dumps(live, ensure_ascii=False, separators=(",", ":")), "utf-8")
     page = {k: v for k, v in res.items() if k != "rows"}
     tpl = (BASE / "market_board_template.html").read_text("utf-8")
-    frag = tpl.replace("/*__DATA__*/null", json.dumps(page, ensure_ascii=False))
+    frag = tpl.replace("/*__DATA__*/null", json.dumps(page, ensure_ascii=False).replace("</", "<\\/"))  # 資料裡若有「</script>」也不會跳出 script（防 XSS）
     # 片段：手機版發布時會嵌進「盤中脈動」與「資金流向」頁面
     (BASE / "market_board_fragment.html").write_text(frag, "utf-8")
     HTML_OUT.write_text(

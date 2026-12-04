@@ -301,7 +301,7 @@ def save(b: dict) -> None:
     (OUT / f"brief_{b['time'][:10].replace('-', '')}.json").write_text(json.dumps(b, ensure_ascii=False), "utf-8")
     (OUT / "latest.json").write_text(json.dumps(b, ensure_ascii=False), "utf-8")
     tpl = (BASE / "morning_template.html").read_text("utf-8")
-    frag = tpl.replace("/*__DATA__*/null", json.dumps(b, ensure_ascii=False))
+    frag = tpl.replace("/*__DATA__*/null", json.dumps(b, ensure_ascii=False).replace("</", "<\\/"))  # 資料裡若有「</script>」也不會跳出 script（防 XSS）
     (BASE / "morning_fragment.html").write_text(frag, "utf-8")
     (BASE / "morning.html").write_text(
         '<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">\n'

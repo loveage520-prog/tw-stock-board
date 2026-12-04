@@ -30,7 +30,12 @@ jobs:
         run: |
           mkdir -p kline_out
           git fetch -q --depth 1 origin kline && git archive FETCH_HEAD | tar -x -C kline_out || true
-      - run: python pe_hist.py --backfill ${{ inputs.weeks }}
+      - name: 補歷史（週數只接受數字，避免指令注入）
+        env:
+          WEEKS: ${{ inputs.weeks }}
+        run: |
+          case "$WEEKS" in ''|*[!0-9]*) WEEKS=8 ;; esac
+          python pe_hist.py --backfill "$WEEKS"
         timeout-minutes: 55
       - if: always()
         run: python pe_hist.py --build-only

@@ -382,7 +382,7 @@ def save(res: dict) -> None:
             res[k] = old[k]
     f.write_text(json.dumps(res, ensure_ascii=False), "utf-8")
     tpl = (BASE / "post_board_template.html").read_text("utf-8")
-    frag = tpl.replace("/*__DATA__*/null", json.dumps(res, ensure_ascii=False))
+    frag = tpl.replace("/*__DATA__*/null", json.dumps(res, ensure_ascii=False).replace("</", "<\\/"))  # 資料裡若有「</script>」也不會跳出 script（防 XSS）
     (BASE / "post_board_fragment.html").write_text(frag, "utf-8")
     (BASE / "post_board.html").write_text(
         '<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">\n'

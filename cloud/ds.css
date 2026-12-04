@@ -131,3 +131,7 @@ html body header.ds-top{display:block;margin:0;padding:0;gap:0;justify-content:i
 .kc-ov{z-index:1000}
 
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* 資料延遲提醒（site.js） */
+.ds-stale{background:#FFF4D6;color:#6B4E00;border-bottom:1px solid #EBD38A;font-size:13px;font-weight:600;padding:8px max(16px,env(safe-area-inset-left,0px));text-align:center}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ds-stale{background:#3A2F12;color:#F2D58A;border-color:#5A4A1C}}
