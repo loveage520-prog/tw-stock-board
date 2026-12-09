@@ -39,7 +39,7 @@
     }
   } catch (e) { /* 略過 */ }
   // 第一次讀到的內容指紋當基準；之後指紋不同（資料真的更新）才重新載入
-  var base = null, newH = null;
+  var base = null, newH = null, fails = 0;
   function check() {
     get("build.json?t=" + Date.now()).then(function (b) {
       if (!b) return;
@@ -47,7 +47,10 @@
       if (base === null) base = h;  // 開網頁後第一次讀到的指紋＝目前畫面
       if (h !== base) { pending = true; newH = h; }
       if (pending && !busy()) reload();
-    }).catch(function () { /* 網路斷線：下次再試 */ });
+    }).catch(function () {  // 讀不到：網路斷線就下次再試；電腦版網頁（localhost）已經結束就改連雲端版
+      if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && ++fails >= 2)
+        location.href = "https://loveage520-prog.github.io/tw-stock-board/" + (location.pathname.split("/").pop() || "pulse.html") + location.hash;
+    });
   }
   setTimeout(check, 3000);
   setInterval(check, 90000);

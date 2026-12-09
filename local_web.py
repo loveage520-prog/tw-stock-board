@@ -8,7 +8,7 @@
 3. 每分鐘重建網站，用本機網頁伺服器提供：http://localhost:8765/pulse.html
    （網頁會自動偵測新版並重新整理，跟雲端版一樣）
 ・電腦版不推播：用的是 GitHub 上的設定檔（推播金鑰是空白），推播交給雲端
-・收盤後 15 分鐘自動結束；重複啟動只會打開瀏覽器，不會跑兩份
+・收盤後 15 分鐘自動結束（網頁會自動改連雲端版）；重複啟動只會打開瀏覽器，不會跑兩份
 ・自動同步：每 10 分鐘檢查 GitHub 上的最新程式，雲端版改了，電腦版也跟著更新
   （掃描程式有改就重新啟動；本程式自己有改就整個重新啟動）
 用法：python local_web.py           盤中執行
@@ -116,6 +116,9 @@ def sync_code(procs: dict) -> bool:
             p.terminate()
             procs[name] = start(name, "local_pulse" if name == "market_pulse.py" else "local_board")
             log.info("%s 已換成新版", name)
+    sw = SRC / "start_web.py"  # 開機啟動程式也跟著更新
+    if sw.exists() and (not (HERE / "start_web.py").exists() or sw.read_bytes() != (HERE / "start_web.py").read_bytes()):
+        shutil.copyfile(sw, HERE / "start_web.py")
     new = SRC / "local_web.py"
     return new.exists() and new.read_bytes() != Path(__file__).read_bytes()
 
@@ -206,7 +209,9 @@ def main():
         time.sleep(600)
         return
     procs = {"market_pulse.py": start("market_pulse.py", "local_pulse"), "market_board.py": start("market_board.py", "local_board")}
-    opened, ended, last_sync = a.resume, None, time.time()
+    if not a.resume:  # 一建好就打開（開盤前先看前一天的資料，開盤後每分鐘更新）
+        webbrowser.open(URL)
+    ended, last_sync = None, time.time()
     while True:
         time.sleep(60)
         if time.time() - last_sync >= SYNC_MIN * 60:
@@ -216,10 +221,6 @@ def main():
                 return
             sync_data()
         build()
-        now = datetime.now()
-        if not opened and now.hour * 60 + now.minute >= 9 * 60:  # 開盤後才打開（之前沒有資料）
-            webbrowser.open(URL)
-            opened = True
         if all(p.poll() is not None for p in procs.values()):
             ended = ended or time.time()
             if time.time() - ended > 15 * 60:  # 收盤後再保留 15 分鐘讓你看收盤結果
