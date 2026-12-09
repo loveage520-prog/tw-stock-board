@@ -12,6 +12,7 @@
   var D = {live: null, pe: null, news: null, groups: null, idx: null}, Q = {}, PE = {}, GRP = [], IND = [];
   var S = {view: "pulse", code: "TAIEX", tab: "k", rng: 5, metric: "pe", mode: "grp", open: null, q: "", peRng: 5, peMode: "grp"};
   var cache = {};
+  var RANK_N = 30;  // 本益比排行每張卡片列幾檔
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var get = function (u) { return window["fe" + "tch"](u, {cache: "no-cache"}).then(function (r) { if (!r.ok) throw r.status; return r.json(); }); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]; }); };
@@ -213,13 +214,13 @@
       ["位階最便宜", "有獲利、本益比 100 倍以下、成交值 0.5 億以上", all.filter(function (c) { return liq(c) && pos(c) != null; }).sort(function (a, b) { return pos(a) - pos(b); })],
       ["位階最昂貴", "有獲利、本益比 100 倍以下、成交值 0.5 億以上", all.filter(function (c) { return liq(c) && pos(c) != null; }).sort(function (a, b) { return pos(b) - pos(a); })],
       ["殖利率最高", "有獲利、成交值 0.5 億以上（排除 15% 以上的特殊配息）", all.filter(function (c) { return liq(c) && PE[c][2] != null && PE[c][2] <= 15; }).sort(function (a, b) { return PE[b][2] - PE[a][2]; })],
-      ["成交值前十的位階", "今日資金最集中的股票", Object.keys(Q).sort(function (a, b) { return Q[b].a - Q[a].a; })]
+      ["成交值排行的位階", "今日資金最集中的股票", Object.keys(Q).sort(function (a, b) { return Q[b].a - Q[a].a; })]
     ];
     html += '<div class="pe-rank">' + lists.map(function (L, li) {
-      return '<div class="card"><h3>' + L[0] + '</h3><div class="sub">' + L[1] + "</div>" + L[2].slice(0, 10).map(function (c, i) {
+      return '<div class="card"><h3>' + L[0] + ' <small>前 ' + Math.min(RANK_N, L[2].length) + ' 檔</small></h3><div class="sub">' + L[1] + '</div><div class="rkl">' + L[2].slice(0, RANK_N).map(function (c, i) {
         var q = Q[c] || {}, right = li === 2 ? '<span class="vb v0"><b>' + fmt(PE[c][2], 2) + "%</b></span>" : badge(pos(c));
         return '<div class="rk" data-sc="' + c + '"><span class="i">' + (i + 1) + '</span><span class="nm">' + esc(nameOf(c)) + "<small>" + c + '</small></span><span class="px"><b>' + fmt(q.p, pd(q.p || 0)) + '</b><br><span class="' + cls(q.ch) + '">' + pct(q.ch) + "</span></span>" + right + "</div>";
-      }).join("") + "</div>";
+      }).join("") + "</div></div>";
     }).join("") + "</div>";
     // 族群位階
     var gl = (S.peMode === "ind" ? IND : GRP).filter(function (g) { return g.pos != null; }).slice().sort(function (a, b) { return a.pos - b.pos; });

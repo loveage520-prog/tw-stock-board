@@ -63,7 +63,10 @@
 .pe-rank{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:14px}
 .pe-rank .card{padding:14px 12px}
 .pe-rank h3{font-size:15px;font-weight:800;margin:0 0 2px}
+.pe-rank h3 small{font-size:12px;font-weight:600;color:var(--ds-muted);margin-left:4px}
 .pe-rank .sub{font-size:12px;color:var(--ds-muted);margin-bottom:8px}
+.pe-rank .rkl{max-height:min(640px,70vh);overflow-y:auto;overscroll-behavior:contain;margin:0 -4px;padding:0 4px;scrollbar-width:thin}
+.pe-rank .rk{padding:6px 4px}
 .rk{display:grid;grid-template-columns:22px 1fr auto auto;gap:8px;align-items:center;padding:7px 4px;border-top:1px solid var(--ds-line);cursor:pointer;border-radius:6px}
 .rk:hover{background:var(--ds-soft)}
 .rk .i{font-size:12px;color:var(--ds-muted);text-align:right}
