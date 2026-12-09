@@ -21,14 +21,22 @@
   var pct = function (v, d) { return v == null ? "—" : (v > 0 ? "+" : "") + (v * 100).toFixed(d == null ? 2 : d) + "%"; };
   var cls = function (v) { return v > 0.00005 ? "up" : v < -0.00005 ? "dn" : ""; };
   var arrow = function (v) { return v > 0.00005 ? "▲" : v < -0.00005 ? "▼" : ""; };
+  // 台股升降單位：漲跌金額用它取整，避免由四捨五入後的漲跌幅倒推出 -9.99 這種數字
+  function tick(p) { return p < 10 ? 0.01 : p < 50 ? 0.05 : p < 100 ? 0.1 : p < 500 ? 0.5 : p < 1000 ? 1 : 5; }
+  function chgAmt(p, ch) { if (p == null || ch == null) return null; var t = tick(p), d = p - p / (1 + ch); return Math.round(d / t) * t; }
   function band(p) { if (p == null) return ["v0", "無法計算"]; for (var i = 0; i < BANDS.length; i++) if (p < BANDS[i][0]) return [BANDS[i][1], BANDS[i][2]]; return ["v5", "昂貴"]; }
   function badge(p, short) { var b = band(p); return '<span class="vb ' + b[0] + '"><b>' + b[1] + "</b>" + (p == null || short ? "" : "<i>" + (p > 0 ? "+" : "") + p.toFixed(2) + "</i>") + "</span>"; }
   function med(a) { a = a.filter(function (x) { return x != null; }).sort(function (x, y) { return x - y; }); if (!a.length) return null; var m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; }
   function avg(a) { a = a.filter(function (x) { return x != null; }); return a.length ? a.reduce(function (s, x) { return s + x; }, 0) / a.length : null; }
   function svg(tag, at, parent) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); if (parent) parent.appendChild(e); return e; }
   function posOf(c, m, r) { var x = PE[c]; if (!x) return null; return m === "pb" ? (r === 3 ? x[6] : x[5]) : (r === 3 ? x[4] : x[3]); }
-  function nameOf(c) { return (Q[c] && Q[c].n) || (PE[c] && PE[c][7]) || c; }
-  function file(c) { return SRC + encodeURIComponent(c) + ".json?v=" + new Date().toISOString().slice(0, 13); }
+  function nameOf(c) { return (Q[c] && Q[c].n) || (PE[c] && PE[c][7]) || (c === "TAIEX" ? "加權指數" : c === "OTC" ? "櫃買指數" : c.replace(/^(US|JP|KR):/, "")); }
+  function fname(c) { // 跟 kchart.js 同一套檔名：US:NVDA → us_NVDA、JP:8035 → jp_8035
+    if (/^US:/.test(c)) return "us_" + c.slice(3).replace("^", "_").replace("/", "-");
+    if (/^(JP|KR):/.test(c)) return c.slice(0, 2).toLowerCase() + "_" + c.slice(3);
+    return c;
+  }
+  function file(c) { return SRC + encodeURIComponent(fname(c)) + ".json?v=" + new Date().toISOString().slice(0, 13); }
   function load(name) { if (!cache[name]) cache[name] = get(file(name)).catch(function (e) { delete cache[name]; throw e; }); return cache[name]; }
   function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim() || "#888"; }
 
@@ -286,7 +294,7 @@
       var q = Q[c] || {}, pe = PE[c] || [];
       head = '<div class="top"><div class="idn"><b>' + esc(nameOf(c)) + '</b><span class="cd">' + c + "</span></div>" +
         '<div class="tags">' + [q.m, q.i].filter(Boolean).map(function (t) { return '<span class="tag">' + esc(t) + "</span>"; }).join("") + (pe.length ? badge(pe[3]) : "") + "</div>" +
-        '<div class="pxl"><span class="p ' + cls(q.ch) + '">' + fmt(q.p, pd(q.p || 0)) + '</span><span class="c ' + cls(q.ch) + '">' + arrow(q.ch) + (q.p != null && q.ch != null ? fmt(q.p - q.p / (1 + q.ch), 2) + "（" + pct(q.ch) + "）" : "—") + '</span><span class="mu">' + esc(D.live ? D.live.t : "") + "</span></div>" +
+        '<div class="pxl"><span class="p ' + cls(q.ch) + '">' + fmt(q.p, pd(q.p || 0)) + '</span><span class="c ' + cls(q.ch) + '">' + arrow(q.ch) + (q.p != null && q.ch != null ? fmt(chgAmt(q.p, q.ch), q.p >= 1000 ? 0 : 2) + "（" + pct(q.ch) + "）" : "—") + '</span><span class="mu">' + esc(D.live ? D.live.t : "") + "</span></div>" +
         '<div class="stats"><div><span>本益比</span><b>' + (pe[0] != null ? fmt(pe[0], 2) : pe.length ? "虧損" : "—") + "</b></div><div><span>股價淨值比</span><b>" + fmt(pe[1], 2) + "</b></div><div><span>殖利率</span><b>" + (pe[2] != null ? fmt(pe[2], 2) + "%" : "—") + "</b></div><div><span>成交值</span><b>" + (q.a != null ? fmt(q.a, 2) + " 億" : "—") + "</b></div></div></div>";
     }
     M.innerHTML = head + '<div class="tabs2" role="tablist">' + tabs.map(function (t) { return '<button role="tab" data-tab="' + t[0] + '" class="' + (S.tab === t[0] ? "on" : "") + '" aria-selected="' + (S.tab === t[0]) + '">' + t[1] + "</button>"; }).join("") + '</div><div class="pane" id="wsP"></div>';
@@ -412,14 +420,15 @@
     renderDetail();
     var M = $("#wsM"); if (M && window.innerWidth <= 760) M.scrollIntoView({behavior: "smooth", block: "start"});
   }
-  var ready = Promise.resolve();
+  var ready = Promise.resolve(), booted = null;
+  function ensure() { return booted || (booted = boot()); }
   function init() {
     var bar = document.querySelector(".tw-vin");
     if (!bar) return;
     var top = document.querySelector("header.ds-top");
     var fix = function () { if (top) document.documentElement.style.setProperty("--ds-top-h", top.offsetHeight + "px"); };
     fix(); addEventListener("resize", fix);
-    ready = boot();
+    ready = ensure();
     var route = function () {
       var h = location.hash.slice(1);
       if (h.indexOf("stock-") === 0) { var raw = h.slice(6); try { raw = decodeURIComponent(raw); } catch (e) { /* 格式錯誤 */ } S.code = safeCode(raw); show("stock", true); if (rendered.stock) renderDetail(); }
@@ -452,5 +461,12 @@
     });
     var rz; addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(function () { if (S.view === "pe" && rendered.pe) renderPE($("#wsPE")); else if (S.view === "stock" && (S.tab !== "news")) renderPane(); }, 250); });
   }
+  // 給 app.js（個股卡片、搜尋、自選股）用的共用介面
+  window.WS = {
+    ready: ensure, D: D, q: function (c) { return Q[c]; }, pe: function (c) { return PE[c]; }, all: function () { return Object.assign({}, PE, Q); },
+    groups: function () { return {grp: GRP, ind: IND}; }, nameOf: nameOf, posOf: posOf, band: band, badge: badge, gauge: gauge,
+    river: river, legend: legend, kdraw: kdraw, revChart: revChart, lineChart: lineChart, load: load, fmt: fmt, pct: pct, pd: pd,
+    cls: cls, esc: esc, chgAmt: chgAmt, open: function (c) { location.href = "pulse.html#stock-" + c; }
+  };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();

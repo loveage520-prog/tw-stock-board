@@ -35,7 +35,11 @@ HEAD = """<!doctype html>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;800&display=swap">
 <link rel="stylesheet" href="ds.css">
+<link rel="stylesheet" href="ws.css">
+<link rel="stylesheet" href="app.css">
 {extra}<script src="kchart.js" defer></script>
+<script src="stock.js" defer></script>
+<script src="app.js" defer></script>
 <script src="site.js" defer></script>
 <style>[hidden]{{display:none!important}}body{{margin:0}}</style>
 </head>
@@ -78,7 +82,7 @@ PULSE_ICON = ('<link rel="icon" type="image/png" sizes="32x32" href="icons/pulse
               '<meta name="apple-mobile-web-app-title" content="盤中脈動">\n'
               '<meta name="theme-color" content="#111113">\n<title>盤中脈動</title>\n')
 prep("pulse", "dashboard.html", [frag("market_board_fragment.html"), frag("us_live_fragment.html")], "pulse.html",
-     PULSE_ICON + '<link rel="stylesheet" href="ws.css">\n<script src="stock.js" defer></script>\n')
+     PULSE_ICON)
 # 個股・大盤、本益比位階分頁用的資料（stock.js 讀取）
 WS = SITE / "ws"
 WS.mkdir(exist_ok=True)
@@ -112,6 +116,8 @@ shutil.copyfile(BASE / "cloud" / "ds.css", SITE / "ds.css")
 shutil.copyfile(BASE / "cloud" / "ws.css", SITE / "ws.css")
 shutil.copyfile(BASE / "stock.js", SITE / "stock.js")
 shutil.copyfile(BASE / "site.js", SITE / "site.js")
+shutil.copyfile(BASE / "app.js", SITE / "app.js")
+shutil.copyfile(BASE / "cloud" / "app.css", SITE / "app.css")
 # 產業鏈地圖（靜態內容，資料在 chain_data.json）
 sys.path.insert(0, str(BASE))
 import publish_prep  # noqa: E402  （SITE_LINKS=1 已設定，頁面連結為相對路徑）
@@ -130,6 +136,12 @@ if af.exists():
         HEAD.format(extra='<title>AI 營收</title>\n<link rel="icon" type="image/png" sizes="32x32" href="icons/flow2-32.png">\n')
         + publish_prep.mk_nav("ai", seg=False) + page + "\n</body>\n</html>\n", "utf-8")
     print("→ ai.html")
+# 自選股（清單存在使用者自己的瀏覽器；畫面由 app.js 產生）
+(SITE / "watch.html").write_text(
+    HEAD.format(extra='<title>自選股</title>\n<link rel="icon" type="image/png" sizes="32x32" href="icons/pulse2-32.png">\n'
+                      '<link rel="apple-touch-icon" href="icons/pulse2-180.png">\n')
+    + publish_prep.mk_nav("watch", seg=False) + '<main class="wl" id="watchApp"><div class="ap-skel"><i></i><i></i><i></i></div></main>' + "\n</body>\n</html>\n", "utf-8")
+print("→ watch.html")
 if (BASE / "markets_data.js").exists():
     shutil.copyfile(BASE / "markets_data.js", SITE / "markets_data.js")
 (SITE / ".nojekyll").write_text("", "utf-8")

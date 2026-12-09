@@ -178,9 +178,15 @@ ICONS = {  # 導覽圖示（線條）
     "pulse": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg>',
     "flow": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
     "chain": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M7 7.5l3.6 8.3M17 7.5l-3.6 8.3M7.5 6h9"/></svg>',
+    "watch": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 16.9l-5.3 2.7 1-5.8-4.2-4.1 5.9-.9z"/></svg>',
+    "more": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>',
+    "search": '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
     "ai": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 16v-3M12 16V9M16 16v-5"/></svg>',
 }
-PAGES = [("pulse", URL_PULSE, "盤中脈動", "盤中"), ("flow", URL_FLOW, "盤後資金流向", "盤後"), ("chain", "chain.html", "產業鏈地圖", "產業鏈"), ("ai", "ai.html", "AI 營收", "AI營收")]
+# (代號, 網址, 頁名, 底部分頁名)；底部分頁只放前三個＋「更多」（產業鏈、AI 營收收在更多裡）
+PAGES = [("pulse", URL_PULSE, "今日盤中", "今日"), ("flow", URL_FLOW, "市場資金流向", "市場"), ("watch", "watch.html", "自選股", "自選"),
+         ("chain", "chain.html", "產業鏈地圖", "產業鏈"), ("ai", "ai.html", "AI 營收", "AI營收")]
+TAB_KEYS = ("pulse", "flow", "watch")
 
 
 def index_now() -> dict:
@@ -260,15 +266,17 @@ def ticker() -> str:
 
 def mk_nav(page: str, seg: bool = True) -> str:
     title = next((t for k, _, t, _ in PAGES if k == page), "")
-    plain = lambda k: ' data-plain="1"' if k in ("chain", "ai") else ""  # noqa: E731
+    plain = lambda k: ' data-plain="1"' if k in ("chain", "ai", "watch") else ""  # noqa: E731
     cur = lambda k: ' aria-current="page"' if k == page else ""  # noqa: E731  （f-string 裡不放反斜線，相容 Python 3.10）
     top = "".join(f'<a class="{"on" if k == page else ""}" data-base="{u}" href="{u}"{plain(k)}{cur(k)}>{ICONS[k]}<span>{t}</span></a>'
                   for k, u, t, _ in PAGES)
     tab = "".join(f'<a class="{"on" if k == page else ""}" data-base="{u}" href="{u}"{plain(k)}{cur(k)}>{ICONS[k]}<span>{sh}</span></a>'
-                  for k, u, _, sh in PAGES)
+                  for k, u, _, sh in PAGES if k in TAB_KEYS)
+    tab += f'<button type="button" data-more aria-label="更多頁面">{ICONS["more"]}<span>更多</span></button>'
     sg = '<div class="mk-seg" role="group" aria-label="市場"><button data-mk="tw" class="on">台股</button><button data-mk="us">美股</button></div>' if seg else ""
     return (MK_CSS + '<header class="ds-top"><div class="ds-bar">'
             f'<a class="ds-brand" href="{URL_PULSE}"><img src="icons/flow2-32.png" alt=""><b>{title}</b></a><span class="ds-sp"></span>{sg}'
+            f'<button type="button" class="ds-sbtn" data-search aria-label="搜尋（快捷鍵 /）">{ICONS["search"]}</button>'
             f'<nav class="ds-pages mk-pg" aria-label="頁面">{top}</nav></div>{ticker()}</header>'
             f'<nav class="ds-tabbar mk-pg" aria-label="頁面">{tab}</nav>\n')
 
