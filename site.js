@@ -1,6 +1,6 @@
 /* 全站共用：聰明自動更新＋資料延遲提醒
  * ・取代每 5 分鐘整頁重新整理：每 90 秒讀一次 build.json（只有幾十位元組），網站真的有新版才重新載入
- * ・不會在你操作時重整：畫面在背景、開著 K 線視窗、正在輸入、或 30 秒內有點擊／捲動時先等等
+ * ・不會在你操作時重整：畫面在背景、開著 K 線視窗、正在輸入、或 90 秒內有點擊／捲動時先等等
  * ・重整後回到原本的捲動位置與分頁（網址 # 保留）
  * ・交易時段內網頁超過 15 分鐘沒更新，頂部顯示提醒（雲端工作可能延遲）
  */
@@ -19,18 +19,37 @@
     if (document.querySelector(".kc-ov, .ap-wrap.on")) return true; // K 線視窗或個股卡片開著
     var a = document.activeElement;
     if (a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA" || a.tagName === "SELECT")) return true;
-    return Date.now() - last < 30000;
+    return Date.now() - last < 90000;  // 90 秒內有操作就先不更新
   }
   function reload() {
-    try { sessionStorage.setItem("scroll:" + location.pathname + location.hash, String(scrollY)); } catch (e) { /* 略過 */ }
-    location.reload();
+    try {
+      sessionStorage.setItem("scroll:" + location.pathname + location.hash, String(scrollY));
+      sessionStorage.setItem("ds-updated", "1");
+    } catch (e) { /* 略過 */ }
+    // 用「換頁」方式重新載入（網址帶 ?r= 才算換頁；同網址只差 # 不會真的重新載入）：支援的瀏覽器會淡入，不會整頁閃一下
+    location.replace(location.pathname + "?r=" + Date.now() + location.hash);
   }
+  if (/[?&]r=\d+/.test(location.search)) { try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) { /* 略過 */ } }
+  try {  // 剛自動更新完：右下角提示一下，讓你知道畫面為什麼變了
+    if (sessionStorage.getItem("ds-updated")) {
+      sessionStorage.removeItem("ds-updated");
+      var t = document.createElement("div"); t.className = "ds-upd"; t.setAttribute("role", "status");
+      var d = new Date(BUILT); t.textContent = "資料已更新 " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+      document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2600);
+    }
+  } catch (e) { /* 略過 */ }
+  // 第一次讀到的內容指紋當基準；之後指紋不同（資料真的更新）才重新載入
+  var base = null, newH = null;
   function check() {
     get("build.json?t=" + Date.now()).then(function (b) {
-      if (b && b.t && b.t !== BUILT) pending = true;
+      if (!b) return;
+      var h = b.h || b.t;
+      if (base === null) base = h;  // 開網頁後第一次讀到的指紋＝目前畫面
+      if (h !== base) { pending = true; newH = h; }
       if (pending && !busy()) reload();
     }).catch(function () { /* 網路斷線：下次再試 */ });
   }
+  setTimeout(check, 3000);
   setInterval(check, 90000);
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") { last = 0; check(); } });
 

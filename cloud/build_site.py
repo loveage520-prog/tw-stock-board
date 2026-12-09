@@ -188,4 +188,9 @@ if (BASE / "markets_data.js").exists():
 (SITE / ".nojekyll").write_text("", "utf-8")
 
 # 最後才寫：網頁都產生好了，site.js 看到新時間才會重新載入
-(SITE / "build.json").write_text(json.dumps({"t": BUILT}), "utf-8")
+# h＝網頁內容的指紋（不含產生時間）：內容真的變了才會讓開著的網頁重新載入，收盤後或資料沒變就不會閃
+import hashlib  # noqa: E402
+_h = hashlib.md5()
+for _f in sorted(SITE.glob("*.html")) + sorted((SITE / "ws").glob("*.json")):
+    _h.update(_f.read_bytes().replace(BUILT.encode(), b""))
+(SITE / "build.json").write_text(json.dumps({"t": BUILT, "h": _h.hexdigest()[:16]}), "utf-8")

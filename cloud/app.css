@@ -234,3 +234,11 @@ button.td-c:hover,a.td-c:hover{border-color:var(--ds-gold)}
   [data-twview="pulse"] > main > section > svg,[data-twview="pulse"] > main > section > div > svg:not(.ap-sp){max-height:400px;display:block;margin-left:auto;margin-right:auto}
   [data-twview="pulse"] > main > section > div > svg.chart:not(.ap-sp){max-height:280px}
 }
+
+/* 自動更新後的小提示 */
+.ds-upd{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:2100;background:var(--ds-ink);color:var(--ds-cream);padding:8px 14px;border-radius:999px;font-weight:700;font-size:13px;animation:ds-upd 2.6s ease forwards;pointer-events:none}
+@keyframes ds-upd{0%{opacity:0;transform:translateY(8px)}10%,80%{opacity:1;transform:none}100%{opacity:0}}
+@media (min-width:761px){.ds-upd{bottom:20px}}
+@media (prefers-reduced-motion:reduce){.ds-upd{animation:none}}
+/* 換頁淡入淡出時間短一點 */
+::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}
