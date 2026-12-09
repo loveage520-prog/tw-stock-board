@@ -403,12 +403,49 @@
 
   /* ================= 頂部捲動縮小、導覽 ================= */
   function chrome() {
-    var on = false;
-    addEventListener("scroll", function () { var s = scrollY > 80; if (s !== on) { on = s; document.documentElement.classList.toggle("ap-scrolled", s); } }, {passive: true});
+    // 往下捲時收起報價帶：只在手機、頁面夠長時做，並用上下不同門檻（140／30）避免在門檻附近來回跳動
+    var on = false, mq = matchMedia("(max-width:760px)");
+    addEventListener("scroll", function () {
+      var room = document.documentElement.scrollHeight - innerHeight > 600;
+      var s = mq.matches && room && (on ? scrollY > 30 : scrollY > 140);
+      if (s !== on) { on = s; document.documentElement.classList.toggle("ap-scrolled", s); }
+    }, {passive: true});
+    themeInit();
+    layoutDesk();
     // 底部「更多」與搜尋按鈕
     $$(".ds-tabbar [data-more]").forEach(function (b) { b.addEventListener("click", function (e) { e.preventDefault(); openMore(); }); });
     var page = (location.pathname.split("/").pop() || "index.html").replace(".html", "");
     if (page === "chain" || page === "ai") $$(".ds-tabbar [data-more]").forEach(function (b) { b.classList.add("on"); });
+  }
+
+  /* ================= 日間／夜間開關：自動（跟手機）→ 日間 → 夜間 ================= */
+  var THEMES = [["", "自動（跟著手機設定）"], ["light", "日間"], ["dark", "夜間"]];
+  var ICON = {
+    "": '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></svg>',
+    light: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>',
+    dark: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>'
+  };
+  function themeNow() { return store.get("tw_theme", ""); }
+  function themeApply(t, say) {
+    if (t) document.documentElement.setAttribute("data-theme", t); else document.documentElement.removeAttribute("data-theme");
+    store.set("tw_theme", t);
+    var name = THEMES.filter(function (x) { return x[0] === t; })[0][1];
+    $$("[data-theme-btn]").forEach(function (b) { b.innerHTML = ICON[t]; b.setAttribute("aria-label", "底色：" + name + "（點一下切換）"); b.title = "底色：" + name; });
+    if (say) toast("底色：" + name);
+  }
+  function themeInit() {
+    var t = themeNow(); if (["", "light", "dark"].indexOf(t) < 0) t = "";
+    themeApply(t, false);
+    $$("[data-theme-btn]").forEach(function (b) {
+      b.addEventListener("click", function () { var i = THEMES.map(function (x) { return x[0]; }).indexOf(themeNow()); themeApply(THEMES[(i + 1) % 3][0], true); });
+    });
+  }
+  /* 電腦版兩欄：只讓小表格並排，寬的表格、資金地圖、走勢圖都佔整列 */
+  function layoutDesk() {
+    $$('[data-twview="pulse"] > main > section').forEach(function (sec) {
+      var h = $("h2", sec), t = h ? h.textContent : "";
+      if (/^成交值前 10 名|^爆量股/.test(t)) sec.classList.add("ap-half");
+    });
   }
 
   /* ================= 事件 ================= */

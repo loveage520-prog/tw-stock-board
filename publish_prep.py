@@ -276,6 +276,7 @@ def mk_nav(page: str, seg: bool = True) -> str:
     sg = '<div class="mk-seg" role="group" aria-label="市場"><button data-mk="tw" class="on">台股</button><button data-mk="us">美股</button></div>' if seg else ""
     return (MK_CSS + '<header class="ds-top"><div class="ds-bar">'
             f'<a class="ds-brand" href="{URL_PULSE}"><img src="icons/flow2-32.png" alt=""><b>{title}</b></a><span class="ds-sp"></span>{sg}'
+            '<button type="button" class="ds-sbtn" data-theme-btn aria-label="切換日間／夜間"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg></button>'
             f'<button type="button" class="ds-sbtn" data-search aria-label="搜尋（快捷鍵 /）">{ICONS["search"]}</button>'
             f'<nav class="ds-pages mk-pg" aria-label="頁面">{top}</nav></div>{ticker()}</header>'
             f'<nav class="ds-tabbar mk-pg" aria-label="頁面">{tab}</nav>\n')

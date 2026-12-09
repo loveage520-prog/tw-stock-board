@@ -32,6 +32,7 @@ HEAD = """<!doctype html>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="built" content="__BUILT__">
+<script>try{{var t=JSON.parse(localStorage.getItem("tw_theme")||'""');if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}}catch(e){{}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;800&display=swap">
 <link rel="stylesheet" href="ds.css">
@@ -47,6 +48,46 @@ HEAD = """<!doctype html>
 """.replace("__BUILT__", BUILT)
 
 
+def theme_css(html: str) -> str:
+    """各區塊原本只看手機的深色設定（prefers-color-scheme）；改成也聽網頁上的日間／夜間開關（html 的 data-theme）"""
+    import re
+    out, i = [], 0
+    pat = re.compile(r"@media\s*\(\s*prefers-color-scheme\s*:\s*dark\s*\)\s*\{")
+    while True:
+        m = pat.search(html, i)
+        if not m:
+            out.append(html[i:])
+            return "".join(out)
+        j, depth = m.end(), 1
+        while j < len(html) and depth:
+            depth += {"{": 1, "}": -1}.get(html[j], 0)
+            j += 1
+        block = html[m.end():j - 1]
+        out.append(html[i:m.start()])
+        i = j
+        if "data-theme" in block or "@" in block:  # 已經處理過、或裡面還有巢狀規則：維持原樣
+            out.append(html[m.start():j])
+            continue
+        rules = re.findall(r"([^{}]+)\{([^{}]*)\}", block)
+
+        def pre(sel: str, guard: str) -> str:
+            res = []
+            for x in sel.split(","):
+                x = x.strip()
+                if not x:
+                    continue
+                if x.startswith(":root"):
+                    res.append(":root" + guard + x[5:])
+                elif x.startswith("html"):
+                    res.append("html" + guard + x[4:])
+                else:
+                    res.append(":root" + guard + " " + x)
+            return ",".join(res)
+        auto = "".join(pre(a, ':not([data-theme="light"])') + "{" + b + "}" for a, b in rules)
+        dark = "".join(pre(a, '[data-theme="dark"]') + "{" + b + "}" for a, b in rules)
+        out.append("@media (prefers-color-scheme:dark){" + auto + "}" + dark)
+
+
 def frag(name: str) -> str:
     f = BASE / name
     return str(f) if f.exists() else "-"
@@ -60,7 +101,7 @@ def prep(kind: str, src: str, args: list[str], out: str, extra_head: str = "") -
     subprocess.run([sys.executable, str(BASE / "publish_prep.py"), kind, str(BASE / src), str(tmp), *args], check=True)
     body = tmp.read_text("utf-8")
     tmp.unlink()
-    (SITE / out).write_text(HEAD.format(extra=extra_head) + body + "\n</body>\n</html>\n", "utf-8")
+    (SITE / out).write_text(HEAD.format(extra=extra_head) + theme_css(body) + "\n</body>\n</html>\n", "utf-8")
     print("→", out)
 
 
@@ -126,7 +167,7 @@ chain = (BASE / "chain_template.html").read_text("utf-8").replace(
 (SITE / "chain.html").write_text(
     HEAD.format(extra='<title>產業鏈地圖</title>\n<link rel="icon" type="image/png" sizes="32x32" href="icons/flow2-32.png">\n'
                       '<link rel="apple-touch-icon" href="icons/flow2-180.png">\n')
-    + publish_prep.mk_nav("chain", seg=False) + chain + "\n</body>\n</html>\n", "utf-8")
+    + publish_prep.mk_nav("chain", seg=False) + theme_css(chain) + "\n</body>\n</html>\n", "utf-8")
 print("→ chain.html")
 # AI 營收・獲利（資料由 ai_fin.py 產生）
 af = BASE / "pulse_data" / "aifin" / "all.json"
@@ -134,7 +175,7 @@ if af.exists():
     page = (BASE / "ai_template.html").read_text("utf-8").replace("/*__DATA__*/null", af.read_text("utf-8").replace("</", "<\\/"))
     (SITE / "ai.html").write_text(
         HEAD.format(extra='<title>AI 營收</title>\n<link rel="icon" type="image/png" sizes="32x32" href="icons/flow2-32.png">\n')
-        + publish_prep.mk_nav("ai", seg=False) + page + "\n</body>\n</html>\n", "utf-8")
+        + publish_prep.mk_nav("ai", seg=False) + theme_css(page) + "\n</body>\n</html>\n", "utf-8")
     print("→ ai.html")
 # 自選股（清單存在使用者自己的瀏覽器；畫面由 app.js 產生）
 (SITE / "watch.html").write_text(
