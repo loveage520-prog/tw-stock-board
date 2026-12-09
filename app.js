@@ -373,31 +373,34 @@
         tt.appendChild(b);
       }
     });
-    $$(".verdict .badge").forEach(function (b) { b.textContent = b.textContent.replace("方向分數", "多空力道"); });
+    $$(".verdict .badge").forEach(function (b) {  // 只有真的要改時才改（每改一次都會觸發重新檢查，避免無限循環拖慢頁面）
+      if (b.textContent.indexOf("方向分數") >= 0) b.textContent = b.textContent.replace("方向分數", "多空力道");
+    });
   }
 
-  /* ================= 長清單收合：只顯示前 10 筆，查看全部用卡片 ================= */
+  /* ================= 長清單收合：先顯示前 10 筆，按「展開全部」就在原地展開，照常上下滑動 ================= */
   var LIMIT = 10;
   function collapseTables() {
     $$("main table, #mb table, .ds-main table").forEach(function (tb) {
-      if (tb.closest(".ws, .ap-wrap, .td-all") || tb.dataset.apAll) return;
-      var rows = $$(":scope > tbody > tr", tb);
-      var btn = tb.parentNode.nextElementSibling && tb.parentNode.nextElementSibling.classList.contains("ap-more-btn") ? tb.parentNode.nextElementSibling : null;
-      if (rows.length <= LIMIT + 3) { rows.forEach(function (r) { r.classList.remove("ap-hide"); }); if (btn) btn.remove(); return; }
-      rows.forEach(function (r, i) { r.classList.toggle("ap-hide", i >= LIMIT); });
+      if (tb.closest(".ws, .ap-wrap, .td-all")) return;
+      var rows = $$(":scope > tbody > tr", tb), box = tb.parentNode;
+      var btn = box.nextElementSibling && box.nextElementSibling.classList.contains("ap-more-btn") ? box.nextElementSibling : null;
+      if (rows.length <= LIMIT + 3) { rows.forEach(function (r) { if (r.classList.contains("ap-hide")) r.classList.remove("ap-hide"); }); if (btn) btn.remove(); return; }
+      var open = box.dataset.apOpen === "1";  // 狀態記在外框：表格重新產生（切換漲停／跌停等分頁）也不會失效
+      rows.forEach(function (r, i) { var h = !open && i >= LIMIT; if (r.classList.contains("ap-hide") !== h) r.classList.toggle("ap-hide", h); });
       if (!btn) {
         btn = document.createElement("button"); btn.className = "ap-more-btn"; btn.type = "button";
-        tb.parentNode.after(btn);
+        box.after(btn);
         btn.addEventListener("click", function () {
-          var sec = tb.closest("section"), h = sec ? $("h2", sec) : null, tab = $("#mb-tabs .on");
-          var title = (tab && tb.closest("#mb") ? tab.textContent : h ? h.firstChild.textContent : "完整清單").trim();
-          var c = tb.cloneNode(true); c.dataset.apAll = "1"; $$(".ap-hide", c).forEach(function (r) { r.classList.remove("ap-hide"); });
-          openSheet(head(esc(title), $$(":scope > tbody > tr", tb).length + " 筆") + '<div class="ap-tbl"></div>', {full: true});
-          $(".ap-tbl", body).appendChild(c);
+          var wasOpen = box.dataset.apOpen === "1";
+          box.dataset.apOpen = wasOpen ? "" : "1";
+          collapseTables();
+          if (wasOpen) { var r = box.getBoundingClientRect(); if (r.top < 0) scrollBy({top: r.top - 140, behavior: reduce ? "auto" : "smooth"}); }
         });
       }
-      var label = "查看全部 " + rows.length + " 筆";
-      if (btn.textContent !== label) btn.textContent = label;  // 只在不同時才改，避免觸發無限重繪
+      var label = open ? "收合，只顯示前 " + LIMIT + " 筆" : "展開全部 " + rows.length + " 筆";
+      if (btn.textContent !== label) btn.textContent = label;
+      btn.setAttribute("aria-expanded", open);
     });
   }
 

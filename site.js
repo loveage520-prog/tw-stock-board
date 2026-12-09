@@ -16,7 +16,7 @@
 
   function busy() {
     if (document.visibilityState !== "visible") return true;
-    if (document.querySelector(".kc-ov")) return true; // K 線視窗開著
+    if (document.querySelector(".kc-ov, .ap-wrap.on")) return true; // K 線視窗或個股卡片開著
     var a = document.activeElement;
     if (a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA" || a.tagName === "SELECT")) return true;
     return Date.now() - last < 30000;
