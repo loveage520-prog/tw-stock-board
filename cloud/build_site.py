@@ -127,7 +127,7 @@ prep("pulse", "dashboard.html", [frag("market_board_fragment.html"), frag("us_li
 # 個股・大盤、本益比位階分頁用的資料（stock.js 讀取）
 WS = SITE / "ws"
 WS.mkdir(exist_ok=True)
-for src_, dst in (("pulse_data/board/live.json", "live.json"), ("pulse_data/pe/web.json", "pe.json"), ("pulse_data/snews/idx.json", "news.json")):
+for src_, dst in (("pulse_data/board/live.json", "live.json"), ("pulse_data/pe/web.json", "pe.json"), ("pulse_data/snews/idx.json", "news.json"), ("pulse_data/spark/spark.json", "spark.json")):
     if (BASE / src_).exists():
         shutil.copyfile(BASE / src_, WS / dst)
 try:

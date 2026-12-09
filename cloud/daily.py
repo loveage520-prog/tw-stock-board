@@ -26,6 +26,7 @@ STEPS = [
     ("本益比位階", ["pe_hist.py"]),
     ("個股新聞", ["stock_news.py"]),
     ("個股日 K 線（技術線圖用）", ["kline.py"]),
+    ("迷你走勢線", ["spark.py"]),
 ]
 
 
