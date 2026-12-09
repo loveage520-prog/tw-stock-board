@@ -261,9 +261,10 @@ def ticker() -> str:
 def mk_nav(page: str, seg: bool = True) -> str:
     title = next((t for k, _, t, _ in PAGES if k == page), "")
     plain = lambda k: ' data-plain="1"' if k in ("chain", "ai") else ""  # noqa: E731
-    top = "".join(f'<a class="{"on" if k == page else ""}" data-base="{u}" href="{u}"{plain(k)}{" aria-current=\"page\"" if k == page else ""}>{ICONS[k]}<span>{t}</span></a>'
+    cur = lambda k: ' aria-current="page"' if k == page else ""  # noqa: E731  （f-string 裡不放反斜線，相容 Python 3.10）
+    top = "".join(f'<a class="{"on" if k == page else ""}" data-base="{u}" href="{u}"{plain(k)}{cur(k)}>{ICONS[k]}<span>{t}</span></a>'
                   for k, u, t, _ in PAGES)
-    tab = "".join(f'<a class="{"on" if k == page else ""}" data-base="{u}" href="{u}"{plain(k)}{" aria-current=\"page\"" if k == page else ""}>{ICONS[k]}<span>{sh}</span></a>'
+    tab = "".join(f'<a class="{"on" if k == page else ""}" data-base="{u}" href="{u}"{plain(k)}{cur(k)}>{ICONS[k]}<span>{sh}</span></a>'
                   for k, u, _, sh in PAGES)
     sg = '<div class="mk-seg" role="group" aria-label="市場"><button data-mk="tw" class="on">台股</button><button data-mk="us">美股</button></div>' if seg else ""
     return (MK_CSS + '<header class="ds-top"><div class="ds-bar">'
