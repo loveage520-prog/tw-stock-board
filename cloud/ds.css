@@ -110,6 +110,7 @@ html body header.ds-top{display:block;margin:0;padding:0;gap:0;justify-content:i
 :root:root:root .tab{flex:0 0 auto;white-space:nowrap;padding:8px 14px;border-radius:999px;border:1px solid var(--ds-line);background:var(--ds-card);color:var(--ds-muted);font-weight:700;font-size:14px}
 :root:root:root .tab:hover{color:var(--ds-fg)}
 :root:root:root .tab.on{background:var(--ds-sel-bg);border-color:var(--ds-sel-bg);color:var(--ds-sel-fg)}
+:root:root:root #xg .xg-chip[aria-pressed=true]{background:var(--ds-sel-bg);border-color:var(--ds-sel-bg);color:var(--ds-sel-fg)}
 /* 產業鏈、AI 營收、美股的分頁也一致 */
 :root:root:root :is(.ch-tabs,.nw-themes){top:var(--ds-top-h)}
 :root:root:root :is(.ch-tabs button.on,.nw-themes button.on,.mk-sub button.on,.ub-top button.on,.eb-top button.on,.af-bar button.on,.ch-cats button.on){background:var(--ds-sel-bg);border-color:var(--ds-sel-bg);color:var(--ds-sel-fg)}

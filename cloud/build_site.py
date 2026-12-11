@@ -177,6 +177,13 @@ if af.exists():
         HEAD.format(extra='<title>AI 營收</title>\n<link rel="icon" type="image/png" sizes="32x32" href="icons/flow2-32.png">\n')
         + publish_prep.mk_nav("ai", seg=False) + theme_css(page) + "\n</body>\n</html>\n", "utf-8")
     print("→ ai.html")
+# 小哥招式篩網（資料由家裡電腦每天跑完後上傳到 xiaoge-data 分支，網頁開啟時才讀，這裡只產生頁面）
+if (BASE / "xiaoge_template.html").exists():
+    (SITE / "xiaoge.html").write_text(
+        HEAD.format(extra='<title>小哥招式篩網</title>\n<link rel="icon" type="image/png" sizes="32x32" href="icons/flow2-32.png">\n'
+                          '<link rel="apple-touch-icon" href="icons/flow2-180.png">\n')
+        + publish_prep.mk_nav("xiaoge", seg=False) + theme_css((BASE / "xiaoge_template.html").read_text("utf-8")) + "\n</body>\n</html>\n", "utf-8")
+    print("→ xiaoge.html")
 # 自選股（清單存在使用者自己的瀏覽器；畫面由 app.js 產生）
 (SITE / "watch.html").write_text(
     HEAD.format(extra='<title>自選股</title>\n<link rel="icon" type="image/png" sizes="32x32" href="icons/pulse2-32.png">\n'

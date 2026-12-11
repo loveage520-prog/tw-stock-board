@@ -197,7 +197,7 @@
 
   /* ================= 全站搜尋 ================= */
   var PAGES = [["今日・盤中脈動", "pulse.html#tw"], ["本益比位階", "pulse.html#pe"], ["個股・大盤", "pulse.html#stock"], ["美股盤中", "pulse.html#us"],
-    ["市場・資金流向", "index.html#tw"], ["美股板塊資金", "index.html#us"], ["自選股", "watch.html"], ["產業鏈地圖", "chain.html"], ["AI 營收", "ai.html"]];
+    ["市場・資金流向", "index.html#tw"], ["美股板塊資金", "index.html#us"], ["自選股", "watch.html"], ["產業鏈地圖", "chain.html"], ["AI 營收", "ai.html"], ["小哥招式篩網", "xiaoge.html"]];
   function openSearch() {
     openSheet(head("搜尋", "股票、族群、頁面") + '<div class="ap-search"><input type="search" id="apQ" placeholder="代號或名稱，例如 2330、台積電、NVDA" autocomplete="off" enterkeyhint="search" autofocus><div id="apR"></div></div>', {full: true});
     var inp = $("#apQ"), R = $("#apR");
@@ -243,7 +243,7 @@
   }
 
   /* ================= 更多選單 ================= */
-  var MORE = [["產業鏈地圖", "上下游、台美日韓關係", "chain.html", "chain"], ["AI 營收", "AI 公司月營收、EPS", "ai.html", "ai"], ["本益比位階", "大盤與個股貴不貴", "pulse.html#pe", "pe"],
+  var MORE = [["小哥招式篩網", "權證小哥籌碼、技術招式選股", "xiaoge.html", "xiaoge"], ["產業鏈地圖", "上下游、台美日韓關係", "chain.html", "chain"], ["AI 營收", "AI 公司月營收、EPS", "ai.html", "ai"], ["本益比位階", "大盤與個股貴不貴", "pulse.html#pe", "pe"],
     ["個股・大盤", "三欄看盤、五檔、新聞", "pulse.html#stock", "stock"], ["美股盤中", "金流、脈動、成交前 100", "pulse.html#us", "us"], ["美股板塊資金", "23 個板塊輪動", "index.html#us", "usflow"]];
   function openMore() {
     openSheet(head("更多") + '<div class="ap-more">' + MORE.map(function (m) { return '<a class="ap-mi" href="' + m[2] + '"><b>' + m[0] + "</b><span>" + m[1] + "</span></a>"; }).join("") +
@@ -551,7 +551,7 @@
     // 底部「更多」與搜尋按鈕
     $$(".ds-tabbar [data-more]").forEach(function (b) { b.addEventListener("click", function (e) { e.preventDefault(); openMore(); }); });
     var page = (location.pathname.split("/").pop() || "index.html").replace(".html", "");
-    if (page === "chain" || page === "ai") $$(".ds-tabbar [data-more]").forEach(function (b) { b.classList.add("on"); });
+    if (page === "chain" || page === "ai" || page === "xiaoge") $$(".ds-tabbar [data-more]").forEach(function (b) { b.classList.add("on"); });
   }
 
   /* ================= 日間／夜間開關：自動（跟手機）→ 日間 → 夜間 ================= */

@@ -179,13 +179,15 @@ ICONS = {  # 導覽圖示（線條）
     "flow": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
     "chain": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M7 7.5l3.6 8.3M17 7.5l-3.6 8.3M7.5 6h9"/></svg>',
     "watch": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 16.9l-5.3 2.7 1-5.8-4.2-4.1 5.9-.9z"/></svg>',
+    "xiaoge": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18l-7 8.5V19l-4 1.5v-8z"/></svg>',
     "more": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>',
     "search": '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
     "ai": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 16v-3M12 16V9M16 16v-5"/></svg>',
 }
 # (代號, 網址, 頁名, 底部分頁名)；底部分頁只放前三個＋「更多」（產業鏈、AI 營收收在更多裡）
 PAGES = [("pulse", URL_PULSE, "今日盤中", "今日"), ("flow", URL_FLOW, "市場資金流向", "市場"), ("watch", "watch.html", "自選股", "自選"),
-         ("chain", "chain.html", "產業鏈地圖", "產業鏈"), ("ai", "ai.html", "AI 營收", "AI營收")]
+         ("chain", "chain.html", "產業鏈地圖", "產業鏈"), ("ai", "ai.html", "AI 營收", "AI營收"),
+         ("xiaoge", "xiaoge.html", "小哥招式篩網", "小哥篩網")]
 TAB_KEYS = ("pulse", "flow", "watch")
 
 
@@ -266,7 +268,7 @@ def ticker() -> str:
 
 def mk_nav(page: str, seg: bool = True) -> str:
     title = next((t for k, _, t, _ in PAGES if k == page), "")
-    plain = lambda k: ' data-plain="1"' if k in ("chain", "ai", "watch") else ""  # noqa: E731
+    plain = lambda k: ' data-plain="1"' if k in ("chain", "ai", "watch", "xiaoge") else ""  # noqa: E731
     cur = lambda k: ' aria-current="page"' if k == page else ""  # noqa: E731  （f-string 裡不放反斜線，相容 Python 3.10）
     top = "".join(f'<a class="{"on" if k == page else ""}" data-base="{u}" href="{u}"{plain(k)}{cur(k)}>{ICONS[k]}<span>{t}</span></a>'
                   for k, u, t, _ in PAGES)

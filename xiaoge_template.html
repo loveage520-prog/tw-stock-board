@@ -1,0 +1,171 @@
+<style>
+/* 小哥招式篩網：顏色用全站變數（ds.css 會接到日間／夜間主題） */
+#xg *{box-sizing:border-box;min-width:0}
+#xg{max-width:1240px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+#xg h1{font-size:clamp(20px,2.6vw,26px);font-weight:800;margin:4px 0 4px}
+#xg h2{font-size:18px;font-weight:800;margin:0}
+#xg button,#xg input{font:inherit;color:inherit}
+#xg :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.xg-mute{color:var(--muted)}.xg-sm{font-size:13px}
+.xg-top{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;margin-bottom:12px}
+.xg-kpis{display:flex;flex-wrap:wrap;gap:22px}
+.xg-kpi b{display:block;font-size:clamp(26px,4vw,38px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.xg-kpi span{font-size:12px;color:var(--muted)}
+.xg-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.xg-main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;align-items:start}
+@media(max-width:900px){.xg-main{grid-template-columns:minmax(0,1fr)}}
+.xg-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.xg-chip{min-height:34px;padding:4px 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:700;font-size:14px}
+#xg .xg-chip[aria-pressed=true]{background:var(--fg);color:var(--card);border-color:var(--fg)}
+.xg-board{display:grid;gap:2px}
+.xg-row{display:grid;grid-template-columns:minmax(0,1fr) 110px 40px;gap:10px;align-items:center;padding:7px 9px;border-radius:10px;cursor:pointer;border:1px solid transparent;background:none;text-align:left;width:100%;min-height:44px}
+@media(max-width:600px){.xg-row{grid-template-columns:minmax(0,1fr) 60px 32px;gap:8px}}
+.xg-row:hover{background:var(--soft)}#xg .xg-row[aria-current=true]{border-color:var(--accent);background:var(--soft)}
+.xg-row .nm{font-weight:700}.xg-row .meta{font-size:12px;color:var(--muted)}
+.xg-bar{height:9px;border-radius:5px;background:var(--soft);overflow:hidden;display:flex}
+.xg-bar i{display:block;height:100%}.xg-bar i.p{opacity:.35}
+.xg-cnt{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.xg-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.s-多 i,.d-多{background:var(--up)}.s-空 i,.d-空{background:var(--down)}.s-警示 i,.d-警示{background:#d99a2b}.s-觀察 i,.d-觀察{background:var(--accent)}
+.xg-conds{margin:10px 0;padding:0;list-style:none;display:grid;gap:3px;font-size:14px}
+.xg-conds .need{color:var(--muted);font-size:12px}
+.xg-act{background:var(--soft);border-left:3px solid var(--accent);padding:9px 12px;border-radius:6px;font-size:14px;margin:0 0 10px}
+.xg-q{width:100%;min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:16px;margin:0 0 8px}
+.xg-scroll{overflow-x:auto}
+#xg table{width:100%;border-collapse:collapse;font-size:14px}
+#xg th,#xg td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+#xg th{font-weight:700;color:var(--muted);font-size:12px}
+#xg td.n,#xg th.n{text-align:right;font-variant-numeric:tabular-nums}
+#xg tr[data-k]{cursor:pointer}
+.xg-ok{color:var(--accent);font-weight:700}.xg-no{color:var(--muted)}.xg-na{color:#d99a2b}
+.xg-up{color:var(--up)}.xg-dn{color:var(--down)}
+.xg-pill{font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid var(--line)}
+.xg-pill.hit{border-color:var(--accent);color:var(--accent)}.xg-pill.partial{border-color:#d99a2b;color:#d99a2b}
+.xg-otc{font-size:11px;padding:0 4px;border:1px solid currentColor;border-radius:3px;opacity:.6;margin-left:3px}
+.xg-empty{padding:22px;text-align:center;color:var(--muted)}
+.xg-g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:14px}
+@media(max-width:900px){.xg-g2{grid-template-columns:minmax(0,1fr)}}
+.xg-ph{display:grid;gap:8px;margin-top:10px}.xg-ph div{padding:10px;border:1px dashed var(--line);border-radius:10px;font-size:13px}
+.xg-note{font-size:12px;color:var(--muted);margin-top:14px;line-height:1.7}
+</style>
+<main id="xg">
+  <div class="xg-top">
+    <div>
+      <h1 id="xgHead">小哥招式篩網</h1>
+      <div class="xg-mute xg-sm" id="xgSub">載入中…</div>
+    </div>
+    <div class="xg-kpis" id="xgKpis"></div>
+  </div>
+  <div class="xg-main">
+    <section class="xg-card" aria-label="篩網總覽">
+      <div class="xg-chips" id="xgCats" role="toolbar" aria-label="類別"></div>
+      <div class="xg-board" id="xgBoard"></div>
+      <p class="xg-sm xg-mute" style="margin:12px 0 0"><span class="xg-dot d-多"></span>多方 <span class="xg-dot d-空"></span>空方 <span class="xg-dot d-警示"></span>警示 <span class="xg-dot d-觀察"></span>觀察　實心＝符合、淡色＝待確認（缺資料）</p>
+    </section>
+    <section class="xg-card" aria-live="polite" id="xgDetail"></section>
+  </div>
+  <div class="xg-g2">
+    <section class="xg-card">
+      <h2>多方共振股</h2>
+      <p class="xg-sm xg-mute" style="margin:4px 0 8px">同時命中 2 個以上多方招式，依命中數排序。點股票可開個股卡片。</p>
+      <div class="xg-scroll" id="xgCombo"></div>
+    </section>
+    <section class="xg-card">
+      <h2>還沒接上的招式</h2>
+      <p class="xg-sm xg-mute" style="margin:4px 0 0">需要權證、可轉債或事件資料，目前沒有免費的全市場來源。</p>
+      <div class="xg-ph" id="xgPh"></div>
+    </section>
+  </div>
+  <p class="xg-note" id="xgFoot">本頁只整理權證小哥公開的交易邏輯，不構成投資建議。</p>
+</main>
+<script>
+(function(){
+"use strict";
+/* 篩網結果由家裡電腦每天收盤後跑完（XQ 分點主力＋證交所／櫃買資料），上傳到 GitHub 的 xiaoge-data 分支 */
+var SRC = "https://raw.githubusercontent.com/loveage520-prog/tw-stock-board/xiaoge-data/screener_result.json";
+var $ = function(s){ return document.querySelector(s); };
+var esc = function(v){ return String(v == null ? "" : v).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
+var pct = function(v, d){ return v == null ? "—" : (v * 100).toFixed(d == null ? 1 : d) + "%"; };
+var num = function(v, d){ return v == null ? "—" : Number(v).toLocaleString("zh-TW", {maximumFractionDigits: d || 0, minimumFractionDigits: d || 0}); };
+var sgn = function(v, t){ return v == null ? t : '<span class="' + (v > 0 ? "xg-up" : v < 0 ? "xg-dn" : "") + '">' + t + "</span>"; };
+var mark = function(r){ return r === true ? '<span class="xg-ok" title="符合">✓</span>' : r === false ? '<span class="xg-no" title="不符合">✗</span>' : '<span class="xg-na" title="資料未接">?</span>'; };
+var store = {get: function(k){ try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function(k, v){ try { localStorage.setItem(k, v); } catch (e) {} }};
+var CATS = ["全部", "籌碼", "短線", "技術", "事件", "放空", "警示"];
+var D = null, cat = store.get("xg-cat") || "全部", cur = store.get("xg-cur"), q = "";
+var hits = function(id){ return D.results[id].filter(function(r){ return r.status === "hit"; }); };
+var parts = function(id){ return D.results[id].filter(function(r){ return r.status === "partial"; }); };
+var name = function(r){ return esc(r.name) + (r.market === "上櫃" ? '<span class="xg-otc">櫃</span>' : ""); };
+
+function render(){
+  var avail = D.screens.filter(function(s){ return s.available; });
+  var cnt = {}, par = {};
+  avail.forEach(function(s){ cnt[s.id] = hits(s.id).length; par[s.id] = parts(s.id).length; });
+  var codes = function(f){ var m = {}; avail.filter(f).forEach(function(s){ hits(s.id).forEach(function(r){ m[r.code] = 1; }); }); return Object.keys(m).length; };
+  var top = avail.slice().sort(function(a, b){ return cnt[b.id] - cnt[a.id]; })[0];
+  $("#xgHead").textContent = codes(function(){ return true; }) + " 檔股票命中至少一個小哥招式";
+  $("#xgSub").textContent = "資料日期 " + String(D.data_date).replace(/-/g, "").replace(/^(\d{4})(\d\d)(\d\d)$/, "$1/$2/$3") + "，掃描上市櫃 " + D.universe_size + " 檔；命中最多的是「" + top.name + "」" + cnt[top.id] + " 檔。";
+  $("#xgKpis").innerHTML = [[avail.length, "可用招式"], [codes(function(s){ return s.side === "多"; }), "多方命中"], [codes(function(s){ return s.side === "空" || s.side === "警示"; }), "空方／警示"]]
+    .map(function(x){ return '<div class="xg-kpi"><b>' + esc(x[0]) + "</b><span>" + esc(x[1]) + "</span></div>"; }).join("");
+  $("#xgCats").innerHTML = CATS.map(function(c){ return '<button class="xg-chip" aria-pressed="' + (c === cat) + '" data-c="' + esc(c) + '">' + esc(c) + "</button>"; }).join("");
+  var list = avail.filter(function(s){ return cat === "全部" || s.category === cat; });
+  // 長條以「符合」檔數最多的招式為滿格；待確認（淡色）只補到滿格為止，不讓大量待確認把其他招式壓扁
+  var max = Math.max.apply(null, [1].concat(avail.map(function(s){ return cnt[s.id]; })));
+  var pw = function(s){ return Math.min(par[s.id], max - cnt[s.id]) / max * 100; };
+  if (!cur || !list.some(function(s){ return s.id === cur; })) {
+    var pick = list.filter(function(s){ return cnt[s.id] > 0; })[0] || list.filter(function(s){ return par[s.id] > 0; })[0] || list[0];
+    cur = pick ? pick.id : null;
+  }
+  $("#xgBoard").innerHTML = list.map(function(s){
+    return '<button class="xg-row s-' + esc(s.side) + '" data-id="' + esc(s.id) + '" aria-current="' + (s.id === cur) + '"><span><span class="nm"><span class="xg-dot d-' + esc(s.side) + '"></span>' + esc(s.name) + '</span><br><span class="meta">' + esc(s.category) + (par[s.id] ? "・待確認 " + par[s.id] : "") + "</span></span>"
+      + '<span class="xg-bar" title="符合 ' + cnt[s.id] + "，待確認 " + par[s.id] + '"><i style="width:' + (cnt[s.id] / max * 100).toFixed(1) + '%"></i><i class="p" style="width:' + pw(s).toFixed(1) + '%"></i></span><span class="xg-cnt">' + cnt[s.id] + "</span></button>";
+  }).join("") || '<p class="xg-empty">這個類別沒有可用招式</p>';
+  detail();
+  combo(avail);
+  $("#xgPh").innerHTML = D.screens.filter(function(s){ return !s.available; }).map(function(s){
+    return "<div><b>" + esc(s.name) + '</b> <span class="xg-mute">' + esc(s.source) + "</span><br>" + esc(s.summary) + '<br><span class="xg-mute">需要：' + esc(s.conditions.map(function(c){ return c.needs; }).filter(Boolean).join("、")) + "</span></div>";
+  }).join("");
+  $("#xgFoot").textContent = "篩網產生時間 " + D.generated_at.replace("T", " ").slice(0, 16) + "。" + (D.notes || "") + " 資料來源：臺灣證券交易所、證券櫃檯買賣中心、臺灣集中保管結算所開放資料，分點主力為 XQ 全球贏家匯出。門檻是權證小哥的經驗值，未經回測；本頁不構成投資建議。";
+}
+
+function detail(){
+  var s = D.screens.filter(function(x){ return x.id === cur; })[0];
+  if (!s) { $("#xgDetail").innerHTML = '<p class="xg-empty">選一個招式看明細</p>'; return; }
+  var rows = D.results[s.id];
+  if (q) { var k = q.toLowerCase(); rows = rows.filter(function(r){ return r.code.toLowerCase().indexOf(k) >= 0 || r.name.indexOf(q) >= 0 || (r.sector || "").indexOf(q) >= 0; }); }
+  var cols = s.conditions;
+  $("#xgDetail").innerHTML = '<h2><span class="xg-dot d-' + esc(s.side) + '"></span>' + esc(s.name) + '</h2><div class="xg-sm xg-mute">' + esc(s.source) + "・" + esc(s.side) + "</div>"
+    + '<p style="margin:8px 0 0">' + esc(s.summary) + "</p>"
+    + '<ul class="xg-conds">' + cols.map(function(c, i){ return "<li>條件 " + (i + 1) + "：" + esc(c.label) + (c.needs ? ' <span class="need">（' + esc(c.needs) + "）</span>" : "") + "</li>"; }).join("") + "</ul>"
+    + (s.action ? '<p class="xg-act">' + esc(s.action) + "</p>" : "")
+    + '<input class="xg-q" id="xgQ" type="search" placeholder="搜尋代號、名稱、產業" value="' + esc(q) + '" aria-label="搜尋">'
+    + (rows.length ? '<div class="xg-scroll"><table><thead><tr><th>代號</th><th>名稱</th><th>狀態</th>' + cols.map(function(c, i){ return '<th title="' + esc(c.label) + '">條件' + (i + 1) + "</th>"; }).join("")
+      + '<th class="n">收盤</th><th class="n">漲跌</th><th class="n">量倍數</th><th class="n">年線乖離</th><th class="n">券資比</th><th class="n">主力1日</th><th class="n">主力5日</th></tr></thead><tbody>'
+      + rows.map(function(r){ var f = r.feat;
+          return '<tr data-k="' + esc(r.code) + '" data-kn="' + esc(r.name) + '"><td>' + esc(r.code) + "</td><td>" + name(r) + '</td><td><span class="xg-pill ' + esc(r.status) + '">' + (r.status === "hit" ? "符合" : "待確認") + "</span></td>"
+            + r.conditions.map(function(c){ return "<td>" + mark(c.result) + "</td>"; }).join("")
+            + '<td class="n">' + num(f.close, 2) + '</td><td class="n">' + sgn(f.chg_pct, pct(f.chg_pct)) + '</td><td class="n">' + num(f.vol_mult, 1) + '</td><td class="n">' + pct(f.bias240) + '</td><td class="n">' + pct(f.short_margin_ratio)
+            + '</td><td class="n">' + sgn(f.main_net, num(f.main_net)) + '</td><td class="n">' + sgn(f.main_net_5d, num(f.main_net_5d)) + "</td></tr>"; }).join("")
+      + "</tbody></table></div>" : '<p class="xg-empty">今天沒有股票符合這個招式</p>');
+  $("#xgQ").addEventListener("input", function(e){ q = e.target.value; var p = e.target.selectionStart; detail(); var n = $("#xgQ"); n.focus(); n.setSelectionRange(p, p); });
+}
+
+function combo(avail){
+  var m = {};
+  avail.filter(function(s){ return s.side === "多"; }).forEach(function(s){ hits(s.id).forEach(function(r){ (m[r.code] = m[r.code] || {r: r, list: []}).list.push(s.name); }); });
+  var rows = Object.keys(m).map(function(k){ return m[k]; }).filter(function(e){ return e.list.length >= 2; }).sort(function(a, b){ return b.list.length - a.list.length; }).slice(0, 30);
+  $("#xgCombo").innerHTML = rows.length ? '<table><thead><tr><th>代號</th><th>名稱</th><th class="n">命中</th><th>招式</th></tr></thead><tbody>'
+    + rows.map(function(e){ return '<tr data-k="' + esc(e.r.code) + '" data-kn="' + esc(e.r.name) + '"><td>' + esc(e.r.code) + "</td><td>" + name(e.r) + '</td><td class="n">' + e.list.length + '</td><td style="white-space:normal">' + esc(e.list.join("、")) + "</td></tr>"; }).join("")
+    + "</tbody></table>" : '<p class="xg-empty">今天沒有共振股</p>';
+}
+
+document.addEventListener("click", function(e){
+  var c = e.target.closest(".xg-chip"); if (c) { cat = c.dataset.c; store.set("xg-cat", cat); render(); return; }
+  var r = e.target.closest(".xg-row"); if (r) { cur = r.dataset.id; q = ""; store.set("xg-cur", cur); render(); if (innerWidth < 900) $("#xgDetail").scrollIntoView({behavior: "smooth"}); }
+});
+
+window["fe" + "tch"](SRC + "?t=" + Math.floor(Date.now() / 300000), {cache: "no-cache"})
+  .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(function(j){ D = j; render(); })
+  .catch(function(){ $("#xgSub").textContent = "篩網資料還沒上傳，或暫時讀不到（家裡電腦每個交易日約 21:40 跑完後上傳）。"; });
+})();
+</script>
