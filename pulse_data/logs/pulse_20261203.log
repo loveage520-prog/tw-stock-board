@@ -1,0 +1,168 @@
+11:39:24 資料來源：證交所（約 5 秒更新）
+11:39:24 基準量：101 檔取自盤後資金流向的證交所資料
+11:39:24 建立基準量：11 檔（每天第一次執行約需 1～2 分鐘）
+11:39:29 監控 112 檔，基準量 112 檔
+11:39:29 法人背景：2026-12-02 盤後資料，65 個板塊
+11:39:36 推播：⚠️ 加權指數上漲超過 1%（11:39）
+11:39:37 推播：⚠️ 我的族群「光通訊」大漲 +4.9%（11:39）
+11:39:37 推播：⚠️ 我的族群「PCB/CCL」大漲 +4.1%（11:39）
+11:39:38 推播：⚠️ 我的族群「散熱」大漲 +4.9%（11:39）
+11:39:39 推播：⚠️ 我的族群「封測」大漲 +4.8%（11:39）
+11:39:39 推播：⚠️ 我的族群「電力重電」大漲 +3.1%（11:39）
+11:39:40 Failed to create TzCache, reason: Error creating TzCache folder: '/home/runner/.cache/py-yfinance' reason: [Errno 17] File exists: '/home/runner/.cache/py-yfinance'. TzCache will not be used. Tip: You can direct cache to use a different location with 'set_tz_cache_location(mylocation)'
+11:39:41 $^TWOII: No data found, symbol may be delisted
+11:39:41 
+1 Failed download:
+11:39:41 ['^TWOII']: No data found, symbol may be delisted
+11:39:42 全球市場已更新：22 項（抓不到：櫃買指數）
+11:39:42 11:39 📈 溫和偏多｜加權 +1.77%｜量能 0.95x｜上漲 80%
+11:40:54 11:40 📈 溫和偏多｜加權 +1.79%｜量能 0.95x｜上漲 80%
+11:42:01 11:41 📈 溫和偏多｜加權 +1.79%｜量能 0.94x｜上漲 80%
+11:43:14 抓取失敗：Expecting value: line 22 column 1 (char 21)（60 秒後重試）
+11:44:28 11:44 📈 溫和偏多｜加權 +1.73%｜量能 0.94x｜上漲 81%
+11:45:44 抓取失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Max retries exceeded with url: /stock/api/getStockInfo.jsp?ex_ch=tse_2330.tw%7Ctse_2317.tw%7Ctse_2454.tw%7Ctse_2308.tw%7Ctse_2382.tw%7Ctse_3711.tw%7Ctse_2412.tw%7Ctse_1216.tw%7Ctse_2357.tw%7Ctse_3231.tw%7Ctse_2345.tw%7Ctse_2301.tw%7Ctse_3008.tw%7Ctse_2395.tw%7Ctse_2207.tw%7Ctse_6669.tw%7Ctse_2912.tw%7Ctse_3045.tw%7Ctse_1590.tw%7Ctse_2360.tw%7Ctse_2474.tw%7Ctse_9910.tw%7Ctse_2105.tw%7Ctse_1402.tw%7Ctse_2618.tw%7Ctse_2610.tw%7Ctse_2801.tw%7Ctse_2834.tw%7Ctse_5871.tw%7Cotc_4979.tw%7Cotc_3081.tw%7Cotc_3163.tw%7Ctse_6442.tw%7Cotc_3363.tw%7Cotc_4908.tw%7Ctse_3450.tw%7Ctse_2455.tw%7Ctse_2383.tw%7Cotc_6274.tw%7Ctse_6213.tw%7Ctse_2368.tw%7Ctse_3037.tw%7Ctse_3044.tw%7Ctse_4958.tw%7Ctse_2313.tw%7Ctse_8046.tw%7Ctse_3189.tw%7Ctse_3017.tw%7Cotc_3324.tw%7Ctse_3653.tw&json=1&delay=0&_=1796269528593 (Caused by ConnectTimeoutError(<HTTPSConnection(host='mis.twse.com.tw', port=443) at 0x7c66da6d4470>, 'Connection to mis.twse.com.tw timed out. (connect timeout=15)'))（60 秒後重試）
+11:46:53 11:46 📈 溫和偏多｜加權 +1.67%｜量能 0.94x｜上漲 81%
+11:47:58 11:47 📈 溫和偏多｜加權 +1.67%｜量能 0.93x｜上漲 81%
+11:49:08 11:48 📈 溫和偏多｜加權 +1.82%｜量能 0.93x｜上漲 81%
+11:50:37 $^TWOII: No data found, symbol may be delisted
+11:50:37 
+1 Failed download:
+11:50:37 ['^TWOII']: No data found, symbol may be delisted
+11:50:37 全球市場已更新：22 項（抓不到：櫃買指數）
+11:50:37 11:50 📈 溫和偏多｜加權 +1.91%｜量能 0.93x｜上漲 81%
+11:51:41 11:51 📈 溫和偏多｜加權 +1.91%｜量能 0.93x｜上漲 81%
+11:53:06 11:52 📈 溫和偏多｜加權 +1.93%｜量能 0.93x｜上漲 81%
+11:54:22 11:54 📈 溫和偏多｜加權 +1.94%｜量能 0.93x｜上漲 81%
+11:55:28 11:55 📈 溫和偏多｜加權 +1.94%｜量能 0.93x｜上漲 81%
+11:56:41 11:56 📈 溫和偏多｜加權 +1.66%｜量能 0.93x｜上漲 81%
+11:57:45 11:57 📈 溫和偏多｜加權 +1.66%｜量能 0.93x｜上漲 81%
+11:58:58 11:58 📈 溫和偏多｜加權 +1.63%｜量能 0.93x｜上漲 81%
+12:00:01 抓取失敗：('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))（60 秒後重試）
+12:01:17 $^TWOII: No data found, symbol may be delisted
+12:01:17 
+1 Failed download:
+12:01:17 ['^TWOII']: No data found, symbol may be delisted
+12:01:17 全球市場已更新：22 項（抓不到：櫃買指數）
+12:01:17 12:01 📈 溫和偏多｜加權 +1.50%｜量能 0.92x｜上漲 82%
+12:02:45 12:02 📈 溫和偏多｜加權 +1.65%｜量能 0.92x｜上漲 82%
+12:03:53 12:03 📈 溫和偏多｜加權 +1.65%｜量能 0.92x｜上漲 82%
+12:05:04 12:04 📈 溫和偏多｜加權 +1.77%｜量能 0.92x｜上漲 82%
+12:06:22 12:06 📈 溫和偏多｜加權 +1.81%｜量能 0.92x｜上漲 82%
+12:07:26 12:07 📈 溫和偏多｜加權 +1.81%｜量能 0.91x｜上漲 82%
+12:08:39 12:08 📈 溫和偏多｜加權 +1.69%｜量能 0.91x｜上漲 82%
+12:09:46 12:09 📈 溫和偏多｜加權 +1.69%｜量能 0.91x｜上漲 82%
+12:10:58 12:10 📈 溫和偏多｜加權 +1.79%｜量能 0.91x｜上漲 82%
+12:12:07 $^TWOII: No data found, symbol may be delisted
+12:12:07 
+1 Failed download:
+12:12:07 ['^TWOII']: No data found, symbol may be delisted
+12:12:08 全球市場已更新：22 項（抓不到：櫃買指數）
+12:12:08 12:11 📈 溫和偏多｜加權 +1.64%｜量能 0.90x｜上漲 82%
+12:13:16 12:13 📈 溫和偏多｜加權 +1.64%｜量能 0.90x｜上漲 82%
+12:14:31 12:14 📈 溫和偏多｜加權 +1.73%｜量能 0.90x｜上漲 81%
+12:15:35 12:15 📈 溫和偏多｜加權 +1.73%｜量能 0.90x｜上漲 81%
+12:16:48 12:16 📈 溫和偏多｜加權 +1.75%｜量能 0.90x｜上漲 81%
+12:17:52 12:17 📈 溫和偏多｜加權 +1.75%｜量能 0.90x｜上漲 81%
+12:19:02 12:18 📈 溫和偏多｜加權 +1.79%｜量能 0.90x｜上漲 81%
+12:20:03 抓取失敗：('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))（60 秒後重試）
+12:21:16 12:21 📈 溫和偏多｜加權 +1.83%｜量能 0.89x｜上漲 81%
+12:22:33 $^TWOII: No data found, symbol may be delisted
+12:22:33 
+1 Failed download:
+12:22:33 ['^TWOII']: No data found, symbol may be delisted
+12:22:34 全球市場已更新：22 項（抓不到：櫃買指數）
+12:22:34 12:22 📈 溫和偏多｜加權 +1.80%｜量能 0.89x｜上漲 82%
+12:23:39 12:23 📈 溫和偏多｜加權 +1.80%｜量能 0.89x｜上漲 82%
+12:24:52 12:24 📈 溫和偏多｜加權 +1.89%｜量能 0.89x｜上漲 83%
+12:25:58 12:25 📈 溫和偏多｜加權 +1.89%｜量能 0.89x｜上漲 83%
+12:27:11 12:26 📈 溫和偏多｜加權 +1.90%｜量能 0.89x｜上漲 83%
+12:28:25 12:28 📈 溫和偏多｜加權 +1.90%｜量能 0.89x｜上漲 83%
+12:29:41 抓取失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Max retries exceeded with url: /stock/api/getStockInfo.jsp?ex_ch=tse_2330.tw%7Ctse_2317.tw%7Ctse_2454.tw%7Ctse_2308.tw%7Ctse_2382.tw%7Ctse_3711.tw%7Ctse_2412.tw%7Ctse_1216.tw%7Ctse_2357.tw%7Ctse_3231.tw%7Ctse_2345.tw%7Ctse_2301.tw%7Ctse_3008.tw%7Ctse_2395.tw%7Ctse_2207.tw%7Ctse_6669.tw%7Ctse_2912.tw%7Ctse_3045.tw%7Ctse_1590.tw%7Ctse_2360.tw%7Ctse_2474.tw%7Ctse_9910.tw%7Ctse_2105.tw%7Ctse_1402.tw%7Ctse_2618.tw%7Ctse_2610.tw%7Ctse_2801.tw%7Ctse_2834.tw%7Ctse_5871.tw%7Cotc_4979.tw%7Cotc_3081.tw%7Cotc_3163.tw%7Ctse_6442.tw%7Cotc_3363.tw%7Cotc_4908.tw%7Ctse_3450.tw%7Ctse_2455.tw%7Ctse_2383.tw%7Cotc_6274.tw%7Ctse_6213.tw%7Ctse_2368.tw%7Ctse_3037.tw%7Ctse_3044.tw%7Ctse_4958.tw%7Ctse_2313.tw%7Ctse_8046.tw%7Ctse_3189.tw%7Ctse_3017.tw%7Cotc_3324.tw%7Ctse_3653.tw&json=1&delay=0&_=1796272165787 (Caused by ConnectTimeoutError(<HTTPSConnection(host='mis.twse.com.tw', port=443) at 0x7c66d49eda00>, 'Connection to mis.twse.com.tw timed out. (connect timeout=15)'))（60 秒後重試）
+12:30:57 推播：⚠️ 加權指數上漲超過 2%（12:30）
+12:30:57 12:30 📈 溫和偏多｜加權 +2.11%｜量能 0.89x｜上漲 83%
+12:32:13 抓取失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Max retries exceeded with url: /stock/api/getStockInfo.jsp?ex_ch=tse_2330.tw%7Ctse_2317.tw%7Ctse_2454.tw%7Ctse_2308.tw%7Ctse_2382.tw%7Ctse_3711.tw%7Ctse_2412.tw%7Ctse_1216.tw%7Ctse_2357.tw%7Ctse_3231.tw%7Ctse_2345.tw%7Ctse_2301.tw%7Ctse_3008.tw%7Ctse_2395.tw%7Ctse_2207.tw%7Ctse_6669.tw%7Ctse_2912.tw%7Ctse_3045.tw%7Ctse_1590.tw%7Ctse_2360.tw%7Ctse_2474.tw%7Ctse_9910.tw%7Ctse_2105.tw%7Ctse_1402.tw%7Ctse_2618.tw%7Ctse_2610.tw%7Ctse_2801.tw%7Ctse_2834.tw%7Ctse_5871.tw%7Cotc_4979.tw%7Cotc_3081.tw%7Cotc_3163.tw%7Ctse_6442.tw%7Cotc_3363.tw%7Cotc_4908.tw%7Ctse_3450.tw%7Ctse_2455.tw%7Ctse_2383.tw%7Cotc_6274.tw%7Ctse_6213.tw%7Ctse_2368.tw%7Ctse_3037.tw%7Ctse_3044.tw%7Ctse_4958.tw%7Ctse_2313.tw%7Ctse_8046.tw%7Ctse_3189.tw%7Ctse_3017.tw%7Cotc_3324.tw%7Ctse_3653.tw&json=1&delay=0&_=1796272317837 (Caused by ConnectTimeoutError(<HTTPSConnection(host='mis.twse.com.tw', port=443) at 0x7c66d5a05940>, 'Connection to mis.twse.com.tw timed out. (connect timeout=15)'))（60 秒後重試）
+12:33:24 $^TWOII: No data found, symbol may be delisted
+12:33:24 
+1 Failed download:
+12:33:24 ['^TWOII']: No data found, symbol may be delisted
+12:33:24 全球市場已更新：22 項（抓不到：櫃買指數）
+12:33:24 12:33 📈 溫和偏多｜加權 +2.10%｜量能 0.89x｜上漲 84%
+12:34:36 12:34 📈 溫和偏多｜加權 +2.11%｜量能 0.89x｜上漲 84%
+12:35:42 12:35 📈 溫和偏多｜加權 +2.11%｜量能 0.89x｜上漲 84%
+12:36:52 12:36 📈 溫和偏多｜加權 +2.10%｜量能 0.89x｜上漲 84%
+12:37:56 12:37 📈 溫和偏多｜加權 +2.10%｜量能 0.89x｜上漲 84%
+12:39:09 12:38 📈 溫和偏多｜加權 +2.14%｜量能 0.89x｜上漲 84%
+12:40:31 12:40 📈 溫和偏多｜加權 +2.22%｜量能 0.89x｜上漲 84%
+12:41:36 12:41 📈 溫和偏多｜加權 +2.22%｜量能 0.89x｜上漲 84%
+12:42:48 12:42 📈 溫和偏多｜加權 +2.23%｜量能 0.89x｜上漲 84%
+12:43:53 $^TWOII: No data found, symbol may be delisted
+12:43:53 
+1 Failed download:
+12:43:53 ['^TWOII']: No data found, symbol may be delisted
+12:43:53 全球市場已更新：22 項（抓不到：櫃買指數）
+12:43:53 12:43 📈 溫和偏多｜加權 +2.23%｜量能 0.89x｜上漲 84%
+12:45:08 12:44 📈 溫和偏多｜加權 +2.32%｜量能 0.89x｜上漲 85%
+12:46:24 抓取失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Max retries exceeded with url: /stock/api/getStockInfo.jsp?ex_ch=tse_2330.tw%7Ctse_2317.tw%7Ctse_2454.tw%7Ctse_2308.tw%7Ctse_2382.tw%7Ctse_3711.tw%7Ctse_2412.tw%7Ctse_1216.tw%7Ctse_2357.tw%7Ctse_3231.tw%7Ctse_2345.tw%7Ctse_2301.tw%7Ctse_3008.tw%7Ctse_2395.tw%7Ctse_2207.tw%7Ctse_6669.tw%7Ctse_2912.tw%7Ctse_3045.tw%7Ctse_1590.tw%7Ctse_2360.tw%7Ctse_2474.tw%7Ctse_9910.tw%7Ctse_2105.tw%7Ctse_1402.tw%7Ctse_2618.tw%7Ctse_2610.tw%7Ctse_2801.tw%7Ctse_2834.tw%7Ctse_5871.tw%7Cotc_4979.tw%7Cotc_3081.tw%7Cotc_3163.tw%7Ctse_6442.tw%7Cotc_3363.tw%7Cotc_4908.tw%7Ctse_3450.tw%7Ctse_2455.tw%7Ctse_2383.tw%7Cotc_6274.tw%7Ctse_6213.tw%7Ctse_2368.tw%7Ctse_3037.tw%7Ctse_3044.tw%7Ctse_4958.tw%7Ctse_2313.tw%7Ctse_8046.tw%7Ctse_3189.tw%7Ctse_3017.tw%7Cotc_3324.tw%7Ctse_3653.tw&json=1&delay=0&_=1796273168880 (Caused by ConnectTimeoutError(<HTTPSConnection(host='mis.twse.com.tw', port=443) at 0x7c66d6b83860>, 'Connection to mis.twse.com.tw timed out. (connect timeout=15)'))（60 秒後重試）
+12:47:33 12:47 📈 溫和偏多｜加權 +2.32%｜量能 0.89x｜上漲 84%
+12:48:57 12:48 📈 溫和偏多｜加權 +2.31%｜量能 0.89x｜上漲 85%
+12:50:02 12:49 📈 溫和偏多｜加權 +2.31%｜量能 0.88x｜上漲 85%
+12:51:17 抓取失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Max retries exceeded with url: /stock/api/getStockInfo.jsp?ex_ch=tse_2330.tw%7Ctse_2317.tw%7Ctse_2454.tw%7Ctse_2308.tw%7Ctse_2382.tw%7Ctse_3711.tw%7Ctse_2412.tw%7Ctse_1216.tw%7Ctse_2357.tw%7Ctse_3231.tw%7Ctse_2345.tw%7Ctse_2301.tw%7Ctse_3008.tw%7Ctse_2395.tw%7Ctse_2207.tw%7Ctse_6669.tw%7Ctse_2912.tw%7Ctse_3045.tw%7Ctse_1590.tw%7Ctse_2360.tw%7Ctse_2474.tw%7Ctse_9910.tw%7Ctse_2105.tw%7Ctse_1402.tw%7Ctse_2618.tw%7Ctse_2610.tw%7Ctse_2801.tw%7Ctse_2834.tw%7Ctse_5871.tw%7Cotc_4979.tw%7Cotc_3081.tw%7Cotc_3163.tw%7Ctse_6442.tw%7Cotc_3363.tw%7Cotc_4908.tw%7Ctse_3450.tw%7Ctse_2455.tw%7Ctse_2383.tw%7Cotc_6274.tw%7Ctse_6213.tw%7Ctse_2368.tw%7Ctse_3037.tw%7Ctse_3044.tw%7Ctse_4958.tw%7Ctse_2313.tw%7Ctse_8046.tw%7Ctse_3189.tw%7Ctse_3017.tw%7Cotc_3324.tw%7Ctse_3653.tw&json=1&delay=0&_=1796273462137 (Caused by ConnectTimeoutError(<HTTPSConnection(host='mis.twse.com.tw', port=443) at 0x7c66d5a29ac0>, 'Connection to mis.twse.com.tw timed out. (connect timeout=15)'))（60 秒後重試）
+12:52:41 12:52 📈 溫和偏多｜加權 +2.29%｜量能 0.89x｜上漲 85%
+12:53:46 12:53 📈 溫和偏多｜加權 +2.29%｜量能 0.88x｜上漲 85%
+12:54:57 抓取失敗：Expecting value: line 22 column 1 (char 21)（60 秒後重試）
+12:56:03 $^TWOII: No data found, symbol may be delisted
+12:56:03 
+1 Failed download:
+12:56:03 ['^TWOII']: No data found, symbol may be delisted
+12:56:03 全球市場已更新：22 項（抓不到：櫃買指數）
+12:56:03 12:55 📈 溫和偏多｜加權 +2.29%｜量能 0.88x｜上漲 85%
+12:57:15 12:57 📈 溫和偏多｜加權 +2.29%｜量能 0.88x｜上漲 85%
+12:58:19 12:58 📈 溫和偏多｜加權 +2.25%｜量能 0.88x｜上漲 85%
+12:59:31 12:59 📈 溫和偏多｜加權 +2.23%｜量能 0.88x｜上漲 85%
+13:01:01 推播：📊 台股盤中摘要 13:00
+13:01:01 13:00 📈 溫和偏多｜加權 +2.12%｜量能 0.88x｜上漲 85%
+13:02:23 13:02 📈 溫和偏多｜加權 +2.08%｜量能 0.88x｜上漲 85%
+13:03:30 13:03 📈 溫和偏多｜加權 +2.08%｜量能 0.87x｜上漲 85%
+13:04:41 13:04 📈 溫和偏多｜加權 +2.02%｜量能 0.87x｜上漲 85%
+13:05:47 13:05 📈 溫和偏多｜加權 +2.02%｜量能 0.87x｜上漲 85%
+13:06:59 $^TWOII: No data found, symbol may be delisted
+13:07:00 
+1 Failed download:
+13:07:00 ['^TWOII']: No data found, symbol may be delisted
+13:07:00 全球市場已更新：22 項（抓不到：櫃買指數）
+13:07:00 13:06 📈 溫和偏多｜加權 +1.98%｜量能 0.87x｜上漲 85%
+13:08:13 13:08 📈 溫和偏多｜加權 +1.90%｜量能 0.87x｜上漲 85%
+13:09:20 13:09 📈 溫和偏多｜加權 +1.90%｜量能 0.87x｜上漲 85%
+13:10:45 13:10 📈 溫和偏多｜加權 +2.00%｜量能 0.87x｜上漲 85%
+13:11:50 13:11 📈 溫和偏多｜加權 +2.00%｜量能 0.86x｜上漲 85%
+13:13:01 13:12 📈 溫和偏多｜加權 +1.91%｜量能 0.86x｜上漲 85%
+13:14:23 13:14 📈 溫和偏多｜加權 +2.07%｜量能 0.86x｜上漲 85%
+13:15:42 13:15 📈 溫和偏多｜加權 +2.07%｜量能 0.86x｜上漲 85%
+13:16:56 抓取失敗：Expecting value: line 22 column 1 (char 21)（60 秒後重試）
+13:17:59 抓取失敗：Expecting value: line 22 column 1 (char 21)（60 秒後重試）
+13:19:13 $^TWOII: No data found, symbol may be delisted
+13:19:13 
+1 Failed download:
+13:19:13 ['^TWOII']: No data found, symbol may be delisted
+13:19:14 全球市場已更新：22 項（抓不到：櫃買指數）
+13:19:14 13:18 📈 溫和偏多｜加權 +2.10%｜量能 0.86x｜上漲 86%
+13:20:38 13:20 📈 溫和偏多｜加權 +2.16%｜量能 0.86x｜上漲 86%
+13:21:44 13:21 📈 溫和偏多｜加權 +2.16%｜量能 0.86x｜上漲 86%
+13:23:13 13:22 📈 溫和偏多｜加權 +2.03%｜量能 0.86x｜上漲 86%
+13:24:33 抓取失敗：Expecting value: line 22 column 1 (char 21)（60 秒後重試）
+13:25:37 抓取失敗：Expecting value: line 22 column 1 (char 21)（60 秒後重試）
+13:26:54 13:26 😴 量縮觀望｜加權 +2.11%｜量能 0.84x｜上漲 85%
+13:27:59 13:27 😴 量縮觀望｜加權 +2.11%｜量能 0.83x｜上漲 85%
+13:29:10 13:28 😴 量縮觀望｜加權 +2.11%｜量能 0.82x｜上漲 85%
+13:30:26 抓取失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)（60 秒後重試）
+13:31:33 $^TWOII: No data found, symbol may be delisted
+13:31:33 
+1 Failed download:
+13:31:33 ['^TWOII']: No data found, symbol may be delisted
+13:31:33 全球市場已更新：22 項（抓不到：櫃買指數）
+13:31:33 13:31 😴 量縮觀望｜加權 +2.11%｜量能 0.83x｜上漲 85%
+13:32:45 13:32 📈 溫和偏多｜加權 +2.11%｜量能 0.86x｜上漲 87%
+13:33:50 13:33 📈 溫和偏多｜加權 +2.11%｜量能 0.86x｜上漲 87%
+13:35:05 抓取失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Max retries exceeded with url: /stock/api/getStockInfo.jsp?ex_ch=tse_2330.tw%7Ctse_2317.tw%7Ctse_2454.tw%7Ctse_2308.tw%7Ctse_2382.tw%7Ctse_3711.tw%7Ctse_2412.tw%7Ctse_1216.tw%7Ctse_2357.tw%7Ctse_3231.tw%7Ctse_2345.tw%7Ctse_2301.tw%7Ctse_3008.tw%7Ctse_2395.tw%7Ctse_2207.tw%7Ctse_6669.tw%7Ctse_2912.tw%7Ctse_3045.tw%7Ctse_1590.tw%7Ctse_2360.tw%7Ctse_2474.tw%7Ctse_9910.tw%7Ctse_2105.tw%7Ctse_1402.tw%7Ctse_2618.tw%7Ctse_2610.tw%7Ctse_2801.tw%7Ctse_2834.tw%7Ctse_5871.tw%7Cotc_4979.tw%7Cotc_3081.tw%7Cotc_3163.tw%7Ctse_6442.tw%7Cotc_3363.tw%7Cotc_4908.tw%7Ctse_3450.tw%7Ctse_2455.tw%7Ctse_2383.tw%7Cotc_6274.tw%7Ctse_6213.tw%7Ctse_2368.tw%7Ctse_3037.tw%7Ctse_3044.tw%7Ctse_4958.tw%7Ctse_2313.tw%7Ctse_8046.tw%7Ctse_3189.tw%7Ctse_3017.tw%7Cotc_3324.tw%7Ctse_3653.tw&json=1&delay=0&_=1796276090323 (Caused by ConnectTimeoutError(<HTTPSConnection(host='mis.twse.com.tw', port=443) at 0x7c66d59b8d10>, 'Connection to mis.twse.com.tw timed out. (connect timeout=15)'))（60 秒後重試）
+13:36:14 推播：📊 台股收盤總結 13:36
+13:36:15 13:36 📈 溫和偏多｜加權 +1.92%｜量能 0.86x｜上漲 87%
