@@ -1,39 +1,40 @@
 {
  "schema": 1,
- "generated_at": "2026-12-12T07:36:02+08:00",
+ "generated_at": "2026-12-11T23:28:24+08:00",
  "data_date": "2026-12-11",
  "source": "live",
  "universe_size": 1986,
  "thresholds": {
   "vol_burst_mult": 2.0,
-  "short_margin_ratio": 0.3,
-  "year_bias_high": 0.3,
-  "turnover_high_day": 0.2,
-  "tech_min_avg_volume": 300,
-  "big_holder_up": 0.0,
-  "retail_down": 0.0,
+  "min_avg_volume": 500,
   "trust_vol_ratio": 0.1,
   "trust_consec_days": 2,
   "trust_low_base": 0.05,
   "trust_max_capital": 100,
-  "floor_pct": 5,
-  "ceiling_pct": 95,
-  "min_avg_volume": 500,
+  "short_margin_ratio": 0.3,
   "upper_band_touch": 0.98,
   "upper_band_days": 3,
+  "year_bias_high": 0.3,
   "holders_increase": 0.0,
   "bb_narrow": 0.05,
   "bb_slope": 0.01,
-  "low_base_bias": 0.1,
+  "tech_min_avg_volume": 300,
+  "turnover_high_day": 0.2,
+  "margin_usage_warn": 0.3,
+  "margin_maint_warn": 1.3,
+  "margin_wash_days": 60,
   "margin_wash_drop": 0.5,
   "margin_wash_vs_price": 2.0,
   "margin_wash_min_base": 500,
-  "margin_usage_warn": 0.3,
   "geo_ratio": 0.05,
+  "key_ratio": 0.02,
+  "branch_min_avg_volume": 300,
   "branch_low_base": 0.1,
   "geo_max_capital": 200,
-  "branch_min_avg_volume": 300,
-  "key_ratio": 0.02
+  "floor_pct": 5,
+  "ceiling_pct": 95,
+  "big_holder_up": 0.0,
+  "retail_down": 0.0
  },
  "notes": "集保股權分散目前只累積 1 週，大戶／散戶週變化要下週起才有。主力為 XQ 分點主力買賣超（XS 腳本匯出）。",
  "missing_sources": [
@@ -255,7 +256,7 @@
      "needs": ""
     },
     {
-     "label": "低位：年線乖離 < 10%",
+     "label": "低位：股價在年線以下或乖離 < 10%",
      "needs": ""
     },
     {
@@ -16958,7 +16959,7 @@
       "needs": ""
      },
      {
-      "label": "低位：年線乖離 < 10%",
+      "label": "低位：股價在年線以下或乖離 < 10%",
       "result": true,
       "needs": ""
      },
