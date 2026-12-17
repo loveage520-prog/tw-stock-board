@@ -228,17 +228,40 @@ def reaction(k: dict | None, d: str, same_day: bool) -> list | None:
     return None
 
 
-def pdf_lines(url: str) -> list:
+def pdf_lines(url: str, limit: int = 45) -> list:
+    """從法說簡報 PDF 擷取幾句原文；放在子程序跑，超過 limit 秒就放棄（避免單一壞檔卡住整個盤後排程）"""
+    import multiprocessing as mp
+    ctx = mp.get_context("spawn")
+    q = ctx.Queue()
+    pr = ctx.Process(target=_pdf_child, args=(url, q), daemon=True)
+    pr.start()
+    pr.join(limit)
+    if pr.is_alive():
+        pr.terminate()
+        pr.join(5)
+        print("  簡報讀取逾時，略過", url[-24:])
+        return []
+    try:
+        return q.get(timeout=2)
+    except Exception:  # noqa: BLE001
+        return []
+
+
+def _pdf_child(url: str, q) -> None:
+    q.put(_pdf_lines(url))
+
+
+def _pdf_lines(url: str) -> list:
     """從法說簡報 PDF 擷取幾句有關鍵字、有數字的原文（程式擷取，不是改寫）"""
     try:
         from io import BytesIO
         from pypdf import PdfReader
-        r = S.get(url, timeout=60)
-        if r.status_code != 200 or not r.content.startswith(b"%PDF") or len(r.content) > 30e6:
+        r = requests.get(url, headers=UA, timeout=25)
+        if r.status_code != 200 or not r.content.startswith(b"%PDF") or len(r.content) > 20e6:
             return []
         pages = PdfReader(BytesIO(r.content)).pages
         lines = []
-        for pg in pages[:40]:
+        for pg in pages[:30]:
             for ln in (pg.extract_text() or "").splitlines():
                 ln = re.sub(r"\s+", " ", re.sub(r"[\ue000-\uf8ff\u25a0-\u25ff\u2580-\u259f]", " ", re.sub(r"[\u2f00-\u2fdf\uf900-\ufaff]", lambda m: unicodedata.normalize("NFKC", m.group()), ln))).strip(" •●■◆◼▪-–·")
                 if good_line(ln):

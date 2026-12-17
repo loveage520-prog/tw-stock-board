@@ -99,9 +99,13 @@ def main():
     results = []
     for name, cmd in STEPS:
         t0 = time.time()
-        p = subprocess.run([sys.executable, *cmd], cwd=BASE)
-        results.append((name, p.returncode == 0, time.time() - t0))
-        print(f"{'✓' if p.returncode == 0 else '✗'} {name}（{time.time() - t0:.0f} 秒）", flush=True)
+        try:  # 每一步最多 20 分鐘，單一步驟卡住不會拖垮整個盤後排程
+            ok = subprocess.run([sys.executable, *cmd], cwd=BASE, timeout=1200).returncode == 0
+        except subprocess.TimeoutExpired:
+            ok = False
+            print(f"  {name} 超過 20 分鐘，略過", flush=True)
+        results.append((name, ok, time.time() - t0))
+        print(f"{'✓' if ok else '✗'} {name}（{time.time() - t0:.0f} 秒）", flush=True)
     # 日 K 資料推到獨立的 kline 分支（網頁點個股時才讀取），一天一次，不影響每 5 分鐘的網頁更新
     if (BASE / "kline_out" / "k").exists() and any(n.startswith("個股日 K") and ok for n, ok, _ in results):
         subprocess.run(["bash", str(BASE / "cloud" / "git_push_dir.sh"), str(BASE / "kline_out"), "kline"], cwd=BASE)
