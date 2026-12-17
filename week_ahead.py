@@ -1,0 +1,302 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+下周大事懶人包 week_ahead.py（盤後 daily 執行，只要十幾個請求）
+=================================================================
+本周、下周（週一～週五）各整理一份：
+・美國與主要國家重要經濟數據（那斯達克經濟行事曆；時間換成台灣時間）
+・美股財報（那斯達克財報行事曆；市值 200 億美元以上或產業鏈裡的公司），附台灣相關供應鏈
+・台股法說會（公開資訊觀測站），附最新月營收年增率、本益比位階
+・台股除權息（證交所除權除息預告表）
+・休市日（證交所開休市日期、美股休市表）、台指期結算日
+輸出：pulse_data/week/week.json
+"""
+from __future__ import annotations
+
+import html
+import json
+import re
+import time
+from datetime import date, datetime, timedelta
+from pathlib import Path
+
+import requests
+
+BASE = Path(__file__).resolve().parent
+OUT = BASE / "pulse_data" / "week"
+UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36",
+      "Accept": "application/json, text/plain, */*"}
+S = requests.Session()
+S.headers.update(UA)
+
+# 美股休市（NYSE 公告）：日期 → 名稱；半天交易另列
+US_HOLIDAYS = {
+    "2026-01-01": "元旦", "2026-01-19": "馬丁路德金恩紀念日", "2026-02-16": "總統日", "2026-04-03": "耶穌受難日",
+    "2026-05-25": "陣亡將士紀念日", "2026-06-19": "六月節", "2026-07-03": "獨立紀念日（補假）", "2026-09-07": "勞動節",
+    "2026-11-26": "感恩節", "2026-12-25": "聖誕節",
+    "2027-01-01": "元旦", "2027-01-18": "馬丁路德金恩紀念日", "2027-02-15": "總統日", "2027-03-26": "耶穌受難日",
+    "2027-05-31": "陣亡將士紀念日", "2027-06-18": "六月節（補假）", "2027-07-05": "獨立紀念日（補假）", "2027-09-06": "勞動節",
+    "2027-11-25": "感恩節", "2027-12-24": "聖誕節（補假）",
+}
+US_HALF = {"2026-11-27": "感恩節隔天提早收盤（台灣時間 02:00 收）", "2026-12-24": "聖誕夜提早收盤（台灣時間 02:00 收）",
+           "2027-11-26": "感恩節隔天提早收盤（台灣時間 02:00 收）"}
+
+# 重要經濟數據：英文關鍵字 → (中文名稱, 重要度 3＝最重要)
+ECON = [
+    (r"Fed Interest Rate Decision|FOMC Statement|Interest Rate Decision.*Fed", "美國聯準會利率決策", 3),
+    (r"FOMC Press Conference|Powell|Fed Chair", "聯準會主席記者會／談話", 3),
+    (r"FOMC.*Minutes|Fed.*Minutes", "聯準會會議紀要", 3),
+    (r"Nonfarm Payrolls", "美國非農就業人數", 3), (r"^Unemployment Rate", "美國失業率", 3),
+    (r"^Core CPI|^CPI", "美國消費者物價指數 CPI", 3), (r"^Core PPI|^PPI", "美國生產者物價指數 PPI", 2),
+    (r"Core PCE|PCE Price", "美國 PCE 物價指數（聯準會最看重的通膨指標）", 3),
+    (r"^GDP", "美國 GDP 經濟成長率", 3), (r"Retail Sales", "美國零售銷售", 2),
+    (r"ISM Manufacturing PMI", "美國 ISM 製造業指數", 2), (r"ISM Non-Manufacturing|ISM Services", "美國 ISM 服務業指數", 2),
+    (r"Initial Jobless Claims", "美國初領失業救濟金人數", 1), (r"JOLTS", "美國職位空缺 JOLTS", 2),
+    (r"CB Consumer Confidence", "美國諮商會消費者信心", 1), (r"Michigan Consumer Sentiment", "美國密大消費者信心", 1),
+    (r"Durable Goods", "美國耐久財訂單", 1), (r"Industrial Production", "美國工業生產", 1),
+    (r"Existing Home Sales", "美國成屋銷售", 1), (r"New Home Sales", "美國新屋銷售", 1), (r"Pending Home Sales", "美國成屋待完成銷售", 1),
+    (r"Personal Income|Personal Spending", "美國個人所得／支出", 1), (r"ADP Nonfarm", "美國 ADP 就業人數", 2),
+]
+OTHER = [("Japan", r"BoJ Interest Rate|BoJ Press", "日本央行利率決策", 3), ("Euro Zone", r"Interest Rate Decision|Deposit Facility", "歐洲央行利率決策", 3),
+         ("China", r"^GDP|Industrial Production|Retail Sales|^CPI|Exports", "中國{}", 2), ("Japan", r"^CPI|National Core CPI", "日本 CPI", 1)]
+
+
+def get(url, **kw):
+    for i in range(3):
+        try:
+            r = S.get(url, timeout=30, **kw)
+            if r.status_code == 200:
+                return r
+        except Exception as e:  # noqa: BLE001
+            print("  失敗", url[:80], e)
+        time.sleep(2 + i * 3)
+    return None
+
+
+def money(s: str) -> float | None:
+    s = (s or "").replace("$", "").replace(",", "").strip()
+    try:
+        return float(s)
+    except ValueError:
+        return None
+
+
+def weeks(today: date) -> dict:
+    mon = today - timedelta(days=today.weekday())
+    return {"this": [mon + timedelta(days=i) for i in range(5)], "next": [mon + timedelta(days=7 + i) for i in range(5)]}
+
+
+def econ(d: date) -> list:
+    r = get(f"https://api.nasdaq.com/api/calendar/economicevents?date={d}")
+    rows = ((r.json().get("data") or {}).get("rows") or []) if r else []
+    out = []
+    for x in rows:
+        ev, ct = html.unescape(x.get("eventName") or "").strip(), x.get("country") or ""
+        hit = None
+        if ct == "United States":
+            for pat, zh, lv in ECON:
+                if re.search(pat, ev, re.I):
+                    hit = (zh + ("（核心）" if ev.lower().startswith("core") else ""), lv)
+                    break
+        else:
+            for c2, pat, zh, lv in OTHER:
+                if ct == c2 and re.search(pat, ev, re.I):
+                    hit = (zh.format(ev) if "{}" in zh else zh, lv)
+                    break
+        if not hit:
+            continue
+        tw = ""
+        if re.fullmatch(r"\d{1,2}:\d{2}", x.get("gmt") or ""):  # 換成台灣時間（GMT+8）
+            h, m = map(int, x["gmt"].split(":"))
+            t = datetime(d.year, d.month, d.day, h, m) + timedelta(hours=8)
+            tw = f"{t:%m/%d %H:%M}"
+        clean = lambda v: re.sub(r"&nbsp;|\s", "", html.unescape(v or ""))  # noqa: E731
+        out.append({"d": str(d), "tw": tw, "c": ct, "ev": ev, "zh": hit[0], "lv": hit[1],
+                    "cons": clean(x.get("consensus")), "prev": clean(x.get("previous")), "act": clean(x.get("actual"))})
+    # 同一天同名稱的（例如 CPI 年增、月增）合併
+    seen, res = set(), []
+    for e in sorted(out, key=lambda e: (-e["lv"], e["tw"])):
+        k = (e["zh"], e["tw"][:5])
+        if k in seen:
+            continue
+        seen.add(k)
+        res.append(e)
+    return res
+
+
+def us_chain() -> tuple[dict, dict]:
+    """產業鏈：美股代號 → 台灣相關公司；美股代號 → 中文名"""
+    try:
+        cd = json.loads((BASE / "chain_data.json").read_text("utf-8"))
+    except (OSError, ValueError):
+        return {}, {}
+    rel, zh = {}, {}
+    for ch in cd.get("chains", []):
+        tws = [t for st in ch.get("stages", []) for t in st.get("tw", [])]
+        for st in ch.get("stages", []):
+            for u in st.get("us", []):
+                zh.setdefault(u[0], u[1])
+                lst = rel.setdefault(u[0], {"chains": [], "tw": []})
+                if ch["name"].split("（")[0] not in lst["chains"]:
+                    lst["chains"].append(ch["name"].split("（")[0])
+                for t in (st.get("tw") or tws)[:6]:
+                    if t[0] not in [x[0] for x in lst["tw"]]:
+                        lst["tw"].append([t[0], t[1]])
+    return rel, zh
+
+
+def earnings(d: date, rel: dict, zh: dict) -> list:
+    r = get(f"https://api.nasdaq.com/api/calendar/earnings?date={d}")
+    rows = ((r.json().get("data") or {}).get("rows") or []) if r else []
+    out = []
+    for x in rows:
+        sym, cap = x.get("symbol", ""), money(x.get("marketCap"))
+        if not sym or not ((cap and cap >= 2e10) or sym in rel):
+            continue
+        tm = {"time-pre-market": "盤前（台灣時間約 19:00–21:30）", "time-after-hours": "盤後（台灣時間隔天約 05:00）"}.get(x.get("time"), "時間未定")
+        eps, last = money(x.get("epsForecast")), money(x.get("lastYearEPS"))
+        out.append({"d": str(d), "s": sym, "n": x.get("name", ""), "zh": zh.get(sym, ""), "cap": cap, "t": tm,
+                    "eps": eps, "last": last, "yoy": round(eps / last - 1, 3) if eps is not None and last and last > 0 else None,
+                    "ests": x.get("noOfEsts") or "", "q": x.get("fiscalQuarterEnding") or "", "rel": rel.get(sym)})
+    return sorted(out, key=lambda e: -(e["cap"] or 0))
+
+
+def roc(d: date) -> str:
+    return f"{d.year - 1911}/{d.month:02d}/{d.day:02d}"
+
+
+def mops_conf(months: set) -> list:
+    out = []
+    for y, m in sorted(months):
+        for typ, mk in (("sii", "上市"), ("otc", "上櫃")):
+            try:
+                r = S.post("https://mopsov.twse.com.tw/mops/web/ajax_t100sb02_1", timeout=40,
+                           data={"encodeURIComponent": "1", "step": "1", "firstin": "1", "off": "1", "TYPEK": typ,
+                                 "year": str(y - 1911), "month": f"{m:02d}", "co_id": ""})
+                r.encoding = "utf-8"
+            except Exception as e:  # noqa: BLE001
+                print("  法說會查詢失敗", typ, y, m, e)
+                continue
+            for row in re.findall(r"<tr[^>]*class='(?:even|odd)'[^>]*>(.*?)</tr>", r.text, re.S):
+                tds = [re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", t))).strip() for t in re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)]
+                if len(tds) < 6:
+                    continue
+                video = re.findall(r"https?://[^\s'\"<]+\.(?:mp4)|https?://(?:youtu\.be|www\.youtube\.com)/[^\s'\"<]+", row)
+                site = re.findall(r"href='(https?://[^']+)'", row)
+                out.append({"c": tds[0], "n": tds[1], "roc": tds[2], "time": tds[3], "where": tds[4][:60], "sum": tds[5][:220], "m": mk,
+                            "video": video[0] if video else "", "site": site[0] if site else ""})
+            time.sleep(1.5)
+    return out
+
+
+def tw_context() -> tuple[dict, dict, dict]:
+    """最新月營收年增率、本益比位階、今日成交值（排序用）"""
+    rev = {}
+    for f in sorted((BASE / "pulse_data" / "extra").glob("mops_*_*.json")):
+        ym = f.stem.split("_")[-1]
+        try:
+            for c, v in json.loads(f.read_text("utf-8")).items():
+                if v[5] is not None:
+                    rev[c] = [f"{ym[:4]}/{ym[4:]}", v[5]]
+        except (ValueError, OSError, IndexError):
+            pass
+    pe = {}
+    try:
+        pe = json.loads((BASE / "pulse_data" / "pe" / "web.json").read_text("utf-8"))["s"]
+    except (OSError, ValueError, KeyError):
+        pass
+    amt = {}
+    try:
+        for r in json.loads((BASE / "pulse_data" / "board" / "live.json").read_text("utf-8"))["r"]:
+            amt[r[0]] = r[10]
+    except (OSError, ValueError, KeyError):
+        pass
+    return rev, pe, amt
+
+
+def dividends(days: list) -> list:
+    want = {roc(d).replace("/", "年", 1).replace("/", "月") + "日": d for d in days}  # 115年12月22日
+    r = get("https://www.twse.com.tw/rwd/zh/exRight/TWT48U?response=json")
+    out = []
+    try:
+        js = r.json() if r else {}
+        for x in js.get("data", []):
+            d = want.get(x[0])
+            c = str(x[1]).strip()
+            if not d or not re.fullmatch(r"\d{4}", c):
+                continue  # 只列一般股票（ETF 另外很多，略過）
+            cash = money(re.sub("<[^>]+>", "", str(x[7])))
+            out.append({"d": str(d), "c": c, "n": str(x[2]).strip(), "k": x[3], "cash": cash, "stock": money(x[4])})
+    except (ValueError, IndexError, TypeError) as e:
+        print("  除權息解析失敗", e)
+    return out
+
+
+def tw_holidays(years: set) -> dict:
+    out = {}
+    for y in years:
+        r = get(f"https://www.twse.com.tw/rwd/zh/holidaySchedule/holidaySchedule?response=json&date={y}0101")
+        try:
+            for x in (r.json().get("data") or []) if r else []:
+                if "無交易" in x[1] or "放假" in (x[2] or "") or "休市" in x[1]:
+                    out[x[0]] = x[1].split("，")[0][:20]
+        except (ValueError, IndexError):
+            pass
+    return out
+
+
+def third_wed(y: int, m: int) -> date:
+    d = date(y, m, 15)
+    return d + timedelta(days=(2 - d.weekday()) % 7)
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    today = date.today()
+    W = weeks(today)
+    days = W["this"] + W["next"]
+    rel, zh = us_chain()
+    rev, pe, amt = tw_context()
+    ec, ea = [], []
+    for d in days:
+        ec += econ(d)
+        ea += earnings(d, rel, zh)
+        time.sleep(0.6)
+    conf = mops_conf({(d.year, d.month) for d in days})
+    rocs = {roc(d): str(d) for d in days}
+    tw_conf = []
+    for x in conf:
+        d = rocs.get(x["roc"])
+        if not d:
+            continue
+        p = pe.get(x["c"]) or []
+        tw_conf.append({**x, "d": d, "rev": rev.get(x["c"]), "pe": p[0] if p else None, "pos": p[3] if len(p) > 3 else None,
+                        "a": amt.get(x["c"], 0)})
+    tw_conf.sort(key=lambda x: (x["d"], -(x["a"] or 0)))
+    divs = dividends(days)
+    for x in divs:
+        x["a"] = amt.get(x["c"], 0)
+    hol_tw = tw_holidays({d.year for d in days})
+    notes = []
+    for d in days:
+        k = str(d)
+        if k in hol_tw:
+            notes.append({"d": k, "m": "台股", "t": "休市：" + hol_tw[k], "lv": 3})
+        if k in US_HOLIDAYS:
+            notes.append({"d": k, "m": "美股", "t": "休市：" + US_HOLIDAYS[k], "lv": 3})
+        if k in US_HALF:
+            notes.append({"d": k, "m": "美股", "t": US_HALF[k], "lv": 2})
+        if d == third_wed(d.year, d.month):
+            notes.append({"d": k, "m": "台股", "t": "台指期、台指選擇權月結算（結算前後波動常放大）", "lv": 2})
+        elif d.weekday() == 2:
+            notes.append({"d": k, "m": "台股", "t": "台指週選擇權結算", "lv": 1})
+    res = {"t": f"{datetime.now():%Y-%m-%d %H:%M}", "weeks": {k: [str(d) for d in v] for k, v in W.items()},
+           "econ": ec, "earn": ea, "conf": tw_conf, "div": divs, "notes": notes}
+    (OUT / "week.json").write_text(json.dumps(res, ensure_ascii=False, separators=(",", ":")), "utf-8")
+    nx = set(res["weeks"]["next"])
+    print(f"下周大事：數據 {sum(e['d'] in nx for e in ec)}、美股財報 {sum(e['d'] in nx for e in ea)}、台股法說 {sum(e['d'] in nx for e in tw_conf)}、"
+          f"除權息 {sum(e['d'] in nx for e in divs)}、提醒 {sum(e['d'] in nx for e in notes)}")
+
+
+if __name__ == "__main__":
+    main()
