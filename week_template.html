@@ -73,6 +73,28 @@
 .wk-t td.n{text-align:right;white-space:nowrap}.wk-t td.d{white-space:nowrap;color:var(--ds-muted)}.wk-t th.n{text-align:right}
 .wk-lv{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--ds-line)}
 .wk-lv.l3{background:var(--ds-up)}.wk-lv.l2{background:var(--ds-gold)}
+/* 法說會後重點 */
+.wk-rc{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:10px}
+@media(max-width:420px){.wk-rc{grid-template-columns:minmax(0,1fr)}}
+.wk-r{display:flex;flex-direction:column;gap:8px}
+.wk-r .hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.wk-r .hd b{font-size:17px;font-weight:800;cursor:pointer}
+.wk-r .hd b:hover{color:var(--ds-accent)}
+.wk-r .hd small{color:var(--ds-muted);font-size:13px;margin-left:4px}
+.wk-rx{font-size:13px;font-weight:800;padding:2px 9px;border-radius:999px;background:var(--ds-soft);white-space:nowrap}
+.wk-rx.up{background:var(--ds-up-bg);color:var(--ds-up)}.wk-rx.dn{background:var(--ds-down-bg);color:var(--ds-down)}
+.wk-r .sub{font-size:13px;color:var(--ds-muted);line-height:1.5}
+.wk-r ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.wk-r li a{font-weight:700;font-size:14px;line-height:1.45;text-decoration:none;color:var(--ds-fg)}
+.wk-r li a:hover{color:var(--ds-accent);text-decoration:underline}
+.wk-r li p{margin:2px 0 0;font-size:13px;color:var(--ds-muted);line-height:1.55}
+.wk-r li small{color:var(--ds-muted);font-size:12px;margin-left:4px;font-weight:500}
+.wk-hl{background:var(--ds-soft);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.6}
+.wk-hl div{color:var(--ds-muted);font-size:12px;font-weight:700;margin-bottom:2px}
+.wk-hl p{margin:0}
+.wk-r .ft{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;font-weight:700}
+.wk-r .ft a{text-decoration:none}
+.wk-beat{font-weight:800}.wk-beat.up{color:var(--ds-up)}.wk-beat.dn{color:var(--ds-down)}
 .wk-note{font-size:12px;color:var(--ds-muted);line-height:1.7;margin-top:18px}
 .wk-load{padding:60px 0;text-align:center;color:var(--ds-muted)}
 </style>
@@ -124,10 +146,12 @@
     var line = [hol.length ? hol.map(function (n) { return md(n.d).replace(/（.*/, "") + " " + n.m + n.t; }).join("、") : "",
       keyNames.length ? "重要數據：" + keyNames.slice(0, 4).join("、") : "",
       bigEarn.length ? "美股財報：" + bigEarn.join("、") : "美股大型財報：無",
-      "台股法說 " + conf.length + " 場", div.length ? "除權息 " + div.length + " 檔" : ""].filter(Boolean).join(" ・ ");
+      "台股法說 " + conf.length + " 場", (W.recap && W.recap.tw.length ? "最近法說會後重點 " + (W.recap.tw.length + W.recap.us.length) + " 則" : ""), div.length ? "除權息 " + div.length + " 檔" : ""].filter(Boolean).join(" ・ ");
     var h = '<p class="wk-line">' + esc(line) + "</p>";
     h += '<div class="wk-kpis">' +
       kpi(notes.length, "休市與提醒", "wkDays") + kpi(econ.length, "經濟數據", "wkEcon") + kpi(earn.length, "美股財報", "wkEarn") + kpi(conf.length, "台股法說會", "wkConf") + kpi(div.length, "除權息", "wkDiv") + "</div>";
+
+    h += recap();
     // 每日行程
     h += '<section class="wk-sec" id="wkDays"><h2>每日行程 <small>時間都是台灣時間</small></h2><div class="wk-days">' + days.map(function (d) {
       var it = [];
@@ -148,7 +172,7 @@
         return '<div class="wk-card wk-e"><h3>' + esc(e.zh || e.n) + " <span>" + esc(e.s) + (e.zh ? "・" + esc(e.n) : "") + "</span></h3>" +
           '<div class="when">' + md(e.d) + "　" + esc(e.t) + (e.q ? "　財報季度 " + esc(e.q) : "") + "</div>" +
           '<div class="num"><div><span>市場預估 EPS</span><b>' + (e.eps != null ? "$" + e.eps.toFixed(2) : "—") + "</b></div><div><span>去年同期 EPS</span><b>" + (e.last != null ? "$" + e.last.toFixed(2) : "—") +
-          '</b></div><div><span>預估年增</span><b class="' + cl(e.yoy) + '">' + (e.yoy != null ? pct(e.yoy * 100, 0) : "—") + "</b></div></div>" +
+          '</b></div><div><span>' + (e.act != null ? "實際 EPS" : "預估年增") + '</span><b class="' + (e.act != null ? cl(e.sur) : cl(e.yoy)) + '">' + (e.act != null ? "$" + e.act.toFixed(2) : e.yoy != null ? pct(e.yoy * 100, 0) : "—") + "</b></div></div>" +
           (rel.chains && rel.chains.length ? '<div class="wk-lab">相關產業鏈：' + esc(rel.chains.slice(0, 3).join("、")) + "</div>" : "") +
           (tws.length ? '<div class="wk-lab">可能連動的台股</div><div class="wk-chips">' + tws.map(function (t) { return stock(t[0], t[1]); }).join("") + "</div>" : "") +
           '<div class="wk-chips" style="margin-top:8px">' + stock("US:" + e.s, e.zh || e.s, "　看走勢") + "</div></div>";
@@ -184,6 +208,33 @@
         }).join("") + "</tbody></table></div>" : '<div class="wk-card wk-empty">這一周沒有除權息</div>') + "</section>";
     h += '<p class="wk-note">資料來源：那斯達克（經濟數據、美股財報行事曆）、公開資訊觀測站（法說會）、臺灣證券交易所（除權息、休市日）。每天盤後更新一次；日期與時間以官方最後公告為準。相關台股取自本站產業鏈地圖，只代表產業關聯，不代表一定會跟著漲跌，也不是投資建議。</p>';
     $("#wkBody").innerHTML = h;
+  }
+  function ago(ts) { var d = new Date(ts * 1000); return (d.getMonth() + 1) + "/" + d.getDate() + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
+  function newsList(n) {
+    if (!n || !n.length) return '<div class="sub">還沒有找到會後新聞，晚一點或明天再看</div>';
+    return "<ul>" + n.map(function (x) {
+      return '<li><a href="https://news.cnyes.com/news/id/' + encodeURIComponent(x[0]) + '" target="_blank" rel="noopener">' + esc(x[1]) + "</a><small>" + ago(x[3]) + "</small>" + (x[2] ? "<p>" + esc(x[2]) + "</p>" : "") + "</li>";
+    }).join("") + "</ul>";
+  }
+  function rxChip(rx, lab) { return rx ? '<span class="wk-rx ' + cl(rx[1]) + '">' + lab + " " + md(rx[0]).replace(/（.*/, "") + " " + pct(rx[1]) + "</span>" : '<span class="wk-rx">' + lab + "：還沒開盤</span>"; }
+  function recap() {
+    var R = W.recap || {tw: [], us: []};
+    if (!R.tw.length && !R.us.length) return "";
+    var h = '<section class="wk-sec" id="wkRecap"><h2>法說會後重點 <small>最近 7 天開完的重要法說會與美股財報；新聞來自鉅亨網，簡報摘錄是從公司簡報 PDF 自動擷取的原句</small></h2><div class="wk-rc">';
+    h += R.us.map(function (e) {
+      var tws = ((e.rel || {}).tw || []).slice(0, 5), beat = e.sur == null ? "" : e.sur >= 0 ? "優於預期" : "低於預期";
+      return '<div class="wk-card wk-r"><div class="hd"><b data-open="US:' + esc(e.s) + '" data-kn="' + esc(e.zh || e.s) + '" role="button" tabindex="0">' + esc(e.zh || e.n) + "<small>" + esc(e.s) + " 財報</small></b>" + rxChip(e.rx, "財報後") + "</div>" +
+        '<div class="sub">' + md(e.d) + "公布　實際 EPS <b>$" + e.act.toFixed(2) + "</b>" + (e.eps != null ? "　預估 $" + e.eps.toFixed(2) : "") +
+        (beat ? '　<span class="wk-beat ' + (e.sur >= 0 ? "up" : "dn") + '">' + beat + " " + Math.abs(e.sur).toFixed(1) + "%</span>" : "") + "</div>" + newsList(e.news) +
+        (tws.length ? '<div class="wk-lab">可能連動的台股</div><div class="wk-chips">' + tws.map(function (t) { return stock(t[0], t[1]); }).join("") + "</div>" : "") + "</div>";
+    }).join("");
+    h += R.tw.map(function (e) {
+      return '<div class="wk-card wk-r"><div class="hd"><b data-open="' + esc(e.c) + '" data-kn="' + esc(e.n) + '" role="button" tabindex="0">' + esc(e.n) + "<small>" + esc(e.c) + " 法說</small></b>" + rxChip(e.rx, "會後") + "</div>" +
+        '<div class="sub">' + md(e.d) + " " + esc(e.time) + "　" + esc(e.sum) + "</div>" + newsList(e.news) +
+        (e.hl && e.hl.length ? '<div class="wk-hl"><div>簡報摘錄</div>' + e.hl.map(function (x) { return "<p>・" + esc(x) + "</p>"; }).join("") + "</div>" : "") +
+        (e.pdf ? '<div class="ft"><a href="' + esc(e.pdf) + '" target="_blank" rel="noopener">看完整簡報（PDF）</a></div>' : "") + "</div>";
+    }).join("");
+    return h + "</div></section>";
   }
   function kpi(n, t, id) { return '<button class="wk-card wk-kpi" data-jump="' + id + '"><b>' + n + "</b><span>" + t + "</span></button>"; }
 })();
