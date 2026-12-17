@@ -240,7 +240,7 @@ def pdf_lines(url: str) -> list:
         lines = []
         for pg in pages[:40]:
             for ln in (pg.extract_text() or "").splitlines():
-                ln = re.sub(r"\s+", " ", re.sub(r"[\ue000-\uf8ff\u25a0-\u25ff\u2580-\u259f]", " ", unicodedata.normalize("NFKC", ln))).strip(" •●■◆◼▪-–·")
+                ln = re.sub(r"\s+", " ", re.sub(r"[\ue000-\uf8ff\u25a0-\u25ff\u2580-\u259f]", " ", re.sub(r"[\u2f00-\u2fdf\uf900-\ufaff]", lambda m: unicodedata.normalize("NFKC", m.group()), ln))).strip(" •●■◆◼▪-–·")
                 if good_line(ln):
                     lines.append(ln)
         seen, out = set(), []
