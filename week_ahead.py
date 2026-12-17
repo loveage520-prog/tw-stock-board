@@ -64,14 +64,23 @@ OTHER = [("Japan", r"BoJ Interest Rate|BoJ Press", "日本央行利率決策", 3
          ("China", r"^GDP|Industrial Production|Retail Sales|^CPI|Exports", "中國{}", 2), ("Japan", r"^CPI|National Core CPI", "日本 CPI", 1)]
 
 
+DEAD: dict = {}  # 網站連續失敗次數；連續 3 次就不再呼叫（避免被擋時一直等）
+
+
 def get(url, **kw):
-    for i in range(3):
+    host = url.split("/")[2]
+    for i in range(2):
+        if DEAD.get(host, 0) >= 3:
+            return None
         try:
-            r = S.get(url, timeout=30, **kw)
+            r = S.get(url, timeout=20, **kw)
             if r.status_code == 200:
+                DEAD[host] = 0
                 return r
+            DEAD[host] = DEAD.get(host, 0) + 1
         except Exception as e:  # noqa: BLE001
-            print("  失敗", url[:80], e)
+            DEAD[host] = DEAD.get(host, 0) + 1
+            print("  失敗", url[:80], type(e).__name__, flush=True)
         time.sleep(2 + i * 3)
     return None
 
@@ -91,7 +100,12 @@ def weeks(today: date) -> dict:
 
 def econ(d: date) -> list:
     r = get(f"https://api.nasdaq.com/api/calendar/economicevents?date={d}")
-    rows = ((r.json().get("data") or {}).get("rows") or []) if r else []
+    if not r:
+        return None
+    try:
+        rows = (r.json().get("data") or {}).get("rows") or []
+    except ValueError:
+        return None
     out = []
     for x in rows:
         ev, ct = html.unescape(x.get("eventName") or "").strip(), x.get("country") or ""
@@ -150,7 +164,12 @@ def us_chain() -> tuple[dict, dict]:
 
 def earnings(d: date, rel: dict, zh: dict) -> list:
     r = get(f"https://api.nasdaq.com/api/calendar/earnings?date={d}")
-    rows = ((r.json().get("data") or {}).get("rows") or []) if r else []
+    if not r:
+        return None
+    try:
+        rows = (r.json().get("data") or {}).get("rows") or []
+    except ValueError:
+        return None
     out = []
     for x in rows:
         sym, cap = x.get("symbol", ""), money(x.get("marketCap"))
@@ -453,14 +472,30 @@ def main():
     rel, zh = us_chain()
     rev, pe, amt = tw_context()
     ec, ea = [], []
-    ea_past = []
+    try:  # 上一次的結果：某天抓不到時沿用
+        old = json.loads((OUT / "week.json").read_text("utf-8"))
+    except (OSError, ValueError):
+        old = {}
+    old_ea = old.get("earn", []) + [e for e in (old.get("recap") or {}).get("us", [])]
+    keep = lambda lst, d: [{k: v for k, v in e.items() if k not in ("news", "rx")} for e in lst if e.get("d") == str(d)]  # noqa: E731
+    ea_past, miss = [], 0
     for d in alld:
+        x = earnings(d, rel, zh)
+        if x is None:
+            miss += 1
+            x = list({e["s"]: e for e in keep(old_ea, d)}.values())
         if d in days:
-            ec += econ(d)
-            ea += earnings(d, rel, zh)
+            ea += x
+            y = econ(d)
+            if y is None:
+                miss += 1
+                y = keep(old.get("econ", []), d)
+            ec += y
         else:
-            ea_past += earnings(d, rel, zh)
+            ea_past += x
         time.sleep(0.6)
+    if miss:
+        print(f"  那斯達克有 {miss} 次沒抓到，沿用上一次的資料", flush=True)
     print("數據、財報完成", flush=True)
     conf = mops_conf({(d.year, d.month) for d in alld})
     print("法說會清單", len(conf), flush=True)
