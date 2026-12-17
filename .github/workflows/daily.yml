@@ -33,6 +33,24 @@ jobs:
           fi
           echo "skip=$skip" >> "$GITHUB_OUTPUT"
           echo "略過＝$skip"
+  us_guard:
+    # 保險：晚上 21:00～23:59 被叫起來時，如果「美股盤中」沒在跑，就順手把它叫起來
+    # （曾發生 cron-job.org 21:25 那筆打錯成這個工作，美股前半場整晚沒更新）
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          h=$(TZ=Asia/Taipei date +%H); dow=$(TZ=Asia/Taipei date +%u)
+          if [ "$dow" -gt 5 ] || [ "$h" -lt 21 ]; then echo "不是美股開盤前後，略過"; exit 0; fi
+          since=$(date -u -d '-3 hours' +%Y-%m-%dT%H:%M:%SZ)
+          n=$(gh api "repos/${{ github.repository }}/actions/workflows/us.yml/runs?created=>$since&per_page=20" \
+              --jq '[.workflow_runs[] | select(.conclusion == null or .conclusion == "success")] | length')
+          if [ "${n:-0}" -gt 0 ]; then echo "美股盤中已經在跑"; exit 0; fi
+          gh api -X POST "repos/${{ github.repository }}/actions/workflows/us.yml/dispatches" -f ref=main
+          echo "美股盤中沒在跑，已經叫起來"
   run:
     needs: check
     if: needs.check.outputs.skip != 'true'
