@@ -281,3 +281,24 @@ tr:hover .ap-rstar,.li:hover .ap-rstar,.ap-rstar:focus-visible{opacity:.8}
 tr.ap-sw,.li.ap-sw{touch-action:pan-y;transition:transform .18s var(--ap-ease),background .15s}
 tr.ap-swon,.li.ap-swon{background:color-mix(in srgb,var(--ds-gold) 22%,transparent)!important}
 @media (prefers-reduced-motion:reduce){tr.ap-sw,.li.ap-sw{transition:none}}
+
+/* ===== 精簡整理（2026-12）===== */
+/* 更多選單分組 */
+.ap-mg{margin:14px 16px 8px;font-size:13px;font-weight:700;color:var(--ds-muted)}
+.ap-mg:first-of-type{margin-top:4px}
+/* 說明文字收合 */
+details.ap-fold{margin:10px 0 2px}
+details.ap-fold > summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:32px;font-size:13px;font-weight:700;color:var(--ds-muted)}
+details.ap-fold > summary::-webkit-details-marker{display:none}
+details.ap-fold > summary::before{content:"ⓘ";font-weight:400}
+details.ap-fold[open] > summary{color:var(--ds-fg)}
+details.ap-fold > :not(summary){margin-top:4px}
+/* 重複的區塊不顯示 */
+.ap-dup{display:none!important}
+.grid2.ap-one{grid-template-columns:minmax(0,1fr)!important}
+.ap-today #mb-breadth > .mb-legend:first-child,.ap-today #mb-breadth > .mb-bar{display:none}
+/* 字最小 11px（手機上 10px 太難讀） */
+body small,.af-g small,td span.sub{font-size:max(11px,.8em)!important}
+@media (max-width:600px){table.ap-nocode th:nth-child(2),table.ap-nocode td:nth-child(2){display:none}}
+.pe-rank .rkl.ap-flat{max-height:none;overflow:visible}
+.rk.ap-hide{display:none!important}

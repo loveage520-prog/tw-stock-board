@@ -24,6 +24,9 @@
 .xg-row .nm{font-weight:700}.xg-row .meta{font-size:12px;color:var(--muted)}
 .xg-bar{height:9px;border-radius:5px;background:var(--soft);overflow:hidden;display:flex}
 .xg-bar i{display:block;height:100%}.xg-bar i.p{opacity:.35}
+.xg-phd > summary{cursor:pointer;list-style:none;display:flex;flex-direction:column;gap:4px}.xg-phd > summary::-webkit-details-marker{display:none}
+.xg-phd > summary h2::after{content:"  ＋";color:var(--muted);font-weight:400}.xg-phd[open] > summary h2::after{content:"  －"}
+.xg-off{margin-top:6px;padding:10px;border-radius:10px;border:1px dashed var(--line);background:none;color:var(--accent);font-weight:700;font-size:14px;cursor:pointer;width:100%}
 .xg-cnt{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
 .xg-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
 .s-多 i,.d-多{background:var(--up)}.s-空 i,.d-空{background:var(--down)}.s-警示 i,.d-警示{background:#d99a2b}.s-觀察 i,.d-觀察{background:var(--accent)}
@@ -70,11 +73,10 @@
       <p class="xg-sm xg-mute" style="margin:4px 0 8px">同時命中 2 個以上多方招式，依命中數排序。點股票可開個股卡片。</p>
       <div class="xg-scroll" id="xgCombo"></div>
     </section>
-    <section class="xg-card">
-      <h2>還沒接上的招式</h2>
-      <p class="xg-sm xg-mute" style="margin:4px 0 0">需要權證、可轉債或事件資料，目前沒有免費的全市場來源。</p>
+    <details class="xg-card xg-phd">
+      <summary><h2>還沒接上的招式</h2><span class="xg-sm xg-mute">需要權證、可轉債或事件資料，目前沒有免費的全市場來源</span></summary>
       <div class="xg-ph" id="xgPh"></div>
-    </section>
+    </details>
   </div>
   <p class="xg-note" id="xgFoot">本頁只整理權證小哥公開的交易邏輯，不構成投資建議。</p>
 </main>
@@ -91,7 +93,7 @@ var sgn = function(v, t){ return v == null ? t : '<span class="' + (v > 0 ? "xg-
 var mark = function(r){ return r === true ? '<span class="xg-ok" title="符合">✓</span>' : r === false ? '<span class="xg-no" title="不符合">✗</span>' : '<span class="xg-na" title="資料未接">?</span>'; };
 var store = {get: function(k){ try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function(k, v){ try { localStorage.setItem(k, v); } catch (e) {} }};
 var CATS = ["全部", "籌碼", "短線", "技術", "事件", "放空", "警示"];
-var D = null, cat = store.get("xg-cat") || "全部", cur = store.get("xg-cur"), q = "";
+var D = null, cat = store.get("xg-cat") || "全部", cur = store.get("xg-cur"), q = "", showOff = false;
 var hits = function(id){ return D.results[id].filter(function(r){ return r.status === "hit"; }); };
 var parts = function(id){ return D.results[id].filter(function(r){ return r.status === "partial"; }); };
 var name = function(r){ return esc(r.name) + (r.market === "上櫃" ? '<span class="xg-otc">櫃</span>' : ""); };
@@ -115,10 +117,15 @@ function render(){
     var pick = list.filter(function(s){ return cnt[s.id] > 0; })[0] || list.filter(function(s){ return par[s.id] > 0; })[0] || list[0];
     cur = pick ? pick.id : null;
   }
-  $("#xgBoard").innerHTML = list.map(function(s){
+  // 有命中的招式排前面；目前 0 檔的收在「其他招式」裡，清單不會一長串都是 0
+  var on = list.filter(function(s){ return cnt[s.id] > 0 || s.id === cur; }).sort(function(a, b){ return cnt[b.id] - cnt[a.id]; });
+  var off = list.filter(function(s){ return on.indexOf(s) < 0; });
+  var rowHtml = function(s){
     return '<button class="xg-row s-' + esc(s.side) + '" data-id="' + esc(s.id) + '" aria-current="' + (s.id === cur) + '"><span><span class="nm"><span class="xg-dot d-' + esc(s.side) + '"></span>' + esc(s.name) + '</span><br><span class="meta">' + esc(s.category) + (par[s.id] ? "・待確認 " + par[s.id] : "") + "</span></span>"
       + '<span class="xg-bar" title="符合 ' + cnt[s.id] + "，待確認 " + par[s.id] + '"><i style="width:' + (cnt[s.id] / max * 100).toFixed(1) + '%"></i><i class="p" style="width:' + pw(s).toFixed(1) + '%"></i></span><span class="xg-cnt">' + cnt[s.id] + "</span></button>";
-  }).join("") || '<p class="xg-empty">這個類別沒有可用招式</p>';
+  };
+  $("#xgBoard").innerHTML = (on.map(rowHtml).join("") + (off.length ? (showOff ? off.map(rowHtml).join("") : "")
+      + '<button class="xg-off" data-off="1">' + (showOff ? "收起目前 0 檔的招式" : "顯示其他 " + off.length + " 個招式（目前 0 檔）") + "</button>" : "")) || '<p class="xg-empty">這個類別沒有可用招式</p>';
   detail();
   combo(avail);
   $("#xgPh").innerHTML = D.screens.filter(function(s){ return !s.available; }).map(function(s){
@@ -160,6 +167,7 @@ function combo(avail){
 
 document.addEventListener("click", function(e){
   var c = e.target.closest(".xg-chip"); if (c) { cat = c.dataset.c; store.set("xg-cat", cat); render(); return; }
+  if (e.target.closest("[data-off]")) { showOff = !showOff; render(); return; }
   var r = e.target.closest(".xg-row"); if (r) { cur = r.dataset.id; q = ""; store.set("xg-cur", cur); render(); if (innerWidth < 900) $("#xgDetail").scrollIntoView({behavior: "smooth"}); }
 });
 

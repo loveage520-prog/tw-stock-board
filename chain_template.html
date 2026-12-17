@@ -18,6 +18,10 @@ body{background:var(--bg);color:var(--fg);font:15px/1.6 "Noto Sans TC","Microsof
 #ch button{font:inherit;color:inherit}
 .ch-intro{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
 .ch-intro p{margin:4px 0;font-size:14px}
+.ch-intro summary{cursor:pointer;font-weight:700;font-size:14px;list-style:none;min-height:24px}
+.ch-intro summary::-webkit-details-marker{display:none}
+.ch-intro summary::before{content:"ⓘ ";font-weight:400;color:var(--muted)}
+.ch-intro{padding:10px 14px}
 .ch-search{display:flex;gap:8px;margin-bottom:10px}
 .ch-search input{flex:1;min-width:0;font:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
 .ch-res{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 10px;margin-bottom:10px}
@@ -136,7 +140,7 @@ const EDGES = C.edges || [], THEMES = C.themes || [];
 let cur = C.chains[0].id, hl = null, cat = C.chains[0].cat || "", mode = "net", theme = (THEMES[0] || {}).id, sel = null;
 const CATS = C.cats || [...new Set(C.chains.map(c => c.cat))];
 $("ch-upd").textContent = C.updated;
-$("ch-intro").innerHTML = C.intro.map(p => `<p>${esc(p)}</p>`).join("");
+$("ch-intro").innerHTML = `<details><summary>產業鏈怎麼看？</summary>${C.intro.map(p => `<p>${esc(p)}</p>`).join("")}</details>`;
 const markets = c => Object.keys(MK).filter(k => c.stages.some(s => (s[k] || []).length));
 
 const co = (x, k) => `<button class="ch-co ${hl && hl === MK[k][0] + x[0] ? "hl" : ""}" style="--mc:${MK[k][1]}" data-k="${MK[k][0]}${esc(x[0])}" data-kn="${esc(x[1])}">` +

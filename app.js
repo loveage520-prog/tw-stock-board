@@ -243,11 +243,15 @@
   }
 
   /* ================= 更多選單 ================= */
-  var MORE = [["下周大事懶人包", "經濟數據、美股財報、台股法說、除權息", "week.html", "week"], ["小哥招式篩網", "權證小哥籌碼、技術招式選股", "xiaoge.html", "xiaoge"], ["產業鏈地圖", "上下游、台美日韓關係", "chain.html", "chain"], ["AI 營收", "AI 公司月營收、EPS", "ai.html", "ai"], ["本益比位階", "大盤與個股貴不貴", "pulse.html#pe", "pe"],
-    ["個股・大盤", "三欄看盤、五檔、新聞", "pulse.html#stock", "stock"], ["美股盤中", "金流、脈動、成交前 100", "pulse.html#us", "us"], ["美股板塊資金", "23 個板塊輪動", "index.html#us", "usflow"]];
+  // 「更多」依用途分三組，每組一句話說明，找頁面不用從一長串裡挑
+  var MORE = [
+    ["看盤", [["個股・大盤", "個股走勢、五檔、相關新聞", "pulse.html#stock", "stock"], ["美股盤中", "美股即時金流與成交排行", "pulse.html#us", "us"], ["美股板塊資金", "23 個美股板塊輪動", "index.html#us", "usflow"]]],
+    ["研究", [["下周大事懶人包", "經濟數據、財報、法說會、除權息", "week.html", "week"], ["本益比位階", "大盤與個股現在貴不貴", "pulse.html#pe", "pe"], ["產業鏈地圖", "上下游與台美日韓關係", "chain.html", "chain"], ["AI 營收", "AI 公司月營收、毛利、EPS", "ai.html", "ai"]]],
+    ["選股", [["小哥招式篩網", "籌碼、技術招式選股", "xiaoge.html", "xiaoge"]]]];
   function openMore() {
-    openSheet(head("更多") + '<div class="ap-more">' + MORE.map(function (m) { return '<a class="ap-mi" href="' + m[2] + '"><b>' + m[0] + "</b><span>" + m[1] + "</span></a>"; }).join("") +
-      '</div><p class="ap-note">小技巧：電腦上按 <kbd>/</kbd> 搜尋、<kbd>Esc</kbd> 關閉卡片。網頁加到手機主畫面就能像 App 一樣使用。</p>');
+    openSheet(head("更多") + MORE.map(function (g) {
+      return '<h3 class="ap-mg">' + g[0] + '</h3><div class="ap-more">' + g[1].map(function (m) { return '<a class="ap-mi" href="' + m[2] + '"><b>' + m[0] + "</b><span>" + m[1] + "</span></a>"; }).join("") + "</div>";
+    }).join("") + '<p class="ap-note">小技巧：電腦上按 <kbd>/</kbd> 搜尋、<kbd>Esc</kbd> 關閉卡片。網頁加到手機主畫面就能像 App 一樣使用。</p>');
   }
 
   /* ================= 自選股頁 ================= */
@@ -336,6 +340,7 @@
         '<a class="td-c td-wide td-w" href="watch.html"><span class="td-l">我的自選</span>' + (wl.length ? '<div class="td-wl">' + wl.slice(0, 4).map(function (c) { var q = S.q(c); return "<span><b>" + esc(S.nameOf(c)) + '</b><i class="' + S.cls(q.ch) + '">' + S.pct(q.ch) + "</i></span>"; }).join("") + "</div>" : '<b class="td-m">點股票卡片上的 ☆ 加入</b>') + '<span class="td-go">查看全部 ›</span></a>' +
         "</div>";
       main.insertBefore(box, hdr ? hdr.nextSibling : main.firstChild);
+      document.documentElement.classList.add("ap-today");
       // 原本的指標收進「所有指標」
       if (verdict && tiles) {
         var d = document.createElement("details"); d.className = "td-all";
@@ -404,6 +409,36 @@
     });
   }
 
+  // 本益比排行（便宜／昂貴／殖利率…各 30 檔）：不用框內捲動，改成前 10 檔＋展開全部
+  function collapseLists() {
+    $$(".pe-rank .rkl").forEach(function (l) {
+      var items = $$(":scope > .rk", l), box = l.parentNode;
+      var btn = l.nextElementSibling && l.nextElementSibling.classList.contains("ap-more-btn") ? l.nextElementSibling : null;
+      if (!l.classList.contains("ap-flat")) l.classList.add("ap-flat");
+      if (items.length <= LIMIT + 3) { if (btn) btn.remove(); return; }
+      var open = box.dataset.apOpen === "1";
+      items.forEach(function (r, i) { var h = !open && i >= LIMIT; if (r.classList.contains("ap-hide") !== h) r.classList.toggle("ap-hide", h); });
+      if (!btn) {
+        btn = document.createElement("button"); btn.className = "ap-more-btn"; btn.type = "button";
+        l.after(btn);
+        btn.addEventListener("click", function () { box.dataset.apOpen = box.dataset.apOpen === "1" ? "" : "1"; collapseLists(); });
+      }
+      var label = open ? "收合，只顯示前 " + LIMIT + " 檔" : "展開全部 " + items.length + " 檔";
+      if (btn.textContent !== label) btn.textContent = label;
+    });
+  }
+
+  /* ================= 說明文字收合：各區塊底下的長段說明、資料來源，預設收起來，按「說明」才展開 ================= */
+  function foldNotes() {
+    $$(".note, .mb-note, .ch-note, .af-note, .xg-note, .ub-note, .uf-note").forEach(function (n) {
+      if (n.closest("details.ap-fold, .ap-wrap, .ws-sheet") || n.textContent.trim().length < 60) return;
+      var d = document.createElement("details");
+      d.className = "ap-fold";
+      d.innerHTML = "<summary>說明與資料來源</summary>";
+      n.before(d);
+      d.appendChild(n);
+    });
+  }
 
   /* ================= 市場（盤後）頁：一句話總結＋摘要卡片、白話用詞、分頁精簡 ================= */
   var QP = {"漲潮": ["加速流入", "法人淨買超、而且越買越多"], "輪動": ["流入放緩", "法人淨買超，但買的力道變小"],
@@ -427,7 +462,6 @@
     var line = [md + " 收盤加權 " + pct(tx), "法人資金流入 " + Math.round(ratio * 100) + "% 的板塊",
       inn.length ? "流向 " + inn.slice(0, 2).map(function (x) { return x.n; }).join("、") : "", out.length ? "流出 " + out[0].n : "",
       buy.length ? "買超最多 " + buy[0].nm + " " + buy[0].tv.toFixed(1) + " 億" : ""].filter(Boolean).join(" ・ ");
-    var stockRows = function (l, cls2) { return l.map(function (r) { return '<div class="td-st" data-open="' + esc(r.c) + '" data-kn="' + esc(r.nm) + '" role="button" tabindex="0"><b>' + esc(r.nm) + '</b><span class="' + cl(r.ct) + '">' + pct(r.ct) + '</span><i class="' + cls2 + '">' + yi(r.tv) + "</i></div>"; }).join(""); };
     var box = document.createElement("div");
     box.className = "td td-mk";
     box.innerHTML = '<p class="td-line">' + esc(line) + "</p>" +
@@ -438,8 +472,6 @@
       '<div class="td-c"><span class="td-l">資金流出最多</span><div class="td-chips out">' + out.map(function (x) { return '<button data-flt="' + esc(x.n) + '">' + esc(x.n) + "</button>"; }).join("") + '</div><span class="td-sub">近 5 日法人淨賣超：' + out.map(function (x) { return yi(x.x); }).join("、") + "</span></div>" +
       '<div class="td-c td-wide"><span class="td-l">板塊狀態 <small>點一下在資金地圖上只看這一類</small></span><div class="td-q">' +
       ["漲潮", "輪動", "觀望", "退潮"].map(function (q) { return '<button data-q="' + q + '" title="' + QP[q][1] + '"><b>' + cnt(q) + "</b><span>" + QP[q][0] + "</span><i>" + q + "</i></button>"; }).join("") + "</div></div>" +
-      '<div class="td-c td-wide"><span class="td-l">今日法人買超</span>' + stockRows(buy, "up") + "</div>" +
-      '<div class="td-c td-wide"><span class="td-l">今日法人賣超</span>' + stockRows(sell, "dn") + "</div>" +
       "</div>";
     var hdr = $(":scope > header", wrap);
     wrap.insertBefore(box, hdr ? hdr.nextSibling : wrap.firstChild);
@@ -578,9 +610,12 @@
   }
   /* 電腦版兩欄：只讓小表格並排，寬的表格、資金地圖、走勢圖都佔整列 */
   function layoutDesk() {
-    $$('[data-twview="pulse"] > main > section').forEach(function (sec) {
+    $$('[data-twview="pulse"] main section').forEach(function (sec) {
       var h = $("h2", sec), t = h ? h.textContent : "";
-      if (/^成交值前 10 名|^爆量股/.test(t)) sec.classList.add("ap-half");
+      if (/^成交值前 10 名/.test(t) && $("#mb")) { sec.classList.add("ap-dup"); sec.parentNode.classList.add("ap-one"); }  // 上面「成交值前 100」已經有，不重複
+      else if (/^成交值前 10 名|^爆量股/.test(t)) sec.classList.add("ap-half");
+      var th = $$("thead th", sec);  // 手機上名稱已經看得出是哪檔，代號欄先藏起來，讓漲跌幅不被擠掉
+      if (th[1] && th[1].textContent.trim() === "代號") { var tb = $("table", sec); if (tb) tb.classList.add("ap-nocode"); }
     });
   }
 
@@ -632,7 +667,9 @@
     renderWatch();
     collapseTables();
     decorateRows();
-    var mo = new MutationObserver(function () { clearTimeout(mo.t); mo.t = setTimeout(function () { collapseTables(); plainTiles(); decorateRows(); }, 120); });
+    foldNotes();
+    collapseLists();
+    var mo = new MutationObserver(function () { clearTimeout(mo.t); mo.t = setTimeout(function () { collapseTables(); plainTiles(); decorateRows(); foldNotes(); collapseLists(); }, 120); });
     mo.observe(document.body, {childList: true, subtree: true});
   }
   window.APP = {openStock: openStock, openSearch: openSearch, watch: watch};
