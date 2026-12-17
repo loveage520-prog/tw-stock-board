@@ -16,6 +16,7 @@ from __future__ import annotations
 import html
 import json
 import math
+import unicodedata
 import re
 import time
 from datetime import date, datetime, timedelta
@@ -198,7 +199,8 @@ def pick_news(items: list, must: str, n: int = 3) -> list:
     seen, res = set(), []
     for x in sorted(items, key=lambda x: (-(len(re.findall(HOT, x["t"])) + (3 if must and must in x["t"] else 0)), -x["ts"])):
         k = re.sub(r"\W", "", x["t"])[:16]
-        if k in seen or (must and must not in x["t"] and must not in x["s"]):
+        listy = x["t"].count("、") >= 3 or "⊕" in x["t"]  # 一次點名很多檔的盤勢評論，不算這家公司的新聞
+        if k in seen or listy or (must and must not in x["t"]):
             continue
         seen.add(k)
         res.append([x["id"], x["t"], x["s"], x["ts"]])
@@ -238,8 +240,8 @@ def pdf_lines(url: str) -> list:
         lines = []
         for pg in pages[:40]:
             for ln in (pg.extract_text() or "").splitlines():
-                ln = re.sub(r"\s+", " ", ln).strip(" •●■◆▪-–·")
-                if 10 <= len(ln) <= 70 and re.search(KEY, ln, re.I) and re.search(r"\d", ln) and not re.search(r"^\d+$|©|Copyright|免責|Disclaimer|www\.", ln, re.I):
+                ln = re.sub(r"\s+", " ", re.sub(r"[\ue000-\uf8ff\u25a0-\u25ff\u2580-\u259f]", " ", unicodedata.normalize("NFKC", ln))).strip(" •●■◆◼▪-–·")
+                if good_line(ln):
                     lines.append(ln)
         seen, out = set(), []
         for ln in sorted(lines, key=lambda x: -len(re.findall(KEY, x, re.I))):
@@ -253,6 +255,22 @@ def pdf_lines(url: str) -> list:
     except Exception as e:  # noqa: BLE001
         print("  簡報讀取失敗", url[-24:], e)
         return []
+
+
+def good_line(ln: str) -> bool:
+    """像一句話的才要：有關鍵字、有數字、中文夠多，不是表格欄位或頁尾"""
+    if not (14 <= len(ln) <= 80) or not re.search(KEY, ln, re.I) or not re.search(r"\d", ln):
+        return False
+    if re.search(r"©|Copyright|免責|Disclaimer|www\.|http|註[:：]|資料來源", ln, re.I):
+        return False
+    cjk = len(re.findall(r"[\u4e00-\u9fff]", ln))
+    nums = re.findall(r"(?<![\w.])[-+(]?\d[\d,.%)]*(?![\w])", ln)
+    if cjk < 8 or len(nums) >= 4 and cjk < 14:  # 表格列：一串數字、中文很少
+        return False
+    toks = ln.split(" ")
+    if len(toks) >= 5 and sum(map(len, toks)) / len(toks) <= 6:  # 很多短欄位用空白隔開＝表格標題
+        return False
+    return not re.search(r"(\d[\d,.%]*\s+){3,}", ln)
 
 
 def tw_recap(conf: list, amt: dict, chain_tw: set, now: datetime) -> list:
@@ -287,7 +305,7 @@ def us_recap(earn: list, today: date) -> list:
     """最近 7 天已公布的美股財報：實際 EPS、優於／低於預期、隔天股價反應、新聞重點"""
     out = []
     for e in earn:
-        if e.get("act") is None or (today - date.fromisoformat(e["d"])).days > 7:
+        if e.get("act") is None or "." in e["s"] or (today - date.fromisoformat(e["d"])).days > 7:
             continue
         name = e.get("zh") or e["s"]
         t0 = datetime.fromisoformat(e["d"]).replace(tzinfo=TPE).timestamp() - 86400

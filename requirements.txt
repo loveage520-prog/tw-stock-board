@@ -7,3 +7,4 @@ yfinance>=0.2.40
 lxml>=4.9
 pandas_market_calendars
 pypdf>=4.0
+cryptography>=41
