@@ -19,6 +19,7 @@ import re
 import time
 from datetime import date, datetime, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import requests
 
@@ -106,9 +107,9 @@ def econ(d: date) -> list:
         if not hit:
             continue
         tw = ""
-        if re.fullmatch(r"\d{1,2}:\d{2}", x.get("gmt") or ""):  # 換成台灣時間（GMT+8）
+        if re.fullmatch(r"\d{1,2}:\d{2}", x.get("gmt") or ""):  # 欄位名叫 gmt，實際是美東時間：換成台灣時間（自動處理夏令時間）
             h, m = map(int, x["gmt"].split(":"))
-            t = datetime(d.year, d.month, d.day, h, m) + timedelta(hours=8)
+            t = datetime(d.year, d.month, d.day, h, m, tzinfo=ZoneInfo("America/New_York")).astimezone(ZoneInfo("Asia/Taipei"))
             tw = f"{t:%m/%d %H:%M}"
         clean = lambda v: re.sub(r"&nbsp;|\s", "", html.unescape(v or ""))  # noqa: E731
         out.append({"d": str(d), "tw": tw, "c": ct, "ev": ev, "zh": hit[0], "lv": hit[1],
