@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import html
 import json
+import math
 import re
 import time
 from datetime import date, datetime, timedelta
@@ -190,6 +191,17 @@ def mops_conf(months: set) -> list:
     return out
 
 
+def finite(o):
+    """把資料裡的 NaN／Infinity 換成 None。"""
+    if isinstance(o, float):
+        return o if math.isfinite(o) else None
+    if isinstance(o, dict):
+        return {k: finite(v) for k, v in o.items()}
+    if isinstance(o, list):
+        return [finite(v) for v in o]
+    return o
+
+
 def tw_context() -> tuple[dict, dict, dict]:
     """最新月營收年增率、本益比位階、今日成交值（排序用）"""
     rev = {}
@@ -197,7 +209,7 @@ def tw_context() -> tuple[dict, dict, dict]:
         ym = f.stem.split("_")[-1]
         try:
             for c, v in json.loads(f.read_text("utf-8")).items():
-                if v[5] is not None:
+                if isinstance(v[5], (int, float)) and math.isfinite(v[5]):
                     rev[c] = [f"{ym[:4]}/{ym[4:]}", v[5]]
         except (ValueError, OSError, IndexError):
             pass
@@ -293,7 +305,8 @@ def main():
             notes.append({"d": k, "m": "台股", "t": "台指週選擇權結算", "lv": 1})
     res = {"t": f"{datetime.now():%Y-%m-%d %H:%M}", "weeks": {k: [str(d) for d in v] for k, v in W.items()},
            "econ": ec, "earn": ea, "conf": tw_conf, "div": divs, "notes": notes}
-    (OUT / "week.json").write_text(json.dumps(res, ensure_ascii=False, separators=(",", ":")), "utf-8")
+    res = finite(res)  # NaN／Infinity 不是合法 JSON，瀏覽器會整包讀不進來
+    (OUT / "week.json").write_text(json.dumps(res, allow_nan=False, ensure_ascii=False, separators=(",", ":")), "utf-8")
     nx = set(res["weeks"]["next"])
     print(f"下周大事：數據 {sum(e['d'] in nx for e in ec)}、美股財報 {sum(e['d'] in nx for e in ea)}、台股法說 {sum(e['d'] in nx for e in tw_conf)}、"
           f"除權息 {sum(e['d'] in nx for e in divs)}、提醒 {sum(e['d'] in nx for e in notes)}")

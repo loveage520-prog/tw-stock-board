@@ -44,7 +44,7 @@ SYNC_MIN = 10  # 幾分鐘同步一次
 # 盤中要跟著雲端更新的小資料（美股、新聞、本益比）：直接從 data 分支抓，不用重下整包
 DATA_FILES = ["pulse_data/snews/idx.json", "pulse_data/pe/web.json", "pulse_data/us/latest.json",
               "pulse_data/_pages/us_live_fragment.html", "pulse_data/_pages/us_flow_fragment.html",
-              "pulse_data/_pages/morning_fragment.html"]
+              "pulse_data/_pages/morning_fragment.html", "pulse_data/week/week.json"]
 CHILD_SRC = {"market_pulse.py": ("market_pulse.py", "sector_flow.py"),
              "market_board.py": ("market_board.py", "market_board_template.html")}
 LOGS = HERE / "pulse_data" / "logs"

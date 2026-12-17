@@ -127,7 +127,7 @@ prep("pulse", "dashboard.html", [frag("market_board_fragment.html"), frag("us_li
 # 個股・大盤、本益比位階分頁用的資料（stock.js 讀取）
 WS = SITE / "ws"
 WS.mkdir(exist_ok=True)
-for src_, dst in (("pulse_data/board/live.json", "live.json"), ("pulse_data/pe/web.json", "pe.json"), ("pulse_data/snews/idx.json", "news.json"), ("pulse_data/spark/spark.json", "spark.json")):
+for src_, dst in (("pulse_data/board/live.json", "live.json"), ("pulse_data/pe/web.json", "pe.json"), ("pulse_data/snews/idx.json", "news.json"), ("pulse_data/spark/spark.json", "spark.json"), ("pulse_data/week/week.json", "week.json")):
     if (BASE / src_).exists():
         shutil.copyfile(BASE / src_, WS / dst)
 try:
@@ -184,6 +184,13 @@ if (BASE / "xiaoge_template.html").exists():
                           '<link rel="apple-touch-icon" href="icons/flow2-180.png">\n')
         + publish_prep.mk_nav("xiaoge", seg=False) + theme_css((BASE / "xiaoge_template.html").read_text("utf-8")) + "\n</body>\n</html>\n", "utf-8")
     print("→ xiaoge.html")
+# 下周大事懶人包（資料：pulse_data/week/week.json → ws/week.json，每天盤後由 week_ahead.py 產生）
+if (BASE / "week_template.html").exists():
+    (SITE / "week.html").write_text(
+        HEAD.format(extra='<title>下周大事懶人包</title>\n<link rel="icon" type="image/png" sizes="32x32" href="icons/pulse2-32.png">\n'
+                          '<link rel="apple-touch-icon" href="icons/pulse2-180.png">\n')
+        + publish_prep.mk_nav("week", seg=False) + theme_css((BASE / "week_template.html").read_text("utf-8")) + "\n</body>\n</html>\n", "utf-8")
+    print("→ week.html")
 # 自選股（清單存在使用者自己的瀏覽器；畫面由 app.js 產生）
 (SITE / "watch.html").write_text(
     HEAD.format(extra='<title>自選股</title>\n<link rel="icon" type="image/png" sizes="32x32" href="icons/pulse2-32.png">\n'
