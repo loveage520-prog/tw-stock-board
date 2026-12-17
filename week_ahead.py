@@ -319,7 +319,7 @@ def tw_recap(conf: list, amt: dict, chain_tw: set, now: datetime) -> list:
         rx = reaction(k, x["d"], same_day=x["_t"].hour < 9)
         out.append({"c": x["c"], "n": x["n"], "d": x["d"], "time": x["time"], "sum": x["sum"], "pdf": x.get("pdf", ""), "a": x.get("a"),
                     "news": news, "hl": hl, "rx": rx, "m": x["m"]})
-        print(f"  法說後重點 {x['n']}：新聞 {len(news)}、簡報摘錄 {len(hl)}")
+        print(f"  法說後重點 {x['n']}：新聞 {len(news)}、簡報摘錄 {len(hl)}", flush=True)
         time.sleep(0.8)
     return out
 
@@ -442,6 +442,8 @@ def third_wed(y: int, m: int) -> date:
 
 
 def main():
+    import faulthandler
+    faulthandler.dump_traceback_later(540, exit=True)  # 9 分鐘還沒跑完：印出卡在哪裡並結束
     OUT.mkdir(parents=True, exist_ok=True)
     today = datetime.now(TPE).date()
     W = weeks(today)
@@ -459,7 +461,9 @@ def main():
         else:
             ea_past += earnings(d, rel, zh)
         time.sleep(0.6)
+    print("數據、財報完成", flush=True)
     conf = mops_conf({(d.year, d.month) for d in alld})
+    print("法說會清單", len(conf), flush=True)
     rocs = {roc(d): str(d) for d in alld}
     dayset = {str(d) for d in days}
     tw_conf = []
