@@ -3,6 +3,22 @@
 # 把資料夾內容以「沒有歷史」的單一 commit 強制推到指定分支，避免 repo 越來越大
 set -euo pipefail
 src="$1"; branch="$2"
+# 安全檢查：這幾個分支都是「整包覆蓋」，內容明顯不完整時寧可不推，也不要把好的資料蓋掉
+# （2026-12-19 曾因讀取 data 分支失敗，只推了美股那一份，台股資料和網頁全部被洗掉）
+n=$(find "$src" -type f | wc -l)
+case "$branch" in
+  data)
+    if [ "$n" -lt 300 ] || [ ! -f "$src/pulse_data/_pages/sector_flow.html" ] || [ ! -f "$src/pulse_data/_pages/dashboard.html" ]; then
+      echo "⚠ data 內容不完整（$n 個檔，或缺少盤後／盤中頁原始檔），這次不推送，保留雲端上原本的資料" >&2
+      exit 1
+    fi ;;
+  gh-pages)
+    for f in pulse.html index.html; do
+      if [ ! -f "$src/$f" ]; then echo "⚠ 網站缺少 $f，這次不發布，保留目前的網站" >&2; exit 1; fi
+    done ;;
+  kline)
+    if [ "$n" -lt 100 ]; then echo "⚠ K 線資料只有 $n 個檔，這次不推送" >&2; exit 1; fi ;;
+esac
 tmp="$(mktemp -d)"
 cp -a "$src"/. "$tmp"/
 cd "$tmp"

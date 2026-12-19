@@ -2,7 +2,12 @@
 # 從 data 分支取回快取與上次產生的頁面，沒有的話就從空白開始
 set -uo pipefail
 cd "$(dirname "$0")/.."
-if git fetch -q --depth 1 origin data 2>/dev/null; then
+ok=0
+for i in 1 2 3; do  # 網路不穩時多試幾次
+  if git fetch -q --depth 1 origin data 2>/dev/null; then ok=1; break; fi
+  sleep $((i * 10))
+done
+if [ "$ok" = 1 ]; then
   git checkout -q FETCH_HEAD -- pulse_data 2>/dev/null && echo "已取回快取資料" || echo "data 分支是空的"
   git reset -q 2>/dev/null || true
 else

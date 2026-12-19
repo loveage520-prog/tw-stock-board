@@ -30,6 +30,10 @@ jobs:
                 gh api "repos/${{ github.repository }}/actions/runs?created=>$since&per_page=50" \
                 --jq "[.workflow_runs[] | select(.name == \"${{ github.workflow }}\" and .id != ${{ github.run_id }} and (.conclusion == null or .conclusion == \"success\"))] | length")
             [ "${n:-0}" -gt 0 ] && skip=true
+            # 已經有一個美股工作在跑（不管跑多久了）就不要再啟動，否則會把它取消掉
+            r=$(gh api "repos/${{ github.repository }}/actions/workflows/us.yml/runs?status=in_progress&per_page=20" \
+                --jq "[.workflow_runs[] | select(.id != ${{ github.run_id }})] | length")
+            [ "${r:-0}" -gt 0 ] && skip=true
           fi
           echo "skip=$skip" >> "$GITHUB_OUTPUT"
           echo "略過＝$skip"
