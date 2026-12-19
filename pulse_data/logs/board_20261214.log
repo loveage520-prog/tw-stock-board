@@ -1,0 +1,234 @@
+08:45:41 股票清單：上市 1230、上櫃 934 檔
+09:04:59 全市場掃描 1093 檔，耗時 298 秒
+09:04:59 盤中 09:04｜漲停 2、跌停 0｜上漲 827／下跌 181｜前 100 名佔成交 87%｜→ market_board.html
+09:06:45   第 6 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:10:48 全市場掃描 1413 檔，耗時 333 秒
+09:10:48 盤中 09:10｜漲停 4、跌停 0｜上漲 1071／下跌 224｜前 100 名佔成交 84%｜→ market_board.html
+09:16:58 全市場掃描 1531 檔，耗時 356 秒
+09:16:58 盤中 09:16｜漲停 7、跌停 0｜上漲 1081／下跌 303｜前 100 名佔成交 84%｜→ market_board.html
+09:18:34   第 8 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Max retries exceeded with url: /stock/api/getStockInfo.jsp?ex_ch=otc_6163.tw%7Cotc_8932.tw%7Cotc_3426.tw%7Ctse_3682.tw%7Ctse_4984.tw%7Ctse_5259.tw%7Ctse_3514.tw%7Ctse_3561.tw%7Ctse_6131.tw%7Ctse_6289.tw%7Ctse_3454.tw%7Ctse_3383.tw%7Ctse_2448.tw%7Ctse_3698.tw%7Ctse_2475.tw%7Ctse_2499.tw%7Ctse_1592.tw%7Ctse_3579.tw%7Ctse_5305.tw%7Ctse_4725.tw%7Ctse_1704.tw%7Ctse_3519.tw%7Ctse_2325.tw%7Ctse_2311.tw%7Ctse_1724.tw%7Ctse_3536.tw%7Ctse_5264.tw%7Ctse_1262.tw%7Ctse_8427.tw%7Ctse_6172.tw%7Ctse_6145.tw%7Ctse_2809.tw%7Ctse_2888.tw%7Ctse_2823.tw%7Ctse_2856.tw%7Ctse_1507.tw%7Ctse_1589.tw%7Ctse_6452.tw%7Ctse_4141.tw%7Ctse_1701.tw%7Ctse_4144.tw%7Ctse_2456.tw%7Ctse_6422.tw%7Ctse_6251.tw%7Ctse_2358.tw%7Ctse_2443.tw%7Ctse_8480.tw%7Ctse_2936.tw%7Ctse_1902.tw%7Ctse_2841.tw&json=1&delay=0&_=1797211081293 (Caused by ConnectTimeoutError(<HTTPSConnection(host='mis.twse.com.tw', port=443) at 0x7fbe4b12e9f0>, 'Connection to mis.twse.com.tw timed out. (connect timeout=15)'))
+09:21:52 全市場掃描 1605 檔，耗時 278 秒
+09:21:52 盤中 09:21｜漲停 9、跌停 1｜上漲 1083／下跌 364｜前 100 名佔成交 84%｜→ market_board.html
+09:27:25 全市場掃描 1648 檔，耗時 318 秒
+09:27:25 盤中 09:27｜漲停 12、跌停 0｜上漲 1125／下跌 358｜前 100 名佔成交 84%｜→ market_board.html
+09:28:49   第 8 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+09:30:37   第 22 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+09:33:59 全市場掃描 1643 檔，耗時 379 秒
+09:33:59 盤中 09:33｜漲停 10、跌停 0｜上漲 1102／下跌 376｜前 100 名佔成交 84%｜→ market_board.html
+09:34:33   第 1 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:39:49 全市場掃描 1689 檔，耗時 334 秒
+09:39:49 盤中 09:39｜漲停 9、跌停 1｜上漲 1017／下跌 472｜前 100 名佔成交 84%｜→ market_board.html
+09:44:33 全市場掃描 1738 檔，耗時 269 秒
+09:44:33 盤中 09:44｜漲停 11、跌停 2｜上漲 983／下跌 531｜前 100 名佔成交 83%｜→ market_board.html
+09:49:28 全市場掃描 1759 檔，耗時 265 秒
+09:49:28 盤中 09:49｜漲停 8、跌停 3｜上漲 818／下跌 718｜前 100 名佔成交 83%｜→ market_board.html
+09:54:41 全市場掃描 1789 檔，耗時 268 秒
+09:54:41 盤中 09:54｜漲停 9、跌停 3｜上漲 723／下跌 849｜前 100 名佔成交 83%｜→ market_board.html
+09:59:31 全市場掃描 1801 檔，耗時 260 秒
+09:59:31 盤中 09:59｜漲停 13、跌停 3｜上漲 716／下跌 864｜前 100 名佔成交 83%｜→ market_board.html
+10:00:20   第 1 批查詢失敗：('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))
+10:03:24   第 33 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:03:35   第 35 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:03:42   第 36 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:04:33 全市場掃描 1638 檔，耗時 272 秒
+10:04:33 盤中 10:04｜漲停 11、跌停 3｜上漲 638／下跌 805｜前 100 名佔成交 84%｜→ market_board.html
+10:09:35 全市場掃描 1815 檔，耗時 272 秒
+10:09:35 盤中 10:09｜漲停 13、跌停 3｜上漲 667／下跌 945｜前 100 名佔成交 83%｜→ market_board.html
+10:12:35   第 18 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:17:07 全市場掃描 1780 檔，耗時 422 秒
+10:17:07 盤中 10:17｜漲停 14、跌停 3｜上漲 638／下跌 954｜前 100 名佔成交 83%｜→ market_board.html
+10:17:56   第 6 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:19:42   第 15 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:19:50   第 16 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:19:57   第 17 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:20:19   第 18 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:20:28   第 19 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:20:47   第 21 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:21:03   第 23 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:21:10   第 24 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:21:29   第 26 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:21:36   第 27 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:21:43   第 28 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:22:00   第 30 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:23:58   第 39 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:24:05   第 40 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:24:28   第 41 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:25:05   第 42 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Max retries exceeded with url: /stock/api/getStockInfo.jsp?ex_ch=otc_3188.tw%7Ctse_3189.tw%7Cotc_3191.tw%7Ctse_3167.tw%7Ctse_3138.tw%7Cotc_3268.tw%7Cotc_3276.tw%7Cotc_3332.tw%7Ctse_3338.tw%7Cotc_3339.tw%7Ctse_3346.tw%7Cotc_3349.tw%7Cotc_3354.tw%7Ctse_3356.tw%7Cotc_3357.tw%7Cotc_3362.tw%7Cotc_3325.tw%7Cotc_3363.tw%7Cotc_3373.tw%7Cotc_3374.tw%7Ctse_3376.tw%7Cotc_3379.tw%7Ctse_3380.tw%7Cotc_3388.tw%7Cotc_3390.tw%7Cotc_3402.tw%7Ctse_3406.tw%7Cotc_3372.tw%7Cotc_3272.tw%7Cotc_3324.tw%7Cotc_3322.tw%7Cotc_3284.tw%7Cotc_3285.tw%7Cotc_3287.tw%7Cotc_3288.tw%7Cotc_3289.tw%7Cotc_3290.tw%7Cotc_3293.tw%7Cotc_3294.tw%7Ctse_3296.tw%7Cotc_3297.tw%7Cotc_3303.tw%7Cotc_3323.tw%7Ctse_3305.tw%7Cotc_3306.tw%7Ctse_3308.tw%7Cotc_3310.tw%7Ctse_3311.tw%7Ctse_3312.tw%7Cotc_3317.tw&json=1&delay=0&_=1797215072115 (Caused by ConnectTimeoutError(<HTTPSConnection(host='mis.twse.com.tw', port=443) at 0x7fbe4aa8bef0>, 'Connection to mis.twse.com.tw timed out. (connect timeout=15)'))
+10:25:32 全市場掃描 1082 檔，耗時 490 秒
+10:25:32 盤中 10:25｜漲停 10、跌停 1｜上漲 412／下跌 559｜前 100 名佔成交 92%｜→ market_board.html
+10:27:16   第 5 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:28:32   第 9 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:30:24   第 14 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:31:07   第 16 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:32:26   第 20 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:36:35   第 40 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:37:21 全市場掃描 1604 檔，耗時 694 秒
+10:37:21 盤中 10:37｜漲停 12、跌停 2｜上漲 630／下跌 794｜前 100 名佔成交 87%｜→ market_board.html
+10:38:32   第 5 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:38:55   第 6 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:39:18   第 7 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:39:40   第 8 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:43:08 全市場掃描 1808 檔，耗時 332 秒
+10:43:08 盤中 10:43｜漲停 22、跌停 2｜上漲 732／下跌 879｜前 100 名佔成交 83%｜→ market_board.html
+10:46:17 全市場掃描 1857 檔，耗時 175 秒
+10:46:17 盤中 10:46｜漲停 23、跌停 2｜上漲 737／下跌 910｜前 100 名佔成交 83%｜→ market_board.html
+10:46:37   第 1 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:46:52   第 4 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:47:04   第 6 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:47:11   第 7 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:47:18   第 8 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:48:13   第 24 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:48:24   第 26 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:48:32   第 27 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:49:33 全市場掃描 1609 檔，耗時 180 秒
+10:49:33 盤中 10:49｜漲停 23、跌停 1｜上漲 624／下跌 809｜前 100 名佔成交 84%｜→ market_board.html
+10:50:51   第 5 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:50:58   第 6 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:51:06   第 7 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:51:17   第 9 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:53:50 全市場掃描 1771 檔，耗時 227 秒
+10:53:50 盤中 10:53｜漲停 23、跌停 1｜上漲 699／下跌 888｜前 100 名佔成交 84%｜→ market_board.html
+10:56:29   第 6 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:56:36   第 7 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:56:43   第 8 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:58:57   第 42 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:59:06 全市場掃描 1782 檔，耗時 241 秒
+10:59:06 盤中 10:59｜漲停 25、跌停 1｜上漲 715／下跌 889｜前 100 名佔成交 84%｜→ market_board.html
+11:00:27   第 1 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+11:04:23   第 42 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+11:04:30   第 43 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+11:04:38 全市場掃描 1745 檔，耗時 272 秒
+11:04:38 盤中 11:04｜漲停 25、跌停 1｜上漲 691／下跌 878｜前 100 名佔成交 84%｜→ market_board.html
+11:08:16   第 38 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+11:08:27   第 40 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+11:08:39   第 42 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+11:08:48 全市場掃描 1730 檔，耗時 219 秒
+11:08:48 盤中 11:08｜漲停 23、跌停 1｜上漲 672／下跌 882｜前 100 名佔成交 85%｜→ market_board.html
+11:13:44 全市場掃描 1878 檔，耗時 221 秒
+11:13:44 盤中 11:13｜漲停 25、跌停 1｜上漲 762／下跌 923｜前 100 名佔成交 83%｜→ market_board.html
+11:16:34   第 13 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Max retries exceeded with url: /stock/api/getStockInfo.jsp?ex_ch=tse_5225.tw%7Cotc_5227.tw%7Cotc_5228.tw%7Cotc_5213.tw%7Cotc_5230.tw%7Ctse_5234.tw%7Ctse_5243.tw%7Ctse_5244.tw%7Cotc_5245.tw%7Cotc_5212.tw%7Cotc_5210.tw%7Ctse_4989.tw%7Cotc_4991.tw%7Ctse_4994.tw%7Cotc_4995.tw%7Ctse_4999.tw%7Ctse_5007.tw%7Cotc_5009.tw%7Cotc_5211.tw%7Cotc_5011.tw%7Cotc_5014.tw%7Cotc_5015.tw%7Cotc_5016.tw%7Cotc_5201.tw%7Cotc_5202.tw%7Ctse_5203.tw%7Cotc_5206.tw%7Cotc_5013.tw%7Cotc_5309.tw%7Cotc_5310.tw%7Cotc_5312.tw%7Cotc_5315.tw%7Cotc_5324.tw%7Cotc_5328.tw%7Cotc_5340.tw%7Cotc_5344.tw%7Cotc_5351.tw%7Cotc_5353.tw%7Cotc_5355.tw%7Cotc_5356.tw%7Cotc_5386.tw%7Ctse_5388.tw%7Cotc_5347.tw%7Cotc_5251.tw%7Cotc_5302.tw%7Cotc_5299.tw%7Ctse_5258.tw%7Cotc_5263.tw%7Ctse_5269.tw%7Cotc_5272.tw&json=1&delay=0&_=1797218160424 (Caused by ConnectTimeoutError(<HTTPSConnection(host='mis.twse.com.tw', port=443) at 0x7fbe4aba6360>, 'Connection to mis.twse.com.tw timed out. (connect timeout=15)'))
+11:19:38 全市場掃描 1831 檔，耗時 263 秒
+11:19:38 盤中 11:19｜漲停 25、跌停 1｜上漲 780／下跌 874｜前 100 名佔成交 83%｜→ market_board.html
+11:20:12   第 1 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+11:21:00   第 6 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+11:21:46   第 16 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+11:22:21   第 24 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+11:22:28   第 25 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+11:22:35   第 26 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+11:23:42 全市場掃描 1654 檔，耗時 214 秒
+11:23:42 盤中 11:23｜漲停 25、跌停 0｜上漲 715／下跌 778｜前 100 名佔成交 84%｜→ market_board.html
+11:25:33   第 5 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+11:26:15   第 17 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+11:26:26   第 19 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+11:27:48 全市場掃描 1782 檔，耗時 156 秒
+11:27:48 盤中 11:27｜漲停 25、跌停 2｜上漲 724／下跌 876｜前 100 名佔成交 84%｜→ market_board.html
+11:33:32 全市場掃描 1888 檔，耗時 209 秒
+11:33:32 盤中 11:33｜漲停 30、跌停 2｜上漲 765／下跌 941｜前 100 名佔成交 82%｜→ market_board.html
+11:37:53 全市場掃描 1889 檔，耗時 171 秒
+11:37:53 盤中 11:37｜漲停 32、跌停 2｜上漲 767／下跌 947｜前 100 名佔成交 82%｜→ market_board.html
+11:40:13   第 1 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+11:43:49 全市場掃描 1863 檔，耗時 221 秒
+11:43:49 盤中 11:43｜漲停 33、跌停 2｜上漲 758／下跌 930｜前 100 名佔成交 83%｜→ market_board.html
+11:49:23 全市場掃描 1898 檔，耗時 259 秒
+11:49:23 盤中 11:49｜漲停 33、跌停 2｜上漲 777／下跌 934｜前 100 名佔成交 82%｜→ market_board.html
+11:53:18 全市場掃描 1901 檔，耗時 190 秒
+11:53:18 盤中 11:53｜漲停 33、跌停 2｜上漲 781／下跌 942｜前 100 名佔成交 82%｜→ market_board.html
+11:55:24   第 5 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+11:56:05   第 18 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+11:57:43 全市場掃描 1847 檔，耗時 160 秒
+11:57:43 盤中 11:57｜漲停 32、跌停 2｜上漲 755／下跌 927｜前 100 名佔成交 83%｜→ market_board.html
+12:00:54   第 5 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+12:01:27   第 8 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+12:03:58 全市場掃描 1894 檔，耗時 225 秒
+12:03:58 盤中 12:03｜漲停 33、跌停 2｜上漲 774／下跌 946｜前 100 名佔成交 83%｜→ market_board.html
+12:08:00 全市場掃描 1908 檔，耗時 167 秒
+12:08:00 盤中 12:08｜漲停 36、跌停 2｜上漲 783／下跌 949｜前 100 名佔成交 82%｜→ market_board.html
+12:10:46   第 5 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+12:11:02   第 7 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+12:12:25   第 24 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+12:12:32   第 25 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+12:12:40   第 26 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+12:12:51   第 28 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+12:13:47 全市場掃描 1688 檔，耗時 226 秒
+12:13:47 盤中 12:13｜漲停 32、跌停 1｜上漲 688／下跌 835｜前 100 名佔成交 85%｜→ market_board.html
+12:16:23   第 16 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+12:16:31   第 17 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+12:16:42   第 19 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+12:18:12 全市場掃描 1769 檔，耗時 191 秒
+12:18:12 盤中 12:18｜漲停 30、跌停 2｜上漲 713／下跌 888｜前 100 名佔成交 84%｜→ market_board.html
+12:20:28   第 2 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+12:20:39   第 4 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+12:20:46   第 5 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+12:21:05   第 7 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+12:21:12   第 8 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+12:22:17   第 24 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+12:22:47   第 28 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+12:23:07   第 32 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+12:23:45 全市場掃描 1641 檔，耗時 212 秒
+12:23:45 盤中 12:23｜漲停 31、跌停 1｜上漲 651／下跌 847｜前 100 名佔成交 85%｜→ market_board.html
+12:27:47 全市場掃描 1917 檔，耗時 167 秒
+12:27:47 盤中 12:27｜漲停 32、跌停 2｜上漲 720／下跌 1034｜前 100 名佔成交 82%｜→ market_board.html
+12:30:22   第 1 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+12:30:46   第 4 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+12:30:53   第 5 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+12:31:21   第 8 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+12:32:26   第 20 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+12:32:33   第 21 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+12:32:44   第 23 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+12:33:50 全市場掃描 1688 檔，耗時 228 秒
+12:33:50 盤中 12:33｜漲停 26、跌停 2｜上漲 636／下跌 918｜前 100 名佔成交 84%｜→ market_board.html
+12:37:10 全市場掃描 1922 檔，耗時 125 秒
+12:37:10 盤中 12:37｜漲停 31、跌停 2｜上漲 710／下跌 1050｜前 100 名佔成交 82%｜→ market_board.html
+12:40:24   第 1 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+12:40:47   第 4 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+12:40:54   第 5 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+12:41:01   第 6 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+12:41:08   第 7 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+12:42:15   第 25 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+12:43:33 全市場掃描 1754 檔，耗時 203 秒
+12:43:33 盤中 12:43｜漲停 30、跌停 2｜上漲 636／下跌 971｜前 100 名佔成交 83%｜→ market_board.html
+12:46:21   第 11 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+12:49:09 全市場掃描 1878 檔，耗時 246 秒
+12:49:09 盤中 12:49｜漲停 32、跌停 3｜上漲 670／下跌 1045｜前 100 名佔成交 82%｜→ market_board.html
+12:50:13   第 1 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+12:53:51 全市場掃描 1899 檔，耗時 222 秒
+12:53:51 盤中 12:53｜漲停 29、跌停 3｜上漲 652／下跌 1085｜前 100 名佔成交 82%｜→ market_board.html
+12:57:52 全市場掃描 1933 檔，耗時 166 秒
+12:57:52 盤中 12:57｜漲停 29、跌停 3｜上漲 673／下跌 1098｜前 100 名佔成交 82%｜→ market_board.html
+13:00:31   第 2 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+13:00:38   第 3 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+13:00:49   第 5 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+13:00:56   第 6 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+13:01:03   第 7 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+13:02:23   第 25 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+13:03:32 全市場掃描 1749 檔，耗時 205 秒
+13:03:32 盤中 13:03｜漲停 29、跌停 3｜上漲 610／下跌 1004｜前 100 名佔成交 83%｜→ market_board.html
+13:09:25 全市場掃描 1936 檔，耗時 263 秒
+13:09:25 盤中 13:09｜漲停 31、跌停 4｜上漲 674／下跌 1114｜前 100 名佔成交 82%｜→ market_board.html
+13:10:50   第 1 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+13:14:19 全市場掃描 1904 檔，耗時 249 秒
+13:14:19 盤中 13:14｜漲停 29、跌停 5｜上漲 653／下跌 1103｜前 100 名佔成交 82%｜→ market_board.html
+13:16:32   第 8 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+13:18:21   第 22 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+13:21:20 全市場掃描 1892 檔，耗時 376 秒
+13:21:20 盤中 13:21｜漲停 27、跌停 6｜上漲 628／下跌 1130｜前 100 名佔成交 82%｜→ market_board.html
+13:24:14 全市場掃描 1942 檔，耗時 159 秒
+13:24:14 盤中 13:24｜漲停 29、跌停 8｜上漲 631／下跌 1172｜前 100 名佔成交 82%｜→ market_board.html
+13:27:49 全市場掃描 1946 檔，耗時 155 秒
+13:27:49 盤中 13:27｜漲停 29、跌停 6｜上漲 642／下跌 1173｜前 100 名佔成交 82%｜→ market_board.html
+13:31:04 收盤掃描
+13:33:11 全市場掃描 1948 檔，耗時 127 秒
+13:33:11 盤中 13:33｜漲停 31、跌停 7｜上漲 621／下跌 1182｜前 100 名佔成交 82%｜→ market_board.html
+13:33:11 結束
+18:06:15 股票清單：上市 1230、上櫃 934 檔
+18:06:15 上市 1085 檔（證交所官方）
+18:07:55 上櫃 868 檔（櫃買中心）
+18:07:55 收盤 18:07｜漲停 32、跌停 7｜上漲 636／下跌 1169｜前 100 名佔成交 82%｜→ market_board.html
+21:26:03 股票清單：上市 1230、上櫃 934 檔
+21:26:03 上市 1085 檔（證交所官方）
+21:26:34 櫃買中心資料抓取失敗：HTTPSConnectionPool(host='www.tpex.org.tw', port=443): Max retries exceeded with url: /openapi/v1/tpex_mainboard_daily_close_quotes (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.tpex.org.tw', port=443) at 0x79a338563800>, 'Connection to www.tpex.org.tw timed out. (connect timeout=30)'))
+21:26:34 收盤 21:26｜漲停 11、跌停 2｜上漲 356／下跌 658｜前 100 名佔成交 89%｜→ market_board.html
+21:46:03 股票清單：上市 1230、上櫃 934 檔
+21:46:03 上市 1085 檔（證交所官方）
+21:46:39 上櫃 868 檔（櫃買中心）
+21:46:39 收盤 21:46｜漲停 32、跌停 7｜上漲 636／下跌 1169｜前 100 名佔成交 82%｜→ market_board.html
