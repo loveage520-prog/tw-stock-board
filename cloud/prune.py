@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """依檔名裡的日期清掉過舊的快取（git 取回的檔案修改時間都是當下，不能用 mtime 判斷）"""
 import re
+import sys
 from datetime import date, timedelta
 from pathlib import Path
 
-BASE = Path(__file__).resolve().parent.parent / "pulse_data"
+BASE = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / "pulse_data"  # 可指定別的資料夾（推送前合併用）
 RULES = [("flow/twse_*", 80), ("flow/tpex_*", 40), ("flow/fm_*", 20), ("extra/twse_*", 20), ("extra/tpex_*", 20),
          ("logs/*", 14), ("pulse_*.csv", 20), ("groups_*.csv", 20), ("baseline_*.json", 10), ("board/board_*", 20),
          ("etf/00*", 45), ("us/close_*", 30), ("news/brief_*", 30),

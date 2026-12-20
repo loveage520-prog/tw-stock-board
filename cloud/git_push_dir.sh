@@ -28,5 +28,10 @@ git config user.name "github-actions[bot]"
 git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 git add -A
 git commit -qm "update $(TZ=Asia/Taipei date '+%Y-%m-%d %H:%M')" || exit 0
-git push -qf "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$branch"
+# LEASE＝合併時讀到的雲端版本：推送當下雲端若已被別的工作更新，就拒絕（由呼叫端重新合併再推），不會蓋掉對方
+if [ -n "${LEASE:-}" ]; then
+  git push -q --force-with-lease="$branch:$LEASE" "${PUSH_URL:-https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git}" "$branch"
+else
+  git push -qf "${PUSH_URL:-https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git}" "$branch"
+fi
 echo "已推送 $branch"

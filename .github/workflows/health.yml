@@ -1,0 +1,70 @@
+name: 網站健康檢查（有問題才發 Telegram）
+# 檢查：網站主要頁面都在、data 資料完整、最近 6 小時有沒有失敗的工作、
+#      該跑的工作有沒有在跑、正在跑的工作有沒有持續更新網站。全部正常就安靜，不發訊息。
+on:
+  schedule:
+    - cron: "40 1 * * 1-5"   # 台灣 09:40（盤中）
+    - cron: "50 5 * * 1-5"   # 台灣 13:50（收盤後）
+    - cron: "10 11 * * 1-5"  # 台灣 19:10（盤後工作後）
+    - cron: "15 14 * * 1-5"  # 台灣 22:15（美股開盤後）
+    - cron: "40 22 * * 0-4"  # 台灣 06:40（美股收盤後）
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          repo="${{ github.repository }}"
+          export TZ=Asia/Taipei
+          now=$(date +%s); hm=$(date +%H%M); dow=$(date +%u); today=$(date +%Y-%m-%d)
+          prob=()
+          age_min() { echo $(( (now - $(date -d "$1" +%s)) / 60 )); }
+
+          # 1. 網站主要頁面
+          pages=$(gh api "repos/$repo/git/trees/gh-pages" --jq '[.tree[].path]|join(" ")' 2>/dev/null)
+          for f in pulse.html index.html week.html ai.html chain.html; do
+            [[ " $pages " == *" $f "* ]] || prob+=("網站少了 $f（打開會找不到網頁）")
+          done
+
+          # 2. data 資料完整
+          n=$(gh api "repos/$repo/git/trees/data?recursive=1" --jq '[.tree[]|select(.type=="blob")]|length' 2>/dev/null)
+          [ "${n:-0}" -lt 300 ] && prob+=("data 資料只剩 ${n:-0} 個檔（正常約 900 多個），可用「還原資料」工作救回")
+
+          # 3. 最近 6 小時失敗的工作
+          since=$(date -u -d '-6 hours' +%Y-%m-%dT%H:%M:%SZ)
+          fails=$(gh api "repos/$repo/actions/runs?created=>$since&per_page=50" \
+            --jq '[.workflow_runs[]|select(.conclusion=="failure" and .name!="${{ github.workflow }}")|.name]|unique|join("、")')
+          [ -n "$fails" ] && prob+=("最近 6 小時有工作失敗：$fails")
+
+          # 4. 該跑的工作有沒有在跑、網站有沒有持續更新
+          site_age=$(age_min "$(gh api "repos/$repo/branches/gh-pages" --jq .commit.commit.committer.date)")
+          running() { gh api "repos/$repo/actions/workflows/$1/runs?status=in_progress&per_page=5" --jq '.workflow_runs|length'; }
+          created_since() { gh api "repos/$repo/actions/workflows/$1/runs?created=>$2&per_page=5" --jq '.workflow_runs|length'; }
+          if [ "$dow" -le 5 ] && [ "$hm" -ge 0905 ] && [ "$hm" -le 1325 ]; then
+            if [ "$(created_since intraday.yml "${today}T00:00:00+08:00")" = 0 ]; then prob+=("今天的台股盤中工作沒有啟動")
+            elif [ "$(running intraday.yml)" != 0 ] && [ "$site_age" -gt 20 ]; then prob+=("台股盤中在跑，但網站已經 $site_age 分鐘沒更新"); fi
+          fi
+          if [ "$dow" -le 5 ] && [ "$hm" -ge 1850 ] && [ "$hm" -le 2100 ]; then
+            [ "$(created_since daily.yml "${today}T17:00:00+08:00")" = 0 ] && prob+=("今天的盤後工作沒有啟動")
+          fi
+          if [ "$dow" -le 5 ] && [ "$hm" -ge 2140 ] && [ "$hm" -le 2359 ]; then
+            if [ "$(created_since us.yml "${today}T21:00:00+08:00")" = 0 ]; then prob+=("今晚的美股盤中工作沒有啟動")
+            elif [ "$(running us.yml)" != 0 ] && [ "$site_age" -gt 20 ]; then prob+=("美股盤中在跑，但網站已經 $site_age 分鐘沒更新"); fi
+          fi
+
+          if [ ${#prob[@]} -eq 0 ]; then echo "全部正常（data $n 個檔，網站 $site_age 分鐘前更新）"; exit 0; fi
+          msg="⚠️ 台美股網站健康檢查 $(date '+%m/%d %H:%M')"
+          for p in "${prob[@]}"; do msg+=$'\n'"・$p"; done
+          msg+=$'\n'"https://github.com/$repo/actions"
+          echo "$msg"
+          if [ -n "$TG_TOKEN" ] && [ -n "$TG_CHAT" ]; then
+            curl -s -o /dev/null "https://api.telegram.org/bot$TG_TOKEN/sendMessage" -d chat_id="$TG_CHAT" --data-urlencode text="$msg"
+          fi
+          exit 1

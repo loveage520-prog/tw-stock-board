@@ -1,0 +1,31 @@
+name: 還原資料（從每日備份）
+# 用法：Actions → 還原資料 → Run workflow，填備份日期（例如 20261219），留空＝最新一份備份
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "備份日期 YYYYMMDD（留空＝最新）"
+        required: false
+permissions:
+  contents: write
+  actions: write
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          D: ${{ inputs.date }}
+        run: |
+          repo="${{ github.repository }}"
+          if [ -z "$D" ]; then
+            tag=$(gh api "repos/$repo/git/matching-refs/tags/data-" --jq '.[].ref' | sed 's#refs/tags/##' | sort | tail -1)
+          else
+            tag="data-$D"
+          fi
+          sha=$(gh api "repos/$repo/git/refs/tags/$tag" --jq .object.sha) || { echo "找不到備份 $tag"; exit 1; }
+          n=$(gh api "repos/$repo/git/trees/$sha?recursive=1" --jq '[.tree[]|select(.type=="blob")]|length')
+          echo "還原 $tag（$n 個檔）"
+          gh api -X PATCH "repos/$repo/git/refs/heads/data" -f sha="$sha" -F force=true >/dev/null
+          gh api -X POST "repos/$repo/actions/workflows/rerender.yml/dispatches" -f ref=main
+          echo "已還原並重新產生網頁"

@@ -15,3 +15,5 @@ else
 fi
 mkdir -p pulse_data
 [ -d pulse_data/_pages ] && cp -a pulse_data/_pages/. ./ || true
+# 記下取回資料的時間：推送時只送出「這之後」本工作自己改過的檔案，其他工作同時更新的資料不會被舊檔蓋掉
+sleep 1; touch .pull_stamp

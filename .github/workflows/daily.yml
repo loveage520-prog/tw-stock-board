@@ -84,3 +84,8 @@ jobs:
       - name: 儲存快取
         if: always()
         run: bash cloud/data_push.sh
+      - name: 每日備份（data 分支留 14 天，可用「還原資料」工作一鍵還原）
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash cloud/data_backup.sh
