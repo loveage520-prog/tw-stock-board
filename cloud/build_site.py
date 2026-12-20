@@ -38,14 +38,24 @@ HEAD = """<!doctype html>
 <link rel="stylesheet" href="ds.css">
 <link rel="stylesheet" href="ws.css">
 <link rel="stylesheet" href="app.css">
-{extra}<script src="kchart.js" defer></script>
-<script src="stock.js" defer></script>
-<script src="app.js" defer></script>
-<script src="site.js" defer></script>
-<style>[hidden]{{display:none!important}}body{{margin:0}}</style>
+<link rel="expect" href="#ap-end" blocking="render">
+{extra}<style>[hidden]{{display:none!important}}body{{margin:0}}</style>
 </head>
 <body>
 """.replace("__BUILT__", BUILT)
+
+
+# 程式放在頁尾同步執行，頁面排版（摘要卡片、收合…）在第一次畫面出現前就整理好；
+# 搭配開頭的 <link rel="expect" href="#ap-end" blocking="render">：讀到 #ap-end 之前瀏覽器先不畫，畫面不會先出現再跳動
+TAIL = """<script>window.AP_NOW=1</script>
+<script src="kchart.js"></script>
+<script src="stock.js"></script>
+<script src="app.js"></script>
+<script src="site.js"></script>
+<div id="ap-end" hidden></div>
+</body>
+</html>
+"""
 
 
 def theme_css(html: str) -> str:
@@ -200,6 +210,13 @@ print("→ watch.html")
 if (BASE / "markets_data.js").exists():
     shutil.copyfile(BASE / "markets_data.js", SITE / "markets_data.js")
 (SITE / ".nojekyll").write_text("", "utf-8")
+
+# 所有頁面的結尾換成 TAIL（程式＋畫面就緒標記）
+for _f in SITE.glob("*.html"):
+    _t = _f.read_text("utf-8")
+    _i = _t.rfind("</body>")
+    if _i > 0 and 'id="ap-end"' not in _t:
+        _f.write_text(_t[:_i].rstrip("\n") + "\n" + TAIL, "utf-8")
 
 # 最後才寫：網頁都產生好了，site.js 看到新時間才會重新載入
 # h＝網頁內容的指紋（不含產生時間）：內容真的變了才會讓開著的網頁重新載入，收盤後或資料沒變就不會閃

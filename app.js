@@ -673,5 +673,6 @@
     mo.observe(document.body, {childList: true, subtree: true});
   }
   window.APP = {openStock: openStock, openSearch: openSearch, watch: watch};
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+  // 放在頁尾同步執行（AP_NOW）時，內容都已讀完，馬上整理版面，讓第一次畫面就是排好的樣子
+  if (window.AP_NOW || document.readyState !== "loading") init(); else document.addEventListener("DOMContentLoaded", init);
 })();

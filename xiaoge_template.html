@@ -18,6 +18,10 @@
 .xg-chip{min-height:34px;padding:4px 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:700;font-size:14px}
 #xg .xg-chip[aria-pressed=true]{background:var(--fg);color:var(--card);border-color:var(--fg)}
 .xg-board{display:grid;gap:2px}
+/* 資料讀進來之前先放一塊佔位，下面的區塊等資料到了才一起出現，畫面不會被往下推 */
+.xg-loading .xg-main,.xg-loading .xg-g2,.xg-loading #xgFoot{display:none}
+.xg-skel{display:none}
+.xg-loading .xg-skel{display:block;height:70vh;border-radius:16px;background:var(--card,#fff);border:1px solid var(--line,#ddd);opacity:.6}
 .xg-row{display:grid;grid-template-columns:minmax(0,1fr) 110px 40px;gap:10px;align-items:center;padding:7px 9px;border-radius:10px;cursor:pointer;border:1px solid transparent;background:none;text-align:left;width:100%;min-height:44px}
 @media(max-width:600px){.xg-row{grid-template-columns:minmax(0,1fr) 60px 32px;gap:8px}}
 .xg-row:hover{background:var(--soft)}#xg .xg-row[aria-current=true]{border-color:var(--accent);background:var(--soft)}
@@ -51,7 +55,7 @@
 .xg-ph{display:grid;gap:8px;margin-top:10px}.xg-ph div{padding:10px;border:1px dashed var(--line);border-radius:10px;font-size:13px}
 .xg-note{font-size:12px;color:var(--muted);margin-top:14px;line-height:1.7}
 </style>
-<main id="xg">
+<main id="xg" class="xg-loading">
   <div class="xg-top">
     <div>
       <h1 id="xgHead">小哥招式篩網</h1>
@@ -59,6 +63,7 @@
     </div>
     <div class="xg-kpis" id="xgKpis"></div>
   </div>
+  <div class="xg-skel" aria-hidden="true"></div>
   <div class="xg-main">
     <section class="xg-card" aria-label="篩網總覽">
       <div class="xg-chips" id="xgCats" role="toolbar" aria-label="類別"></div>
@@ -173,7 +178,7 @@ document.addEventListener("click", function(e){
 
 window["fe" + "tch"](SRC + "?t=" + Math.floor(Date.now() / 300000), {cache: "no-cache"})
   .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
-  .then(function(j){ D = j; render(); })
-  .catch(function(){ $("#xgSub").textContent = "篩網資料還沒上傳，或暫時讀不到（家裡電腦每個交易日約 21:40 跑完後上傳）。"; });
+  .then(function(j){ D = j; render(); $("#xg").classList.remove("xg-loading"); })
+  .catch(function(){ $("#xg").classList.remove("xg-loading"); $("#xgSub").textContent = "篩網資料還沒上傳，或暫時讀不到（家裡電腦每個交易日約 21:40 跑完後上傳）。"; });
 })();
 </script>

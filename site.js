@@ -1,7 +1,8 @@
 /* 全站共用：聰明自動更新＋資料延遲提醒
  * ・取代每 5 分鐘整頁重新整理：每 90 秒讀一次 build.json（只有幾十位元組），網站真的有新版才重新載入
  * ・不會在你操作時重整：畫面在背景、開著 K 線視窗、正在輸入、或 90 秒內有點擊／捲動時先等等
- * ・重整後回到原本的捲動位置與分頁（網址 # 保留）
+ * ・重整後回到原本的捲動位置與分頁（網址 # 保留）：在畫面出現前就捲好，不會先跳到最上面再跳回來
+ * ・畫面在背景（切到別的分頁／App）時直接更新，回來就是新資料；在看的時候用淡入切換（支援的瀏覽器）
  * ・交易時段內網頁超過 15 分鐘沒更新，頂部顯示提醒（雲端工作可能延遲）
  */
 (function () {
@@ -11,11 +12,21 @@
   var BUILT = meta.content, KEY = "scroll:" + location.pathname + location.hash, last = Date.now(), pending = false;
   var get = function (u) { return window["fe" + "tch"](u, {cache: "no-store"}).then(function (r) { return r.ok ? r.json() : null; }); };
 
-  try { var y = sessionStorage.getItem(KEY); if (y) { sessionStorage.removeItem(KEY); addEventListener("load", function () { setTimeout(function () { scrollTo(0, +y); }, 300); }); } } catch (e) { /* 無法使用時略過 */ }
+  try {
+    var y = sessionStorage.getItem(KEY);
+    if (y) {
+      sessionStorage.removeItem(KEY);
+      if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+      scrollTo(0, +y);  // site.js 在頁尾同步執行：此時版面已排好、畫面還沒畫，直接捲到原位
+      var moved = false, mark = function () { moved = true; };
+      addEventListener("wheel", mark, {passive: true, once: true}); addEventListener("touchstart", mark, {passive: true, once: true});
+      addEventListener("load", function () { if (!moved && Math.abs(scrollY - y) > 4) scrollTo(0, +y); });  // 圖片等載完若位置被推開，再補一次
+    }
+  } catch (e) { /* 無法使用時略過 */ }
   ["pointerdown", "keydown", "wheel", "touchmove"].forEach(function (t) { addEventListener(t, function () { last = Date.now(); }, {passive: true}); });
 
   function busy() {
-    if (document.visibilityState !== "visible") return true;
+    if (document.visibilityState !== "visible") return false;  // 看不到畫面時更新，使用者完全不會察覺
     if (document.querySelector(".kc-ov, .ap-wrap.on")) return true; // K 線視窗或個股卡片開著
     var a = document.activeElement;
     if (a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA" || a.tagName === "SELECT")) return true;
@@ -54,7 +65,10 @@
   }
   setTimeout(check, 3000);
   setInterval(check, 90000);
-  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") { last = 0; check(); } });
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden") { if (pending) reload(); else check(); }  // 切走的時候順便更新
+    else { last = Date.now() - 80000; check(); }  // 切回來：剛回來先不要動畫面（約 10 秒後才可能更新）
+  });
 
   // 交易時段（台股 9:00–13:35；美股約 21:30–05:00）內超過 15 分鐘沒更新就提醒
   function stale() {

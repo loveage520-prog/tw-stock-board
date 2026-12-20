@@ -302,3 +302,7 @@ body small,.af-g small,td span.sub{font-size:max(11px,.8em)!important}
 @media (max-width:600px){table.ap-nocode th:nth-child(2),table.ap-nocode td:nth-child(2){display:none}}
 .pe-rank .rkl.ap-flat{max-height:none;overflow:visible}
 .rk.ap-hide{display:none!important}
+/* 自動更新換頁時淡入淡出（Chrome／Edge／Safari 18.2+；其他瀏覽器照常載入） */
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}
+@media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
