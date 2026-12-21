@@ -50,25 +50,32 @@
     }
   } catch (e) { /* 略過 */ }
   // 第一次讀到的內容指紋當基準；之後指紋不同（資料真的更新）才重新載入
-  var base = null, newH = null, fails = 0;
+  var base = null, newH = null, fails = 0, latest = BUILT, back = false;
   function check() {
     get("build.json?t=" + Date.now()).then(function (b) {
       if (!b) return;
       var h = b.h || b.t;
-      if (base === null) base = h;  // 開網頁後第一次讀到的指紋＝目前畫面
+      if (b.t) latest = b.t;  // 雲端最新一次更新的時間（提醒條用）
+      if (base === null) base = BUILT && b.t && new Date(b.t) - new Date(BUILT) > 60000 ? "" : h;  // 開網頁時就已經有更新的版本 → 直接算待更新
       if (h !== base) { pending = true; newH = h; }
-      if (pending && !busy()) reload();
+      // 剛切回這個網頁、還沒開始操作：有新資料就馬上換（使用者還沒在看，不會打斷）
+      if (pending && (back ? !document.querySelector(".kc-ov, .ap-wrap.on") : !busy())) reload();
+      back = false;
+      stale();
     }).catch(function () {  // 讀不到：網路斷線就下次再試；電腦版網頁（localhost）已經結束就改連雲端版
       if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && ++fails >= 2)
         location.href = "https://loveage520-prog.github.io/tw-stock-board/" + (location.pathname.split("/").pop() || "pulse.html") + location.hash;
     });
   }
   setTimeout(check, 3000);
-  setInterval(check, 90000);
+  setInterval(check, 60000);
+  var wake = function () { back = true; check(); };  // 切回來（手機解鎖、從別的 App 回來）立刻檢查，有新資料就換
   document.addEventListener("visibilitychange", function () {
     if (document.visibilityState === "hidden") { if (pending) reload(); else check(); }  // 切走的時候順便更新
-    else { last = Date.now() - 80000; check(); }  // 切回來：剛回來先不要動畫面（約 10 秒後才可能更新）
+    else wake();
   });
+  addEventListener("pageshow", function (e) { if (e.persisted) wake(); });  // 從上一頁快取回來
+  addEventListener("focus", function () { if (Date.now() - last > 60000) wake(); });
 
   // 交易時段（台股 9:00–13:35；美股約 21:30–05:00）內超過 15 分鐘沒更新就提醒
   function stale() {
@@ -78,14 +85,16 @@
     var usOpen = (d >= 1 && d <= 5 && m >= 1290) || (d >= 2 && d <= 6 && m <= 300);
     var page = location.pathname.split("/").pop() || "index.html";
     if (!(twOpen || usOpen) || !/^(pulse|index)\.html$|^$/.test(page)) return;
-    var age = (now - new Date(BUILT)) / 60000;
+    // 以「雲端最新版本」的時間判斷：雲端有新的就去換，不顯示提醒；雲端自己也很久沒更新才提醒
+    if (pending) { if (!busy()) reload(); return; }
+    var age = (now - new Date(latest)) / 60000;
     var el = document.getElementById("dsStale");
     if (age > 15) {
       if (!el) {
         el = document.createElement("div"); el.id = "dsStale"; el.className = "ds-stale"; el.setAttribute("role", "status");
         var top = document.querySelector("header.ds-top"); (top || document.body).insertAdjacentElement(top ? "afterend" : "afterbegin", el);
       }
-      el.textContent = "⚠ 網頁已經 " + Math.round(age) + " 分鐘沒有更新，雲端工作可能延遲中，數字請以券商報價為準。";
+      el.textContent = "⚠ 雲端資料已經 " + Math.round(age) + " 分鐘沒有更新，可能延遲中，數字請以券商報價為準。";
     } else if (el) el.remove();
   }
   stale(); setInterval(stale, 60000);
