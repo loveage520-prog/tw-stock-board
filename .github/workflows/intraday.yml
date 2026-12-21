@@ -27,7 +27,7 @@ jobs:
             since=$(date -u -d '-3 hours' +%Y-%m-%dT%H:%M:%SZ)
             n=$(\
                 gh api "repos/${{ github.repository }}/actions/runs?created=>$since&per_page=50" \
-                --jq "[.workflow_runs[] | select(.name == \"${{ github.workflow }}\" and .id != ${{ github.run_id }} and (.conclusion == null or .conclusion == \"success\"))] | length")
+                --jq "[.workflow_runs[] | select(.name == \"${{ github.workflow }}\" and .id != ${{ github.run_id }} and (.status == \"in_progress\" or .conclusion == \"success\"))] | length")  # 卡在排隊、沒真的開始跑的不算
             [ "${n:-0}" -gt 0 ] && skip=true
           fi
           echo "skip=$skip" >> "$GITHUB_OUTPUT"

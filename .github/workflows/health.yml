@@ -1,8 +1,11 @@
-name: 網站健康檢查（有問題才發 Telegram）
+name: 網站健康檢查（有問題自動補救＋發 Telegram）
 # 檢查：網站主要頁面都在、data 資料完整、最近 6 小時有沒有失敗的工作、
 #      該跑的工作有沒有在跑、正在跑的工作有沒有持續更新網站。全部正常就安靜，不發訊息。
+# 自動補救：盤中／盤後／美股該跑卻沒在跑（沒啟動，或卡在 GitHub 排隊）→ 直接重新啟動，並通知
+# 主要由 cron-job.org 在 08:55、09:55、18:55、21:55 觸發（GitHub 自己的排程常延遲，只當備援）
 on:
   schedule:
+    - cron: "55 0 * * 1-5"   # 台灣 08:55（盤中有沒有開始）
     - cron: "40 1 * * 1-5"   # 台灣 09:40（盤中）
     - cron: "50 5 * * 1-5"   # 台灣 13:50（收盤後）
     - cron: "10 11 * * 1-5"  # 台灣 19:10（盤後工作後）
@@ -11,7 +14,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-  actions: read
+  actions: write
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -25,6 +28,7 @@ jobs:
           export TZ=Asia/Taipei
           now=$(date +%s); hm=$(date +%H%M); dow=$(date +%u); today=$(date +%Y-%m-%d)
           prob=()
+          utc() { date -u -d "$today $1 +0800" +%Y-%m-%dT%H:%M:%SZ; }  # 台灣時間 → UTC（網址裡不能有 +08:00 的「+」）
           age_min() { echo $(( (now - $(date -d "$1" +%s)) / 60 )); }
 
           # 1. 網站主要頁面
@@ -43,21 +47,26 @@ jobs:
             --jq '[.workflow_runs[]|select(.conclusion=="failure" and .name!="${{ github.workflow }}")|.name]|unique|join("、")')
           [ -n "$fails" ] && prob+=("最近 6 小時有工作失敗：$fails")
 
-          # 4. 該跑的工作有沒有在跑、網站有沒有持續更新
+          # 4. 該跑的工作有沒有真的在跑（卡在排隊的不算）；沒有就重新啟動
           site_age=$(age_min "$(gh api "repos/$repo/branches/gh-pages" --jq .commit.commit.committer.date)")
-          running() { gh api "repos/$repo/actions/workflows/$1/runs?status=in_progress&per_page=5" --jq '.workflow_runs|length'; }
-          created_since() { gh api "repos/$repo/actions/workflows/$1/runs?created=>$2&per_page=5" --jq '.workflow_runs|length'; }
-          if [ "$dow" -le 5 ] && [ "$hm" -ge 0905 ] && [ "$hm" -le 1325 ]; then
-            if [ "$(created_since intraday.yml "${today}T00:00:00+08:00")" = 0 ]; then prob+=("今天的台股盤中工作沒有啟動")
-            elif [ "$(running intraday.yml)" != 0 ] && [ "$site_age" -gt 20 ]; then prob+=("台股盤中在跑，但網站已經 $site_age 分鐘沒更新"); fi
-          fi
-          if [ "$dow" -le 5 ] && [ "$hm" -ge 1850 ] && [ "$hm" -le 2100 ]; then
-            [ "$(created_since daily.yml "${today}T17:00:00+08:00")" = 0 ] && prob+=("今天的盤後工作沒有啟動")
-          fi
-          if [ "$dow" -le 5 ] && [ "$hm" -ge 2140 ] && [ "$hm" -le 2359 ]; then
-            if [ "$(created_since us.yml "${today}T21:00:00+08:00")" = 0 ]; then prob+=("今晚的美股盤中工作沒有啟動")
-            elif [ "$(running us.yml)" != 0 ] && [ "$site_age" -gt 20 ]; then prob+=("美股盤中在跑，但網站已經 $site_age 分鐘沒更新"); fi
-          fi
+          alive() {  # $1＝工作檔名 $2＝從什麼時間開始算：有在跑、或這段時間內已成功跑完 → 1
+            gh api "repos/$repo/actions/workflows/$1/runs?created=>$2&per_page=20" \
+              --jq '[.workflow_runs[]|select(.status=="in_progress" or .conclusion=="success")]|length'
+          }
+          stuck() { gh api "repos/$repo/actions/workflows/$1/runs?created=>$2&per_page=20" --jq '[.workflow_runs[]|select(.status=="queued" or .status=="pending" or .status=="waiting")]|length'; }
+          heal() {  # $1 工作檔名 $2 中文名 $3 起算時間
+            if [ "$(alive "$1" "$3")" = 0 ]; then
+              why="沒有啟動"; [ "$(stuck "$1" "$3")" != 0 ] && why="卡在 GitHub 排隊沒開始跑"
+              if gh api -X POST "repos/$repo/actions/workflows/$1/dispatches" -f ref=main >/dev/null; then
+                prob+=("$2$why，已自動重新啟動")
+              else prob+=("$2$why，自動重新啟動失敗，請到 Actions 手動執行"); fi
+            elif [ "$(gh api "repos/$repo/actions/workflows/$1/runs?status=in_progress&per_page=1" --jq '.workflow_runs|length')" != 0 ] && [ "$site_age" -gt 20 ]; then
+              prob+=("$2在跑，但網站已經 $site_age 分鐘沒更新")
+            fi
+          }
+          if [ "$dow" -le 5 ] && [ "$hm" -ge 0850 ] && [ "$hm" -le 1320 ]; then heal intraday.yml "台股盤中" "$(utc 08:30)"; fi
+          if [ "$dow" -le 5 ] && [ "$hm" -ge 1820 ] && [ "$hm" -le 2100 ]; then heal daily.yml "盤後工作" "$(utc 17:50)"; fi
+          if [ "$dow" -le 5 ] && [ "$hm" -ge 2135 ] && [ "$hm" -le 2359 ]; then heal us.yml "美股盤中" "$(utc 21:00)"; fi
 
           if [ ${#prob[@]} -eq 0 ]; then echo "全部正常（data $n 個檔，網站 $site_age 分鐘前更新）"; exit 0; fi
           msg="⚠️ 台美股網站健康檢查 $(date '+%m/%d %H:%M')"
