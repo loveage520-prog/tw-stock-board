@@ -224,4 +224,12 @@ import hashlib  # noqa: E402
 _h = hashlib.md5()
 for _f in sorted(SITE.glob("*.html")) + sorted((SITE / "ws").glob("*.json")):
     _h.update(_f.read_bytes().replace(BUILT.encode(), b""))
-(SITE / "build.json").write_text(json.dumps({"t": BUILT, "h": _h.hexdigest()[:16]}), "utf-8")
+# off＝近兩周的休市日：網頁提醒條和看門狗用，休市日不會誤報「沒更新」
+_off = {"tw": [], "us": []}
+try:
+    for _x in json.loads((BASE / "pulse_data/week/week.json").read_text("utf-8")).get("notes", []):
+        if _x["t"].startswith("休市"):
+            _off["us" if _x["m"] == "美股" else "tw"].append(_x["d"])
+except (OSError, ValueError, KeyError):
+    pass
+(SITE / "build.json").write_text(json.dumps({"t": BUILT, "h": _h.hexdigest()[:16], "off": _off}), "utf-8")

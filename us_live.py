@@ -8,7 +8,7 @@
 
 用法：
     python us_live.py --once      抓一次並輸出（盤中每 5 分鐘由 cloud/us.sh 呼叫）
-    python us_live.py --wait      等到開盤前 5 分鐘；今天不開盤或已收盤就回傳 2
+    python us_live.py --wait      等到開盤前 75 分鐘；今天不開盤或已收盤就回傳 2
 回傳碼：0＝盤中、3＝已收盤（已寫入收盤重點）、2＝今天沒有盤
 輸出：us_live_fragment.html（嵌進資金流向頁「美股即時」分頁）、pulse_data/us/latest.json、pulse_data/us/close_YYYYMMDD.json
 """
@@ -427,7 +427,7 @@ def main():
         if not is_trading_day(t.date()) or t > c + timedelta(minutes=20):
             log.info("美股今天（%s）沒有盤或已收盤", t.date())
             sys.exit(2)
-        while now_et() < o - timedelta(minutes=5):
+        while now_et() < o - timedelta(minutes=75):  # 冬令 21:25 就會開始（盤前），夏令 21:25 已在開盤前 5 分鐘
             time.sleep(30)
         sys.exit(0)
     if a.close:

@@ -201,7 +201,7 @@ function chainv(){
 }
 function render(){
   const live = U.state === "盤中";
-  $("ub-state").innerHTML = `<span class="pill ${live ? "live" : ""}">${esc(U.state)}</span>美東 ${esc(U.et)}｜台灣 ${esc(U.tw)} 更新｜開盤 ${U.open_tw}・收盤 ${U.close_tw}（台灣時間）`;
+  $("ub-state").innerHTML = `<span class="pill ${live ? "live" : ""}">${esc(U.state)}</span>美東 ${esc(U.et)}｜台灣 ${esc(U.tw)} 更新｜開盤 ${U.open_tw}・收盤 ${U.close_tw}（台灣時間）${U.state === "盤前" ? `<span>美股還沒開盤：期貨、匯率是最新的，個股與指數是前一個交易日收盤</span>` : ""}`;
   $("ub-top").innerHTML = [["pulse", "💹 金流・脈動"], ["sum", "總覽・收盤重點"], ["top", "成交前 100"], ["sec", "產業"], ["chain", "台灣供應鏈・ADR"]]
     .map(([k, t]) => `<button data-top="${k}" class="${top === k ? "on" : ""}">${t}</button>`).join("");
   $("ub-view").innerHTML = ({pulse: pulseV, sum: summary, top: topv, sec: secv, chain: chainv})[top]() +

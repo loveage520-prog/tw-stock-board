@@ -11,14 +11,16 @@ P1=$!
 python market_board.py --auto &
 P2=$!
 publish() {
-  bash cloud/sync_site_src.sh
+  timeout 90 bash cloud/sync_site_src.sh
   [ -f stock_news.py ] && timeout 60 python stock_news.py >/dev/null 2>&1
-  python cloud/build_site.py >/dev/null 2>&1 && bash cloud/git_push_dir.sh site gh-pages >/dev/null 2>&1 \
-    && echo "$(date '+%H:%M') 網頁已更新" || echo "$(date '+%H:%M') 網頁更新失敗"
+  bash cloud/publish.sh
 }
 sleep 120
 while kill -0 $P1 2>/dev/null || kill -0 $P2 2>/dev/null; do
   publish
+  n=$(( ${n:-0} + 1 ))
+  # 每 30 分鐘存一次資料：萬一中途被中斷，早上的紀錄不會全部不見（以前只在收盤後存一次）
+  [ $(( n % 6 )) -eq 0 ] && { timeout 240 bash cloud/data_push.sh >/dev/null 2>&1 || echo "$(date '+%H:%M') 資料這次沒存成"; }
   sleep 300
 done
 publish

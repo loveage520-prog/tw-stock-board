@@ -3,37 +3,42 @@ name: 美股盤中＋收盤重點
 on:
   schedule:
     - cron: "40 13 * * 1-5"  # 台灣時間 21:40（備援；主要由 cron-job.org 21:25 觸發）
-    - cron: "15 19 * * 1-5"  # 台灣時間 03:15 備援（主要 03:00 接手後半段）
+    - cron: "15 19 * * 1-5"  # 台灣時間 03:15 備援
   workflow_dispatch:
+    inputs:
+      takeover:
+        description: "填 yes＝一定接手（前一段快到時間上限時自動填）"
+        required: false
 
 permissions:
   contents: write
-
+  actions: write   # 前半段結束時叫起後半段
 
 jobs:
   check:
-    # GitHub 自己的排程只當備援：3 小時內已經有人（cron-job.org）叫過這個工作，就不再重跑，避免 Telegram 收到兩次
+    # 已經有一個美股工作正常在跑（5 小時內啟動、網站 25 分鐘內有更新）→ 不重複啟動，不會把它取消掉
+    # 跑超過 5 小時（快到 GitHub 上限）或卡住沒更新 → 接手
     runs-on: ubuntu-latest
-    permissions:
-      actions: read
     outputs:
       skip: ${{ steps.g.outputs.skip }}
     steps:
       - id: g
         env:
           GH_TOKEN: ${{ github.token }}
+          TAKEOVER: ${{ inputs.takeover }}
         run: |
-          skip=false
-          if [ "${{ github.event_name }}" = "schedule" ]; then
-            since=$(date -u -d '-3 hours' +%Y-%m-%dT%H:%M:%SZ)
-            n=$(\
-                gh api "repos/${{ github.repository }}/actions/runs?created=>$since&per_page=50" \
-                --jq "[.workflow_runs[] | select(.name == \"${{ github.workflow }}\" and .id != ${{ github.run_id }} and (.status == \"in_progress\" or .conclusion == \"success\"))] | length")  # 卡在排隊、沒真的開始跑的不算
-            [ "${n:-0}" -gt 0 ] && skip=true
-            # 已經有一個美股工作在跑（不管跑多久了）就不要再啟動，否則會把它取消掉
-            r=$(gh api "repos/${{ github.repository }}/actions/workflows/us.yml/runs?status=in_progress&per_page=20" \
-                --jq "[.workflow_runs[] | select(.id != ${{ github.run_id }})] | length")
-            [ "${r:-0}" -gt 0 ] && skip=true
+          repo="${{ github.repository }}"; skip=false
+          if [ "$TAKEOVER" != yes ]; then
+            r=$(gh api "repos/$repo/actions/workflows/us.yml/runs?status=in_progress&per_page=20" \
+                --jq '[.workflow_runs[]|select(.id != ${{ github.run_id }} and (now - (.run_started_at|fromdateiso8601)) < 18000)]|length')
+            t=$(gh api "repos/$repo/branches/gh-pages" --jq '(now - (.commit.commit.committer.date|fromdateiso8601))/60|floor')
+            echo "正在跑的美股工作 ${r:-0} 個，網站 ${t:-?} 分鐘前更新"
+            [ "${r:-0}" -gt 0 ] && [ "${t:-99}" -le 25 ] && skip=true
+            if [ "${{ github.event_name }}" = "schedule" ]; then  # 備援排程：3 小時內已成功跑完也略過
+              n=$(gh api "repos/$repo/actions/workflows/us.yml/runs?status=success&per_page=10" \
+                  --jq '[.workflow_runs[]|select((now - (.updated_at|fromdateiso8601)) < 10800)]|length')
+              [ "${n:-0}" -gt 0 ] && skip=true
+            fi
           fi
           echo "skip=$skip" >> "$GITHUB_OUTPUT"
           echo "略過＝$skip"
@@ -49,6 +54,7 @@ jobs:
       TZ: Asia/Taipei
       PYTHONIOENCODING: utf-8
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_TOKEN: ${{ github.token }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
       FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}

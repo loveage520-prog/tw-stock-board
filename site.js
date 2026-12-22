@@ -50,11 +50,12 @@
     }
   } catch (e) { /* 略過 */ }
   // 第一次讀到的內容指紋當基準；之後指紋不同（資料真的更新）才重新載入
-  var base = null, newH = null, fails = 0, latest = BUILT, back = false;
+  var base = null, newH = null, fails = 0, latest = BUILT, back = false, off = {tw: [], us: []};
   function check() {
     get("build.json?t=" + Date.now()).then(function (b) {
       if (!b) return;
       var h = b.h || b.t;
+      if (b.off) off = b.off;
       if (b.t) latest = b.t;  // 雲端最新一次更新的時間（提醒條用）
       if (base === null) base = BUILT && b.t && new Date(b.t) - new Date(BUILT) > 60000 ? "" : h;  // 開網頁時就已經有更新的版本 → 直接算待更新
       if (h !== base) { pending = true; newH = h; }
@@ -77,14 +78,18 @@
   addEventListener("pageshow", function (e) { if (e.persisted) wake(); });  // 從上一頁快取回來
   addEventListener("focus", function () { if (Date.now() - last > 60000) wake(); });
 
-  // 交易時段（台股 9:00–13:35；美股約 21:30–05:00）內超過 15 分鐘沒更新就提醒
+  // 交易時段內超過 15 分鐘沒更新才提醒。美股一律用紐約時間判斷（冬令台灣 22:30、夏令 21:30 開盤，自動切換），休市日不提醒
+  function clock(tz) {
+    var p = {}; new Intl.DateTimeFormat("en-US", {timeZone: tz, hourCycle: "h23", weekday: "short", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit"})
+      .formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
+    return {wk: p.weekday !== "Sat" && p.weekday !== "Sun", d: p.year + "-" + p.month + "-" + p.day, m: +p.hour * 60 + +p.minute};
+  }
   function stale() {
-    var now = new Date(), tw = new Date(now.getTime() + (now.getTimezoneOffset() + 480) * 60000);
-    var d = tw.getDay(), m = tw.getHours() * 60 + tw.getMinutes();
-    var twOpen = d >= 1 && d <= 5 && m >= 545 && m <= 815;
-    var usOpen = (d >= 1 && d <= 5 && m >= 1290) || (d >= 2 && d <= 6 && m <= 300);
-    var page = location.pathname.split("/").pop() || "index.html";
-    if (!(twOpen || usOpen) || !/^(pulse|index)\.html$|^$/.test(page)) return;
+    var now = new Date(), t = clock("Asia/Taipei"), u = clock("America/New_York");
+    var twOpen = t.wk && off.tw.indexOf(t.d) < 0 && t.m >= 560 && t.m <= 815;   // 台灣 9:20–13:35
+    var usOpen = u.wk && off.us.indexOf(u.d) < 0 && u.m >= 590 && u.m <= 960;   // 紐約 9:50–16:00
+    var page = location.pathname.split("/").pop() || "index.html", old = document.getElementById("dsStale");
+    if (!(twOpen || usOpen) || !/^(pulse|index)\.html$|^$/.test(page)) { if (old) old.remove(); return; }
     // 以「雲端最新版本」的時間判斷：雲端有新的就去換，不顯示提醒；雲端自己也很久沒更新才提醒
     if (pending) { if (!busy()) reload(); return; }
     var age = (now - new Date(latest)) / 60000;
@@ -97,5 +102,5 @@
       el.textContent = "⚠ 雲端資料已經 " + Math.round(age) + " 分鐘沒有更新，可能延遲中，數字請以券商報價為準。";
     } else if (el) el.remove();
   }
-  stale(); setInterval(stale, 60000);
+  setInterval(stale, 60000);  // 第一次由 check() 讀到雲端時間後呼叫
 })();
