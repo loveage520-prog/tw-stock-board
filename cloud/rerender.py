@@ -34,6 +34,16 @@ def board():
         market_board.save(full)
 
 
+def flow():
+    """資金流向頁：從已產生的網頁取回內嵌資料，套新樣板"""
+    f = BASE / "sector_flow.html"
+    s = f.read_text("utf-8")
+    i = s.index("const D = ") + len("const D = ")
+    _, n = json.JSONDecoder().raw_decode(s[i:].replace("<\\/", "< /"))  # 等長替換，只用來找資料結尾
+    tpl = (BASE / "sector_flow_template.html").read_text("utf-8")
+    f.write_text(tpl.replace("/*__DATA__*/null", s[i:i + n]), "utf-8")
+
+
 def simple(mod, path):
     def f():
         import importlib
@@ -43,6 +53,7 @@ def simple(mod, path):
     return f
 
 
+run("資金流向", flow)
 run("成交排行", board)
 run("法人15日・美股", simple("post_board", "post/latest.json"))
 run("籌碼營收期權", simple("extra_board", "extra/latest.json"))

@@ -73,7 +73,13 @@
 #ub .ub-note{font-size:12px;color:var(--ub-muted);line-height:1.7;margin-top:8px}
 #ub .chg{display:inline-block;min-width:62px;text-align:right;padding:1px 6px;border-radius:5px;font-weight:600}
 #ub .chg.up{background:var(--ub-up-bg)}#ub .chg.down{background:var(--ub-down-bg)}
-@media (max-width:640px){#ub .hd{display:none}#ub th,#ub td{padding:7px 5px}}
+#ub .ub-dl{margin:0;display:flex;flex-direction:column}
+#ub .ub-dl > div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--ub-line)}
+#ub .ub-dl > div:first-child{border-top:0}
+#ub .ub-dl dt{font-size:13px;color:var(--ub-muted);font-weight:600}
+#ub .ub-dl dd{margin:0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px}
+#ub .ub-dl dd b{font-weight:700}
+@media (max-width:640px){#ub .ub-dl > div{grid-template-columns:84px minmax(0,1fr)}#ub .hd{display:none}#ub th,#ub td{padding:7px 5px}}
 </style>
 <div id="ub">
   <div class="ub-state" id="ub-state"></div>
@@ -157,11 +163,11 @@ function pulseV(){
   return h;
 }
 
-function spark(a){
+function spark(a, ch){
   if (!a || a.length < 3) return "";
   const lo = Math.min(...a), hi = Math.max(...a), w = 120, h = 30, k = hi - lo || 1;
   const pts = a.map((v, i) => `${(i / (a.length - 1) * w).toFixed(1)},${(h - 2 - (v - lo) / k * (h - 4)).toFixed(1)}`).join(" ");
-  const c = a[a.length - 1] >= a[0] ? "var(--ub-up)" : "var(--ub-down)";
+  const c = (ch != null ? ch >= 0 : a[a.length - 1] >= a[0]) ? "var(--ub-up)" : "var(--ub-down)";
   return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="${c}" stroke-width="1.6" points="${pts}"/></svg>`;
 }
 function table(rows, cols){
@@ -171,13 +177,15 @@ function table(rows, cols){
 }
 
 function summary(){
-  const idx = U.idx.map(x => `<div class="ub-k" data-k="US:${esc(x.s)}" data-kn="${esc(x.n)}" data-kp="${x.p}" data-kd="${U.date}"><div class="t">${esc(x.n)}</div><div class="v">${fmt(x.p)}</div><div class="s ${cls(x.ch)}">${pct(x.ch)}</div>${spark(x.sp)}</div>`).join("");
+  const idx = U.idx.map(x => `<div class="ub-k" data-k="US:${esc(x.s)}" data-kn="${esc(x.n)}" data-kp="${x.p}" data-kd="${U.date}"><div class="t">${esc(x.n)}</div><div class="v">${fmt(x.p)}</div><div class="s ${cls(x.ch)}">${pct(x.ch)}</div>${spark(x.sp, x.ch)}</div>`).join("");
   const mini = U.fut.concat(U.mac).map(x => `<div><span>${esc(x.n)}</span><b>${x.u === "y" ? fmt(x.p) + "%" : fmt(x.p, x.p > 1000 ? 0 : x.p < 10 ? 3 : 2)} <span class="${cls(x.ch)}">${pct(x.ch)}</span></b></div>`).join("");
   let pts = "", head = "";
   if (U.state === "收盤" && U.summary) { pts = U.summary; head = `收盤重點（美東 ${esc(U.sess)}）`; }
   else if (U.last_close) { pts = U.last_close.summary; head = `上一交易日收盤重點（${esc(U.last_close.date.slice(5).replace("-", "/"))}）`; }
   const earn = (U.state === "收盤" ? U.earn : U.last_close && U.last_close.earn) || [];
-  const card = pts && pts.length ? `<div class="ub-card"><h4>${head}</h4><ul>${pts.map(p => `<li>${esc(p)}</li>`).join("")}</ul></div>` : "";
+  const card = pts && pts.length ? `<div class="ub-card"><h4>${head}</h4><dl class="ub-dl">${pts.filter(p => !/^(四大指數|VIX|利率匯率)/.test(p)).map(p => {
+    const i = p.indexOf("："), k = i > 0 && i < 12 ? p.slice(0, i) : "台積電 ADR", v = i > 0 && i < 12 ? p.slice(i + 1) : p.replace(/^台積電 ADR\s*/, "");
+    return `<div><dt>${esc(k)}</dt><dd>${v.split("、").map(t => `<span>${esc(t).replace(/([+-]\d+(?:\.\d+)?%)/g, m => `<b class="${m[0] === "+" ? "up" : "down"}">${m}</b>`)}</span>`).join("")}</dd></div>`; }).join("")}</dl></div>` : "";
   const ecard = earn.length ? `<div class="ub-card"><h4>近期財報</h4><ul>${earn.map(e => `<li>${esc(e.d.slice(5).replace("-", "/"))} <b class="sym">${esc(e.s)}</b> ${esc(e.n)}${e.tw ? "（台灣供應鏈）" : ""}${e.eps != null ? `，預估 EPS ${e.eps}` : ""}</li>`).join("")}</ul></div>` : "";
   return `<div class="ub-grid">${idx}</div><div class="ub-mini">${mini}</div>${card}${ecard}`;
 }
@@ -202,7 +210,7 @@ function chainv(){
 function render(){
   const live = U.state === "盤中";
   $("ub-state").innerHTML = `<span class="pill ${live ? "live" : ""}">${esc(U.state)}</span>美東 ${esc(U.et)}｜台灣 ${esc(U.tw)} 更新｜開盤 ${U.open_tw}・收盤 ${U.close_tw}（台灣時間）${U.state === "盤前" ? `<span>美股還沒開盤：期貨、匯率是最新的，個股與指數是前一個交易日收盤</span>` : ""}`;
-  $("ub-top").innerHTML = [["pulse", "💹 金流・脈動"], ["sum", "總覽・收盤重點"], ["top", "成交前 100"], ["sec", "產業"], ["chain", "台灣供應鏈・ADR"]]
+  $("ub-top").innerHTML = [["sum", "總覽"], ["pulse", "金流"], ["top", "成交前 100"], ["sec", "產業"], ["chain", "台灣供應鏈"]]
     .map(([k, t]) => `<button data-top="${k}" class="${top === k ? "on" : ""}">${t}</button>`).join("");
   $("ub-view").innerHTML = ({pulse: pulseV, sum: summary, top: topv, sec: secv, chain: chainv})[top]() +
     `<div class="ub-note">資料來源：Yahoo Finance，盤中約延遲 15 分鐘；美股盤中每 5 分鐘更新網頁。點指數或個股可看日 K 技術線圖。僅供參考，不構成投資建議。</div>`;

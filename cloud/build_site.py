@@ -143,7 +143,10 @@ for src_, dst in (("pulse_data/board/live.json", "live.json"), ("pulse_data/pe/w
 try:
     import yaml
     cfg = yaml.safe_load((BASE / "pulse_config.yaml").read_text("utf-8")) or {}
-    (WS / "groups.json").write_text(json.dumps({"custom": {k: [str(x) for x in v] for k, v in (cfg.get("groups") or {}).items()}}, ensure_ascii=False), "utf-8")
+    fc_ = BASE / "flow_config.yaml"  # 盤中頁的族群（含概念股）都要查得到成分股
+    own_ = cfg.get("groups") or {}
+    more_ = {k_: [str(x) for x in v_] for k_, v_ in (((yaml.safe_load(fc_.read_text("utf-8")) or {}).get("themes") or {}).items() if fc_.exists() else []) if k_ not in own_}
+    (WS / "groups.json").write_text(json.dumps({"custom": {k: [str(x) for x in v] for k, v in own_.items()}, "more": more_}, ensure_ascii=False), "utf-8")
 except Exception as e:  # noqa: BLE001
     print("族群設定讀取失敗：", e)
 sys.path.insert(0, str(BASE))

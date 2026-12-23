@@ -148,9 +148,8 @@
     var bigEarn = earn.slice().sort(function (a, b) { return ((b.rel && b.rel.tw && b.rel.tw.length) ? 1 : 0) - ((a.rel && a.rel.tw && a.rel.tw.length) ? 1 : 0); }).slice(0, 3).map(function (e) { return (e.zh || e.s) + "（" + md(e.d).replace(/（.*/, "") + "）"; });
     var line = [hol.length ? hol.map(function (n) { return md(n.d).replace(/（.*/, "") + " " + n.m + n.t; }).join("、") : "",
       keyNames.length ? "重要數據：" + keyNames.slice(0, 4).join("、") : "",
-      bigEarn.length ? "美股財報：" + bigEarn.join("、") : "美股大型財報：無",
-      "台股法說 " + conf.length + " 場", (W.recap && W.recap.tw.length ? "最近法說會後重點 " + (W.recap.tw.length + W.recap.us.length) + " 則" : ""), div.length ? "除權息 " + div.length + " 檔" : ""].filter(Boolean).join(" ・ ");
-    var h = '<p class="wk-line">' + esc(line) + "</p>";
+      bigEarn.length ? "美股財報：" + bigEarn.join("、") : ""].filter(Boolean).join(" ・ ");
+    var h = line ? '<p class="wk-line">' + esc(line) + "</p>" : "";
     h += '<div class="wk-kpis">' +
       kpi(W.recap ? W.recap.tw.length + W.recap.us.length : 0, "會後重點", "wkRecap") + kpi(notes.length, "休市提醒", "wkDays") + kpi(econ.length, "經濟數據", "wkEcon") + kpi(earn.length, "美股財報", "wkEarn") + kpi(conf.length, "台股法說會", "wkConf") + kpi(div.length, "除權息", "wkDiv") + "</div>";
 

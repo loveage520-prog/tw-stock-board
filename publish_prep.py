@@ -215,7 +215,12 @@ def index_now() -> dict:
         v = float(cur[col]) if cur.get(col) else None
         pv = float(prev[col]) if prev and prev.get(col) else None
         if v:
-            out[k] = [v, (v / pv - 1) if pv else None, f"{d[4:6]}/{d[6:]} {cur['time']}", f"{d[:4]}-{d[4:6]}-{d[6:]}"]
+            try:
+                day = [float(r[col]) for r in csv.DictReader(open(fs[-1], encoding="utf-8-sig")) if r.get(col)]
+            except (OSError, ValueError):
+                day = []
+            out[k] = [v, (v / pv - 1) if pv else None, f"{d[4:6]}/{d[6:]} {cur['time']}", f"{d[:4]}-{d[4:6]}-{d[6:]}",
+                      *([day[0], max(day), min(day)] if day else [])]
     return out
 
 
@@ -275,6 +280,9 @@ def mk_nav(page: str, seg: bool = True) -> str:
                   for k, u, t, _ in PAGES)
     tab = "".join(f'<a class="{"on" if k == page else ""}" data-base="{u}" href="{u}"{plain(k)}{cur(k)}>{ICONS[k]}<span>{sh}</span></a>'
                   for k, u, _, sh in PAGES if k in TAB_KEYS)
+    srch = f'<button type="button" data-search aria-label="搜尋股票">{ICONS["search"]}<span>搜尋</span></button>'
+    k3 = tab.rfind('<a class=')  # 今日｜市場｜搜尋｜自選｜更多
+    tab = tab[:k3] + srch + tab[k3:]
     tab += f'<button type="button" data-more aria-label="更多頁面">{ICONS["more"]}<span>更多</span></button>'
     sg = '<div class="mk-seg" role="group" aria-label="市場"><button data-mk="tw" class="on">台股</button><button data-mk="us">美股</button></div>' if seg else ""
     return (MK_CSS + '<header class="ds-top"><div class="ds-bar">'

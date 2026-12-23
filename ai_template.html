@@ -34,6 +34,7 @@ body{background:var(--bg);color:var(--fg);font:15px/1.55 "Noto Sans TC","Microso
 .af-det h2 button{margin-left:auto;font-size:13px;padding:4px 11px;border-radius:8px;border:1px solid var(--line);background:var(--soft);cursor:pointer}
 .af-k{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:8px 0 12px}
 @media (max-width:900px){.af-k{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){#af-th th:nth-child(2),#af table td:nth-child(2):has(.gp){display:none}}
 @media (max-width:480px){.af-k{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .af-k div{background:var(--soft);border-radius:9px;padding:6px 9px;min-width:0}
 .af-k .t{font-size:11px;color:var(--muted)}.af-k .v{font-size:17px;font-weight:800}.af-k .s{font-size:11px}
@@ -109,7 +110,7 @@ function groups(){
     const same = cs.filter(c => c.lm === lmAll);
     const a = same.reduce((s, c) => s + (c.mrev || 0), 0), b = same.reduce((s, c) => s + (c.M[prevYM(lmAll, 12)] || 0), 0);
     const y = b > 0 ? a / b - 1 : null, up = same.filter(c => (c.yoy || 0) > 0).length;
-    return `<button class="af-g ${g === grp ? "on" : ""}" data-g="${esc(g)}"><b>${esc(g)}</b><span class="v ${cl(y)}">${pc(y)}</span><small>${lmAll ? lmAll.slice(5) : ""} 月營收合計年增・${up}/${same.length} 家成長</small></button>`;
+    return `<button class="af-g ${g === grp ? "on" : ""}" data-g="${esc(g)}"><b>${esc(g)}</b><span class="v ${cl(y)}">${pc(y)}</span><small>${same.length} 家${up === same.length ? "全部成長" : "，" + up + " 家成長"}</small></button>`;
   }).join("");
 }
 

@@ -38,11 +38,47 @@ def r(v, n=2):
     return None if v is None or v != v or math.isinf(v) else round(float(v), n)
 
 
+_LAST: dict | None = None
+
+
+def last_board() -> dict:
+    """盤中工作收盤時存的全市場報價 {d: 日期, q: {代號: [價, 開, 高, 低, 量(張)]}}；13:30 以後的才算收盤價"""
+    global _LAST
+    if _LAST is None:
+        _LAST = {"d": None, "q": {}}
+        try:
+            j = json.loads((BASE / "pulse_data" / "board" / "live.json").read_text("utf-8"))
+            if j.get("t", "") >= "13:30":
+                _LAST = {"d": j["d"], "q": {x[0]: [x[4], x[6], x[7], x[8], x[9]] for x in j["r"]}}
+                from publish_prep import index_now
+                for k, i in index_now().items():
+                    if i[3] == j["d"] and len(i) >= 7:
+                        _LAST["q"][k] = [i[0], i[4], i[5], i[6], 0]
+        except (OSError, ValueError, KeyError, IndexError, ImportError):
+            pass
+    return _LAST
+
+
+def patch_last(code: str, df):
+    """Yahoo 的日線有時會晚一天才補上最新交易日：缺的話用收盤報價補一根"""
+    b = last_board()
+    x = b["q"].get(code)
+    if not x or not x[0] or not len(df) or f"{df.index[-1]:%Y-%m-%d}" >= b["d"] or abs(x[0] / df["Close"].iloc[-1] - 1) > 0.25:
+        return df
+    import pandas as pd
+    p, o, h, l_, v = x
+    row = pd.DataFrame([{"Open": o or p, "High": h or p, "Low": l_ or p, "Close": p, "Volume": (v or 0) * 1000}],
+                       index=[pd.Timestamp(b["d"], tz=df.index.tz)])
+    return pd.concat([df, row])
+
+
 def dump(code: str, name: str, df, vol_div: float, vu: str = "張", fname: str | None = None, m: str | None = None) -> bool:
     df = df.dropna(subset=["Close"])
     df = df[df["Close"] > 0]
     if len(df) < 5:
         return False
+    if vu == "張" or code in INDEX:
+        df = patch_last(code, df)
     nd = 0 if df["Close"].iloc[-1] >= 1000 and vu == "張" else 2
     o = {"c": code, "n": name, "m": m if m is not None else MKT.get(code, ""), "vu": vu, "t": f"{datetime.now():%Y-%m-%d %H:%M}",
          "d": [f"{x:%Y-%m-%d}" for x in df.index],

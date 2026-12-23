@@ -540,6 +540,10 @@ def compute(quotes: dict[str, Quote], idx: dict[str, Quote], base: dict, cfg: di
         label, desc = "⚖️ 權值撐盤", "指數漲但多數個股跌，選股難度高"
     elif tx_chg == tx_chg and tx_chg < -0.003 and up_ratio == up_ratio and up_ratio > 0.55:
         label, desc = "🌱 個股活躍", "指數被權值股拖累，但多數個股上漲"
+    elif tx_chg == tx_chg and tx_chg <= -0.02:  # 跌超過 2% 就不是「觀望」，量縮也一樣
+        label, desc = "🧊 大盤重挫", "指數跌超過 2%，多數族群同步下跌" + ("，成交量沒有同步放大" if pace == pace and pace < 1 else "，成交量也放大")
+    elif tx_chg == tx_chg and tx_chg >= 0.02:
+        label, desc = "🔥 大盤大漲", "指數漲超過 2%" + ("，但成交量沒有同步放大" if pace == pace and pace < 1 else "，成交量也放大")
     elif pace <= cold:
         label, desc = "😴 量縮觀望", "成交清淡，行情有限，不宜追價"
     elif d >= 2:
@@ -1222,7 +1226,7 @@ def run(args):
                 title = "收盤總結" if st >= "13:30" else "盤中摘要"
                 nt.send(summary_text(m, title), key=f"sum_{st}")
                 nt.history.pop()
-                events.append(f"{m['time']} 已推播{title}")
+                log.info("%s 已推播%s", m["time"], title)
 
         write_dashboard(m, hist, events, src.name, interval, final)
         if not args.demo and time.time() - last_mk >= 600:  # 每 10 分鐘更新一次全球市場

@@ -92,7 +92,7 @@ font:14px/1.5 var(--ds-font,'Noto Sans TC'),system-ui,sans-serif;box-shadow:0 -6
       else if (last < today) { d.push(today); o.push(bar.o); h.push(bar.h); l.push(bar.l); c.push(bar.c); v.push(bar.v); }
       isLive = true;
     }
-    return {d: d, o: o, h: h, l: l, c: c, v: v, live: isLive};
+    return {d: d, o: o, h: h, l: l, c: c, v: v, live: isLive, lch: isLive && live.ch != null ? live.ch : null};
   }
 
   /* ---------------- 畫圖 ---------------- */
@@ -186,7 +186,7 @@ font:14px/1.5 var(--ds-font,'Noto Sans TC'),system-ui,sans-serif;box-shadow:0 -6
   function cursor(i, hide) {
     var s = st, D = s.data, g = s.geo, cur = s.box.querySelector(".kc-cur");
     if (cur) cur.innerHTML = hide ? "" : '<line x1="' + g.idx(i).toFixed(1) + '" x2="' + g.idx(i).toFixed(1) + '" y1="0" y2="' + (g.H - 16) + '" stroke="var(--kc-mu)" stroke-dasharray="3 3"/>';
-    var pc = i > 0 ? D.c[i - 1] : D.o[i], ch = D.c[i] / pc - 1, cl = ch > 0 ? "kc-up" : ch < 0 ? "kc-dn" : "", nd = dig(D.c[i]);
+    var pc = i > 0 ? D.c[i - 1] : D.o[i], ch = D.lch != null && i === D.c.length - 1 ? D.lch : D.c[i] / pc - 1, cl = ch > 0 ? "kc-up" : ch < 0 ? "kc-dn" : "", nd = dig(D.c[i]);
     var subv = s.sub === "KD" ? "K " + fmt(s.kd[0][i], 1) + "　D " + fmt(s.kd[1][i], 1) :
                s.sub === "RSI" ? "RSI " + fmt(s.rsi[i], 1) : "DIF " + fmt(s.macd[0][i], 2) + "　MACD " + fmt(s.macd[1][i], 2) + "　柱 " + fmt(s.macd[2][i], 2);
     s.box.querySelector(".kc-info").innerHTML =

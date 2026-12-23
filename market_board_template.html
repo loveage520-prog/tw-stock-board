@@ -64,8 +64,27 @@
 #mb .amt{display:flex;align-items:center;justify-content:flex-end;gap:6px}
 #mb .amt i{display:block;height:6px;border-radius:3px;background:var(--mb-accent);opacity:.35}
 #mb .sti{display:none}
-@media (max-width:640px){#mb .ind,#mb .stc,#mb .mk{display:none}#mb .amt i{display:none}#mb .sti{display:inline}#mb th,#mb td{padding:7px 5px}}
-@media (max-width:440px){#mb .px{display:none}}
+#mb .pm,#mb .am{display:none}
+#mb .mb-tab i{font-style:normal;font-size:12px;opacity:.75;margin-left:2px}
+#mb:not([data-view="U"]) .mb-indl{display:none}
+@media (max-width:640px){
+  #mb .ind,#mb .stc,#mb .mk,#mb .px,#mb .amc,#mb thead{display:none}
+  #mb table,#mb tbody{display:block;width:100%}
+  #mb tbody tr{display:grid;grid-template-columns:20px minmax(0,1fr) 46px 72px 54px;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--mb-line)}
+  #mb tbody tr.ap-hide{display:none}
+  #mb tbody tr:last-child{border-bottom:0}
+  #mb tbody td{padding:0;border:0;width:auto;background:none}
+  #mb td.pvc{text-align:right}
+  #mb .mb-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#mb .mb-tab{flex:0 0 auto;padding:8px 9px;min-height:38px}
+  #mb .mb-ctl{flex-wrap:nowrap}#mb .mb-ctl .mb-q{min-width:0;flex:1}
+  #mb[data-view="top"] .mb-desc{display:none}
+  #mb .am .st{font-size:10px;padding:1px 4px}
+  #mb .nmc{white-space:nowrap;overflow:hidden}#mb .nn{display:block;font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis}
+  #mb .nmc .code{margin-left:0;font-size:11px}#mb .am{display:inline;font-size:11px;color:var(--mb-muted);margin-left:6px}
+  #mb .pm{display:block;font-weight:700;font-size:15px;color:var(--mb-fg,var(--ds-fg))}
+  #mb .pv{font-size:0!important;padding:4px 6px 4px 15px!important}#mb .pv b{font-size:12px;font-weight:700}
+  #mb .pv.v0{font-size:12px!important;padding-left:6px!important}
+}
 #mb .mb-empty{color:var(--mb-muted);padding:18px;text-align:center}
 #mb .mb-note{font-size:12px;color:var(--mb-muted);line-height:1.7;margin-top:10px}
 #mb .mb-links{margin-left:auto;font-size:13px;display:flex;gap:12px;flex-wrap:wrap}
@@ -89,7 +108,7 @@
       <button class="mb-tab on" data-v="top">成交值前 100</button>
       <button class="mb-tab" data-v="U">漲停</button>
       <button class="mb-tab" data-v="D">跌停</button>
-      <button class="mb-tab" data-v="O" id="mb-tab-O">打開漲跌停</button>
+      <button class="mb-tab" data-v="O" id="mb-tab-O">已打開</button>
     </div>
     <div class="mb-ctl">
       <span class="mb-seg" id="mb-mkt"><button data-v="" class="on">全部</button><button data-v="上市">上市</button><button data-v="上櫃">上櫃</button></span>
@@ -114,10 +133,14 @@ let view = "top", mkt = "", q = "";
 const live = B.mode === "盤中";
 
 function head(){
+  const a0 = B.count.all;
   const md = $("mb-mode");
-  md.textContent = (live ? `盤中 ${B.at}` : "收盤") + (B.demo ? "・示範資料" : "");
-  md.className = "mb-mode" + (live ? " live" : "") + (B.demo ? " demo" : "");
-  $("mb-meta").textContent = `${B.date}・產生 ${B.generated}`;
+  const shut = String(B.at || "") >= "13:30";  // 13:30 後就是收盤價，不再顯示「盤中」
+  md.textContent = (live ? `${shut ? "收盤" : "盤中"} ${B.at}` : "收盤") + (B.demo ? "・示範資料" : "");
+  md.className = "mb-mode" + (live && !shut ? " live" : "") + (B.demo ? " demo" : "");
+  $("mb-meta").textContent = B.date;
+  const cnt = {U: a0.U, D: a0.D, O: (a0.TU || 0) + (a0.TD || 0)};
+  document.querySelectorAll("#mb-tabs .mb-tab").forEach(b => { const v = cnt[b.dataset.v]; if (v != null) b.innerHTML = `${esc(b.textContent)} <i>${v}</i>`; });
   $("mb-links").innerHTML = (window.BOARD_LINKS || []).map(l => `<a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.t)} →</a>`).join("");
   const c = B.count, a = c.all, tw = c["上市"], ot = c["上櫃"], off = B.official || {};
   const offTxt = off["上漲"] && off["上漲"].lim != null ? `；證交所公告上市股票漲停 ${off["上漲"].lim}、跌停 ${off["下跌"].lim} 家` : "";
@@ -129,7 +152,7 @@ function head(){
   const n = a.up + a.dn + a.flat || 1;
   $("mb-breadth").innerHTML = `<div class="mb-legend"><span>上漲 <b class="up">${a.up}</b>（上市 ${tw.up}・上櫃 ${ot.up}）</span><span>平盤 ${a.flat}</span><span>下跌 <b class="down">${a.dn}</b>（上市 ${tw.dn}・上櫃 ${ot.dn}）</span></div>
     <div class="mb-bar"><span style="width:${a.up / n * 100}%;background:var(--mb-up)"></span><span style="width:${a.flat / n * 100}%;background:var(--mb-line)"></span><span style="width:${a.dn / n * 100}%;background:var(--mb-down)"></span></div>
-    ${B.up_ind.length ? `<div class="mb-legend"><span>漲停集中產業</span></div><div class="mb-chips">${B.up_ind.map(([k, v]) => `<span class="mb-chip">${esc(k)} ${v.length}</span>`).join("")}</div>` : ""}`;
+    ${B.up_ind.length ? `<div class="mb-legend mb-indl"><span>漲停集中產業</span></div><div class="mb-chips mb-indl">${B.up_ind.map(([k, v]) => `<span class="mb-chip">${esc(k)} ${v.length}</span>`).join("")}</div>` : ""}`;
   $("mb-note").innerHTML = `範圍：上市、上櫃普通股（不含 ETF、權證、興櫃）。成交值：${esc(B.amount_note)}${offTxt}。
     ${live ? "盤中每 5 分鐘掃描一次全市場；成交值以「張數 × 當日均價」估算；鎖漲停＝委賣已掛光。" : "漲跌停依前一日收盤價與升降單位推算，新上市、除權息個股可能有誤差。"}
     資料來源：臺灣證券交易所、證券櫃檯買賣中心。本區為資料整理，不構成投資建議。`;
@@ -156,19 +179,20 @@ function status(r){
 function pev(r){  // 本益比位階：5 年平均 ±0.5／±1.5 個標準差分五段
   if (r.pv == null) return r.pe === null ? `<span class="pv v0">虧損</span>` : `<span class="pv v0">—</span>`;
   const b = r.pv < -1.5 ? ["v1", "便宜"] : r.pv < -0.5 ? ["v2", "偏低"] : r.pv < 0.5 ? ["v3", "合理"] : r.pv < 1.5 ? ["v4", "偏高"] : ["v5", "昂貴"];
-  return `<span class="pv ${b[0]}" title="本益比 ${r.pe}，5 年位階 ${r.pv}">${b[1]} ${r.pv > 0 ? "+" : ""}${r.pv.toFixed(1)}</span>`;
+  return `<span class="pv ${b[0]}" title="本益比 ${r.pe}，5 年位階 ${r.pv}"><b>${b[1]}</b> ${r.pv > 0 ? "+" : ""}${r.pv.toFixed(1)}</span>`;
 }
 function render(){
   document.querySelectorAll("#mb-tabs .mb-tab").forEach(b => b.classList.toggle("on", b.dataset.v === view));
+  $("mb").dataset.view = view;
   $("mb-tab-O").hidden = !live;
   $("mb-desc").textContent = DESC[view];
   const rows = list(), mx = Math.max(...rows.map(r => r.a), 0.01);
   if (!rows.length){ $("mb-body").innerHTML = `<div class="mb-empty">目前沒有符合的股票</div>`; return; }
-  $("mb-body").innerHTML = `<table><thead><tr><th class="n">#</th><th>名稱</th><th class="ind">產業</th><th class="n px">價格</th><th class="n">漲跌</th><th class="n">成交值(億)</th><th class="pvc">本益比位階</th><th class="stc">狀態</th></tr></thead><tbody>
+  $("mb-body").innerHTML = `<table><thead><tr><th class="n">#</th><th>名稱</th><th class="spc">近一月</th><th class="ind">產業</th><th class="n px">價格</th><th class="n">漲跌</th><th class="n amc">成交值(億)</th><th class="pvc">本益比位階</th><th class="stc">狀態</th></tr></thead><tbody>
   ${rows.map((r, i) => `<tr data-k="${r.c}" data-kn="${esc(r.n)}" data-km="${esc(r.m)}"${B.mode === "盤中" ? ` data-kp="${r.p}" data-kv="${r.v}"${r.o ? ` data-ko="${r.o}" data-kh="${r.h}" data-kl="${r.l}"` : ""}` : ""}><td class="rk">${view === "top" ? r.rk : i + 1}</td>
-    <td>${esc(r.n)}<span class="code">${r.c}</span> <span class="mk">${r.m}</span> <span class="sti">${status(r)}</span></td>
-    <td class="ind">${esc(r.i)}</td><td class="n px">${pxf(r.p)}</td><td class="n ${cls(r.ch)}">${pct(r.ch)}</td>
-    <td class="n"><span class="amt"><i style="width:${Math.max(r.a / mx * 60, 2)}px"></i>${yi(r.a)}</span></td><td class="pvc">${pev(r)}</td><td class="stc">${status(r)}</td></tr>`).join("")}
+    <td class="nmc"><span class="nn">${esc(r.n)}</span><span class="code">${r.c}</span> <span class="mk">${r.m}</span><span class="am">${status(r) || yi(r.a) + " 億"}</span></td><td class="spc"></td>
+    <td class="ind">${esc(r.i)}</td><td class="n px">${pxf(r.p)}</td><td class="n ${cls(r.ch)}"><span class="pm">${pxf(r.p)}</span>${pct(r.ch)}</td>
+    <td class="n amc"><span class="amt"><i style="width:${Math.max(r.a / mx * 60, 2)}px"></i>${yi(r.a)}</span></td><td class="pvc">${pev(r)}</td><td class="stc">${status(r)}</td></tr>`).join("")}
   </tbody></table>`;
 }
 document.querySelectorAll("#mb-tabs .mb-tab").forEach(b => b.onclick = () => { view = b.dataset.v; render(); });

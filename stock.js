@@ -9,7 +9,7 @@
   var SRC = "https://raw.githubusercontent.com/loveage520-prog/tw-stock-board/kline/k/";
   var NS = "http://www.w3.org/2000/svg";
   var BANDS = [[-1.5, "v1", "便宜"], [-0.5, "v2", "偏低"], [0.5, "v3", "合理"], [1.5, "v4", "偏高"], [Infinity, "v5", "昂貴"]];
-  var D = {live: null, pe: null, news: null, groups: null, idx: null}, Q = {}, PE = {}, GRP = [], IND = [];
+  var D = {live: null, pe: null, news: null, groups: null, idx: null}, Q = {}, PE = {}, GRP = [], EXT = [], IND = [];
   var S = {view: "pulse", code: "TAIEX", tab: "k", rng: 5, metric: "pe", mode: "grp", open: null, q: "", peRng: 5, peMode: "grp"};
   var cache = {};
   var RANK_N = 30;  // 本益比排行每張卡片列幾檔
@@ -45,6 +45,7 @@
     var opt = function (p) { return get(p).catch(function () { return null; }); };
     return Promise.all([opt("ws/live.json"), opt("ws/pe.json"), opt("ws/news.json"), opt("ws/groups.json"), opt("ws/idx.json")]).then(function (r) {
       D.live = r[0]; D.pe = r[1]; D.news = r[2]; D.groups = r[3] || {}; D.idx = r[4] || {};
+      if (D.live && D.live.mode === "盤中" && D.live.t >= "13:30") D.live.mode = "收盤";
       if (D.live) D.live.r.forEach(function (x) { Q[x[0]] = {c: x[0], n: x[1], m: x[2], i: x[3], p: x[4], ch: x[5], o: x[6], h: x[7], l: x[8], v: x[9], a: x[10]}; });
       if (D.pe) PE = D.pe.s;
       var mk = function (name, codes) {
@@ -53,6 +54,7 @@
                 a: codes.reduce(function (s, c) { return s + ((Q[c] && Q[c].a) || 0); }, 0)};
       };
       GRP = Object.keys(D.groups.custom || {}).map(function (k) { return mk(k, D.groups.custom[k]); });
+      EXT = Object.keys(D.groups.more || {}).map(function (k) { return mk(k, D.groups.more[k]); });  // 只供查成分股，不列進位階比較
       var ind = {};
       Object.keys(Q).forEach(function (c) { var i = Q[c].i || "其他"; (ind[i] = ind[i] || []).push(c); });
       IND = Object.keys(ind).map(function (k) { return mk(k, ind[k]); }).sort(function (a, b) { return b.a - a.a; });
@@ -123,13 +125,15 @@
   }
   function legend() { return '<div class="rv-leg">' + BANDS.map(function (b) { return '<span><i style="background:var(--' + b[1] + ')"></i>' + b[2] + "</span>"; }).join("") + '<span><i style="background:var(--ds-fg)"></i>實際值</span><span><i style="background:var(--ds-gold)"></i>最新</span></div>'; }
 
+  function ixLive(c) { var x = (D.idx || {})[c]; return x ? {p: x[0], ch: x[1], day: x[3], o: x[4], h: x[5], l: x[6]} : null; }
+
   /* ---------------- 日 K ---------------- */
   function kdraw(box, j, live, leg) {
     box.innerHTML = "";
     var d = j.d.slice(), o = j.o.slice(), h = j.h.slice(), l = j.l.slice(), c = j.c_.slice(), v = j.v.slice();
-    var today = new Intl.DateTimeFormat("en-CA", {timeZone: "Asia/Taipei", year: "numeric", month: "2-digit", day: "2-digit"}).format(new Date());
+    var added = false, today = new Intl.DateTimeFormat("en-CA", {timeZone: "Asia/Taipei", year: "numeric", month: "2-digit", day: "2-digit"}).format(new Date());
     if (live && live.p && ((live.day || (D.live && D.live.d)) === today) && d[d.length - 1] < today && Math.abs(live.p / c[c.length - 1] - 1) < 0.25) {
-      d.push(today); c.push(live.p); o.push(live.o || live.p); h.push(Math.max(live.h || live.p, live.p)); l.push(Math.min(live.l || live.p, live.p)); v.push(live.v || 0);
+      d.push(today); c.push(live.p); o.push(live.o || live.p); h.push(Math.max(live.h || live.p, live.p)); l.push(Math.min(live.l || live.p, live.p)); v.push(live.v || 0); added = true;
     }
     var sma = function (n) { var r = [], s = 0; for (var i = 0; i < c.length; i++) { s += c[i]; if (i >= n) s -= c[i - n]; r.push(i >= n - 1 ? s / n : null); } return r; };
     var MA = [[5, "#D9A441"], [20, "#5B4BB7"], [60, "#3C9C94"]].map(function (m) { return [m[0], m[1], sma(m[0])]; });
@@ -153,8 +157,8 @@
     MA.forEach(function (mm) { var p = "", pen = false; for (var i = st; i < N; i++) { var x = mm[2][i]; if (x == null) { pen = false; continue; } p += (pen ? "L" : "M") + X(i).toFixed(1) + "," + Y(x).toFixed(1); pen = true; } svg("path", {d: p, fill: "none", stroke: mm[1], "stroke-width": 1.3}, g); });
     var cur = svg("line", {y1: PT, y2: y2 + H2, stroke: "var(--ds-muted)", "stroke-dasharray": "3 3", opacity: 0}, g);
     var info = function (i) {
-      var pc = i > 0 ? c[i] / c[i - 1] - 1 : null, nd = pd(c[i]);
-      leg.innerHTML = '<span class="mu">' + d[i] + '</span><span>開 ' + fmt(o[i], nd) + '</span><span>高 ' + fmt(h[i], nd) + '</span><span>低 ' + fmt(l[i], nd) + '</span><span>收 <b class="' + cls(pc) + '">' + fmt(c[i], nd) + " " + pct(pc) + "</b></span><span>量 " + fmt(v[i], 0) + (j.vu || "張") + "</span>" +
+      var pc = added && i === N - 1 && live.ch != null ? live.ch : i > 0 ? c[i] / c[i - 1] - 1 : null, nd = pd(c[i]);
+      leg.innerHTML = '<span class="mu">' + d[i] + '</span><span>開 ' + fmt(o[i], nd) + '</span><span>高 ' + fmt(h[i], nd) + '</span><span>低 ' + fmt(l[i], nd) + '</span><span>收 <b class="' + cls(pc) + '">' + fmt(c[i], nd) + " " + pct(pc) + "</b></span>" + (v[i] ? "<span>量 " + fmt(v[i], 0) + (j.vu || "張") + "</span>" : "") +
         MA.map(function (mm) { return '<span style="color:' + mm[1] + '">MA' + mm[0] + " " + fmt(mm[2][i], nd) + "</span>"; }).join("");
     };
     var move = function (ev) { var r = g.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * W, i = st + Math.floor((x - PL) / cw); i = Math.max(st, Math.min(N - 1, i)); cur.setAttribute("x1", X(i)); cur.setAttribute("x2", X(i)); cur.setAttribute("opacity", 1); info(i); };
@@ -308,7 +312,7 @@
     var t = S.tab;
     if (t === "k") {
       P.innerHTML = '<div class="kleg" id="wsKl"></div><div id="wsK"><div class="loading">讀取日 K…</div></div><div class="lk" style="margin-top:10px"><button class="pri" data-kfull="1">完整技術線圖（KD・MACD・RSI）</button></div>';
-      load(c).then(function (j) { if (S.code === c && S.tab === "k") kdraw($("#wsK"), j, Q[c] || (isIx && (D.idx || {})[c] ? {p: D.idx[c][0], day: D.idx[c][3]} : null), $("#wsKl")); }).catch(function () { $("#wsK").innerHTML = '<div class="loading">這檔還沒有日 K 資料</div>'; });
+      load(c).then(function (j) { if (S.code === c && S.tab === "k") kdraw($("#wsK"), j, Q[c] || (isIx && (D.idx || {})[c] ? ixLive(c) : null), $("#wsKl")); }).catch(function () { $("#wsK").innerHTML = '<div class="loading">這檔還沒有日 K 資料</div>'; });
       return;
     }
     if (t === "news") {
@@ -456,15 +460,15 @@
       else if (ds.pemode) { S.peMode = ds.pemode; renderPE($("#wsPE")); }
       else if (ds.kfull && window.KChart) {
         var c = S.code, q = Q[c];
-        window.KChart.open(c, c === "TAIEX" ? "加權指數" : c === "OTC" ? "櫃買指數" : nameOf(c), q && D.live ? {p: q.p, o: q.o, h: q.h, l: q.l, v: q.v, d: D.live.d} : null);
+        window.KChart.open(c, c === "TAIEX" ? "加權指數" : c === "OTC" ? "櫃買指數" : nameOf(c), q && D.live ? {p: q.p, o: q.o, h: q.h, l: q.l, v: q.v, ch: q.ch, d: D.live.d} : null);
       }
     });
     var rz; addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(function () { if (S.view === "pe" && rendered.pe) renderPE($("#wsPE")); else if (S.view === "stock" && (S.tab !== "news")) renderPane(); }, 250); });
   }
   // 給 app.js（個股卡片、搜尋、自選股）用的共用介面
-  window.WS = {
+  window.WS = {ixLive: ixLive, 
     ready: ensure, D: D, q: function (c) { return Q[c]; }, pe: function (c) { return PE[c]; }, all: function () { return Object.assign({}, PE, Q); },
-    groups: function () { return {grp: GRP, ind: IND}; }, nameOf: nameOf, posOf: posOf, band: band, badge: badge, gauge: gauge,
+    groups: function () { return {grp: GRP.concat(EXT), ind: IND}; }, nameOf: nameOf, posOf: posOf, band: band, badge: badge, gauge: gauge,
     river: river, legend: legend, kdraw: kdraw, revChart: revChart, lineChart: lineChart, load: load, fmt: fmt, pct: pct, pd: pd,
     cls: cls, esc: esc, chgAmt: chgAmt, open: function (c) { location.href = "pulse.html#stock-" + c; }
   };

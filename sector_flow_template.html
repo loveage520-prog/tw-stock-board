@@ -51,7 +51,7 @@ h1{font-size:19px;margin:0;letter-spacing:.5px}
 .seg button{border:0;border-radius:0;padding:4px 10px;background:var(--card)}
 .seg button.on{background:var(--soft);font-weight:600;color:var(--fg)}
 #chartBox{position:relative;width:100%;border-radius:10px;background:var(--soft);overflow:hidden;touch-action:none}
-@media (max-width:760px){#chartBox{overflow-x:auto;touch-action:pan-x pan-y}#chart{min-width:760px}}
+@media (max-width:760px){#chartBox{touch-action:pan-y}#chart.nr{height:auto;width:100%;display:block}#chart.nr .tk{font-size:17px}#chart.nr .ql{font-size:18px}#chart.nr .bub text{font-size:17px;stroke-width:3px}#reset,#vChart .ctl span:last-child{display:none}}
 #chart{display:block;width:100%;height:auto;cursor:grab}
 #chart.drag{cursor:grabbing}
 .gl{stroke:var(--grid)}.ax{stroke:var(--axis);stroke-width:1.2}
@@ -229,9 +229,11 @@ function kpis(){
 }
 
 /* ---------- 泡泡圖 ---------- */
-const W = 1000, H = 620, PL = 70, PR = 20, PT = 20, PB = 46;
+const NARROW = innerWidth <= 760;  // 手機：直式比例，整張圖一次看完，不用左右捲
+const W = NARROW ? 560 : 1000, H = NARROW ? 640 : 620, PL = NARROW ? 58 : 70, PR = 20, PT = 20, PB = 46;
+if (NARROW) { document.querySelector("#chart").setAttribute("viewBox", `0 0 ${W} ${H}`); document.querySelector("#chart").classList.add("nr"); }
 const sl = (v, c) => Math.sign(v) * Math.log10(1 + Math.abs(v) / c);
-const XT = [-1000,-200,-50,-10,0,10,50,200,1000], YT = [-50,-10,-2,-0.5,0,0.5,2,10,50];
+const XT = NARROW ? [-200,-20,0,20,200] : [-1000,-200,-50,-10,0,10,50,200,1000], YT = [-50,-10,-2,-0.5,0,0.5,2,10,50];
 let dom;
 function domain(){
   let mx = 1, my = 0.2, ms = 1;
@@ -294,8 +296,8 @@ function chart(){
     const c = el.querySelector("circle"); c.setAttribute("r", r); c.style.fill = Q[s.q].c;
     const short = s.n.length > 5 ? s.n.slice(0,5) + "…" : s.n;
     const l1 = el.querySelector(".l1"), l2 = el.querySelector(".l2");
-    l1.textContent = r >= 15 ? short : ""; l1.setAttribute("y", r >= 22 ? -2 : 4);
-    l2.textContent = r >= 22 ? fmt(s.x) + "億" : ""; l2.setAttribute("y", 12);
+    l1.textContent = r >= (NARROW ? 21 : 15) ? short : ""; l1.setAttribute("y", !NARROW && r >= 22 ? -2 : 4);
+    l2.textContent = !NARROW && r >= 22 ? fmt(s.x) + "億" : ""; l2.setAttribute("y", 12);
     el.classList.toggle("dim", !visible(s) || (query && !matchQuery(s)));
     el.classList.toggle("hl", (query && matchQuery(s)) || sel === s.n);
     el.classList.toggle("mine", !!s.mine);
