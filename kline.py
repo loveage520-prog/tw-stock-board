@@ -72,6 +72,27 @@ def patch_last(code: str, df):
     return pd.concat([df, row])
 
 
+def fill_index(code: str, df):
+    """加權／櫃買中間缺的交易日（Yahoo 偶爾漏掉）：用每天的盤中紀錄 pulse_*.csv 補回"""
+    import csv
+    import pandas as pd
+    col, have, rows = {"TAIEX": "taiex", "OTC": "otc"}[code], {f"{x:%Y-%m-%d}" for x in df.index}, {}
+    for f in sorted((BASE / "pulse_data").glob("pulse_2*.csv")):
+        n = f.stem.split("_")[1]
+        d = f"{n[:4]}-{n[4:6]}-{n[6:8]}"
+        if "_demo" in f.name or d in have or d < f"{df.index[0]:%Y-%m-%d}":
+            continue
+        try:
+            rec = [r_ for r_ in csv.DictReader(open(f, encoding="utf-8-sig")) if r_.get(col)]
+            if not rec or rec[-1]["time"] < "13:30":  # 沒記到收盤的不補，避免用盤中價當收盤
+                continue
+            v = [float(r_[col]) for r_ in rec]
+        except (OSError, ValueError, KeyError):
+            continue
+        rows[pd.Timestamp(d, tz=df.index.tz)] = {"Open": v[0], "High": max(v), "Low": min(v), "Close": v[-1], "Volume": 0}
+    return pd.concat([df, pd.DataFrame.from_dict(rows, orient="index")]).sort_index() if rows else df
+
+
 def dump(code: str, name: str, df, vol_div: float, vu: str = "張", fname: str | None = None, m: str | None = None) -> bool:
     df = df.dropna(subset=["Close"])
     df = df[df["Close"] > 0]
@@ -79,6 +100,8 @@ def dump(code: str, name: str, df, vol_div: float, vu: str = "張", fname: str |
         return False
     if vu == "張" or code in INDEX:
         df = patch_last(code, df)
+        if code in ("TAIEX", "OTC"):
+            df = fill_index(code, df)
     nd = 0 if df["Close"].iloc[-1] >= 1000 and vu == "張" else 2
     o = {"c": code, "n": name, "m": m if m is not None else MKT.get(code, ""), "vu": vu, "t": f"{datetime.now():%Y-%m-%d %H:%M}",
          "d": [f"{x:%Y-%m-%d}" for x in df.index],
