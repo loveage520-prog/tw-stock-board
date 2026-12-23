@@ -467,3 +467,5 @@ tr[data-grp]:hover{background:var(--ds-soft)}
   .ctl:has(> #slider){flex-wrap:nowrap}.ctl:has(> #slider) > :is(span,button){white-space:nowrap;flex:0 0 auto}.ctl:has(> #slider) > #slider{flex:1;min-width:0;width:0;accent-color:var(--ds-accent)}
   .ctl:has(> #slider) > #slider{height:32px}.ctl:has(> #slider) > span:first-of-type{display:none}
 }
+.ap-fresh{display:block;width:calc(100% - 32px);margin:10px 16px 0;min-height:44px}
+.ap-ver{text-align:center;font-size:12px}

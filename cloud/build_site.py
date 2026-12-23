@@ -226,9 +226,19 @@ for _f in SITE.glob("*.html"):
     if _i > 0 and 'id="ap-end"' not in _t:
         _f.write_text(_t[:_i].rstrip("\n") + "\n" + TAIL, "utf-8")
 
+# 程式與樣式的網址加上內容指紋（app.css?v=…）：改版後手機一定抓新檔，不會被 10 分鐘快取卡在舊版
+import hashlib  # noqa: E402
+_as = [f for f in ("ds.css", "ws.css", "app.css", "kchart.js", "stock.js", "app.js", "site.js", "markets_data.js") if (SITE / f).exists()]
+_av = {f: hashlib.md5((SITE / f).read_bytes()).hexdigest()[:8] for f in _as}
+CODE = hashlib.md5("".join(v for f, v in _av.items() if f != "markets_data.js").encode()).hexdigest()[:8]
+for _f in SITE.glob("*.html"):
+    _t = _f.read_text("utf-8")
+    for _a, _v in _av.items():
+        _t = _t.replace(f'href="{_a}"', f'href="{_a}?v={_v}"').replace(f'src="{_a}"', f'src="{_a}?v={_v}"')
+    _f.write_text(_t.replace('<meta name="built"', f'<meta name="code" content="{CODE}">\n<meta name="built"', 1), "utf-8")
+
 # 最後才寫：網頁都產生好了，site.js 看到新時間才會重新載入
 # h＝網頁內容的指紋（不含產生時間）：內容真的變了才會讓開著的網頁重新載入，收盤後或資料沒變就不會閃
-import hashlib  # noqa: E402
 _h = hashlib.md5()
 for _f in sorted(SITE.glob("*.html")) + sorted((SITE / "ws").glob("*.json")):
     _h.update(_f.read_bytes().replace(BUILT.encode(), b""))
@@ -240,4 +250,4 @@ try:
             _off["us" if _x["m"] == "美股" else "tw"].append(_x["d"])
 except (OSError, ValueError, KeyError):
     pass
-(SITE / "build.json").write_text(json.dumps({"t": BUILT, "h": _h.hexdigest()[:16], "off": _off}), "utf-8")
+(SITE / "build.json").write_text(json.dumps({"t": BUILT, "c": CODE, "h": _h.hexdigest()[:16], "off": _off}), "utf-8")

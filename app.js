@@ -253,7 +253,7 @@
       return '<h3 class="ap-mg">' + g[0] + '</h3><div class="ap-mlist">' + g[1].map(function (m) {
         return '<a href="' + m[2] + '"' + (here.indexOf(m[2]) === 0 ? ' aria-current="page"' : "") + "><b>" + m[0] + "</b><span>" + m[1] + '</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>'; }).join("") + "</div>";
     }).join("") + '<h3 class="ap-mg">底色</h3><div class="ap-seg" role="group" aria-label="底色">' + THEMES.map(function (t) {
-      return '<button data-theme-set="' + t[0] + '" aria-pressed="' + (t[0] === now) + '">' + ({"": "自動", light: "日間", dark: "夜間"})[t[0]] + "</button>"; }).join("") + '</div><p class="ap-note">清單往左滑可以直接加入自選；電腦上按 <kbd>/</kbd> 搜尋。</p>');
+      return '<button data-theme-set="' + t[0] + '" aria-pressed="' + (t[0] === now) + '">' + ({"": "自動", light: "日間", dark: "夜間"})[t[0]] + "</button>"; }).join("") + '</div><p class="ap-note">清單往左滑可以直接加入自選；電腦上按 <kbd>/</kbd> 搜尋。</p><button type="button" class="ap-btn ap-fresh" data-fresh>重新載入最新版</button><p class="ap-note ap-ver">版本 ' + esc(((document.querySelector('meta[name="code"]') || {}).content || "—")) + "・網頁產生 " + esc(((document.querySelector('meta[name="built"]') || {}).content || "").slice(5, 16).replace("-", "/").replace("T", " ")) + "</p>");
   }
 
   /* ================= 自選股頁 ================= */
@@ -709,6 +709,7 @@
     var del = t.closest("[data-wdel]");
     if (del) { e.preventDefault(); e.stopPropagation(); watch.remove(del.dataset.wdel); toast("已從自選移除"); return; }
     if (t.closest("[data-wedit]")) { var r = $("#watchApp"), ed = r.classList.toggle("editing"); t.closest("[data-wedit]").setAttribute("aria-pressed", ed); t.closest("[data-wedit]").textContent = ed ? "完成" : "編輯"; return; }
+    if (t.closest("[data-fresh]")) { location.replace(location.pathname + "?r=" + Date.now() + location.hash); return; }
     var ts = t.closest("[data-theme-set]");
     if (ts) { themeApply(ts.dataset.themeSet, false); $$("[data-theme-set]").forEach(function (b) { b.setAttribute("aria-pressed", b === ts); }); return; }
     var li = t.closest(".li[data-c]");
