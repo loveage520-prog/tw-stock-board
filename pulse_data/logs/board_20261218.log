@@ -1,0 +1,337 @@
+08:45:52 股票清單：上市 1230、上櫃 934 檔
+09:00:29   第 3 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:00:36   第 4 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:00:43   第 5 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:01:21   第 6 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+09:01:57   第 14 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:02:39   第 16 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:03:40   第 20 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:04:33   第 22 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+09:05:10   第 23 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+09:05:33   第 24 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:07:21   第 28 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:07:58   第 29 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+09:08:36   第 30 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+09:09:26   第 32 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+09:09:48   第 33 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:10:26   第 34 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+09:11:29   第 37 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:11:54   第 38 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:12:16   第 39 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+09:12:54   第 40 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+09:13:32   第 41 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+09:14:10   第 42 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+09:14:45 全市場掃描 508 檔，耗時 873 秒
+09:14:45 盤中 09:14｜漲停 7、跌停 0｜上漲 429／下跌 44｜前 100 名佔成交 98%｜→ market_board.html
+09:15:28   第 1 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:15:39   第 2 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:16:01   第 4 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:16:23   第 5 批查詢失敗：('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))
+09:16:51   第 6 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:17:13   第 7 批查詢失敗：('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))
+09:17:36   第 8 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:18:47   第 11 批查詢失敗：('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))
+09:19:35   第 13 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:19:43   第 14 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:20:19   第 16 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+09:20:56   第 17 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+09:21:04   第 18 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:21:31   第 20 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:21:52   第 22 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:22:33   第 26 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:23:11   第 28 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:23:18   第 29 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:23:35   第 31 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:23:42   第 32 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:24:00   第 34 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:24:22   第 35 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:24:47   第 37 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:25:25   第 38 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+09:26:34   第 41 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+09:26:42   第 42 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:27:10 全市場掃描 717 檔，耗時 730 秒
+09:27:10 盤中 09:27｜漲停 10、跌停 0｜上漲 539／下跌 131｜前 100 名佔成交 95%｜→ market_board.html
+09:27:29   第 1 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:28:06   第 2 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+09:28:32   第 3 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:29:02   第 5 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:29:09   第 6 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:29:40   第 9 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:29:47   第 10 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:29:54   第 11 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:30:16   第 12 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+09:31:16   第 15 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:32:18   第 18 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+09:32:45   第 19 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:33:08   第 20 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:33:17   第 21 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:33:54   第 22 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+09:34:20   第 23 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:34:46   第 24 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:34:58   第 25 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:35:35   第 26 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+09:36:04   第 27 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:36:41   第 28 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+09:37:07   第 29 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+09:37:31   第 30 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:38:14   第 33 批查詢失敗：('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))
+09:38:24   第 34 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:38:51   第 36 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:39:17   第 38 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:39:36   第 40 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:39:54   第 42 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:40:16   第 43 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+09:40:25 全市場掃描 512 檔，耗時 780 秒
+09:40:25 盤中 09:40｜漲停 14、跌停 0｜上漲 370／下跌 102｜前 100 名佔成交 96%｜→ market_board.html
+09:40:44   第 1 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:41:20   第 4 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:41:38   第 6 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:41:55   第 8 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:42:17   第 9 批查詢失敗：('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))
+09:42:44   第 11 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:42:52   第 12 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:43:14   第 13 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:43:21   第 14 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:43:43   第 16 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:43:59   第 18 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:44:46   第 22 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:44:54   第 23 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:45:26   第 26 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:45:57   第 29 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:47:27   第 34 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:47:44   第 36 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:47:51   第 37 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:47:58   第 38 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:48:42   第 42 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:49:01 全市場掃描 985 檔，耗時 502 秒
+09:49:01 盤中 09:49｜漲停 26、跌停 0｜上漲 775／下跌 148｜前 100 名佔成交 92%｜→ market_board.html
+09:49:20   第 1 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:49:27   第 2 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:49:34   第 3 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:49:42   第 4 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:49:53   第 6 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:50:00   第 7 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:50:22   第 8 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:50:30   第 9 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:50:51   第 11 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:51:09   第 13 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:51:26   第 15 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:52:33   第 22 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+09:54:24   第 29 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+09:55:40 全市場掃描 1342 檔，耗時 383 秒
+09:55:40 盤中 09:55｜漲停 42、跌停 0｜上漲 1055／下跌 205｜前 100 名佔成交 87%｜→ market_board.html
+09:56:30   第 2 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+09:58:05   第 37 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:58:50 全市場掃描 1725 檔，耗時 175 秒
+09:58:50 盤中 09:58｜漲停 51、跌停 1｜上漲 1349／下跌 258｜前 100 名佔成交 82%｜→ market_board.html
+10:00:39   第 1 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:02:19   第 8 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:02:56   第 9 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:08:53 全市場掃描 1751 檔，耗時 528 秒
+10:08:53 盤中 10:08｜漲停 59、跌停 0｜上漲 1365／下跌 252｜前 100 名佔成交 83%｜→ market_board.html
+10:12:48   第 38 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:13:07   第 40 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:13:24   第 42 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:13:39 全市場掃描 1694 檔，耗時 271 秒
+10:13:39 盤中 10:13｜漲停 47、跌停 1｜上漲 1297／下跌 264｜前 100 名佔成交 84%｜→ market_board.html
+10:15:57   第 12 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:16:55   第 17 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:17:03   第 18 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:17:18   第 20 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:17:34   第 22 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:17:52   第 24 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:18:00   第 25 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:18:22   第 26 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:19:16   第 29 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:19:31   第 31 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:19:38   第 32 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:19:50   第 34 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:19:57   第 35 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:20:34   第 36 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:21:17   第 39 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:21:24   第 40 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:21:54 全市場掃描 1107 檔，耗時 481 秒
+10:21:54 盤中 10:21｜漲停 34、跌停 1｜上漲 800／下跌 227｜前 100 名佔成交 90%｜→ market_board.html
+10:22:43   第 1 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:23:21   第 2 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:23:49   第 4 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:24:13   第 5 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:24:36   第 6 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:25:13   第 7 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:25:51   第 8 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:26:13   第 9 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:26:44   第 11 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:26:53   第 12 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:27:20   第 14 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:28:22   第 17 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:29:00   第 18 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:29:38   第 19 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:30:16   第 20 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:30:54   第 21 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:32:17   第 26 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:32:55   第 27 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:33:33   第 28 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:34:09   第 29 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:34:47   第 30 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:35:17   第 31 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:35:57   第 33 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:37:29   第 36 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:37:52   第 37 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:38:52   第 40 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:39:07   第 41 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:39:32   第 42 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:39:39   第 43 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:39:48 全市場掃描 670 檔，耗時 1059 秒
+10:39:48 盤中 10:39｜漲停 15、跌停 0｜上漲 431／下跌 178｜前 100 名佔成交 92%｜→ market_board.html
+10:40:38   第 1 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:40:46   第 2 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:41:43   第 4 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:42:05   第 5 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:42:43   第 6 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:43:13   第 7 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:44:24   第 10 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:45:02   第 11 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:45:25   第 12 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:46:02   第 13 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:46:53   第 15 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:48:58   第 19 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:49:05   第 20 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:49:12   第 21 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:49:31   第 23 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:49:51   第 25 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:50:28   第 26 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:50:56   第 28 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:51:33   第 29 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:51:41   第 30 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:52:17   第 32 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:52:55   第 33 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:53:04   第 34 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:53:11   第 35 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:53:33   第 37 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:54:50   第 41 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:55:27   第 42 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:55:45 全市場掃描 723 檔，耗時 942 秒
+10:55:45 盤中 10:55｜漲停 20、跌停 1｜上漲 474／下跌 178｜前 100 名佔成交 94%｜→ market_board.html
+10:56:42   第 1 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:57:06   第 2 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:59:04   第 8 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:59:29   第 9 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:59:58   第 10 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+11:00:36   第 11 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+11:01:20   第 13 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+11:06:32   第 42 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+11:06:49 全市場掃描 1579 檔，耗時 649 秒
+11:06:49 盤中 11:06｜漲停 46、跌停 0｜上漲 1046／下跌 388｜前 100 名佔成交 84%｜→ market_board.html
+11:08:31   第 9 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+11:13:34 全市場掃描 1858 檔，耗時 389 秒
+11:13:34 盤中 11:13｜漲停 47、跌停 1｜上漲 1186／下跌 519｜前 100 名佔成交 82%｜→ market_board.html
+11:15:01   第 5 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+11:15:39   第 6 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+11:16:17   第 7 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+11:18:32   第 19 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+11:21:34 全市場掃描 1815 檔，耗時 466 秒
+11:21:34 盤中 11:21｜漲停 48、跌停 3｜上漲 1142／下跌 515｜前 100 名佔成交 82%｜→ market_board.html
+11:26:37 全市場掃描 1907 檔，耗時 287 秒
+11:26:37 盤中 11:26｜漲停 50、跌停 3｜上漲 1184／下跌 564｜前 100 名佔成交 81%｜→ market_board.html
+11:27:26   第 1 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+11:27:49   第 2 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+11:30:31   第 21 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+11:31:21   第 23 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+11:32:03   第 25 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+11:34:15 全市場掃描 1688 檔，耗時 444 秒
+11:34:15 盤中 11:34｜漲停 46、跌停 3｜上漲 1025／下跌 527｜前 100 名佔成交 83%｜→ market_board.html
+11:35:05   第 1 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+11:39:35 全市場掃描 1882 檔，耗時 304 秒
+11:39:35 盤中 11:39｜漲停 45、跌停 3｜上漲 1054／下跌 669｜前 100 名佔成交 81%｜→ market_board.html
+11:44:25 全市場掃描 1918 檔，耗時 276 秒
+11:44:25 盤中 11:44｜漲停 40、跌停 4｜上漲 1053／下跌 706｜前 100 名佔成交 81%｜→ market_board.html
+11:49:03 全市場掃描 1920 檔，耗時 263 秒
+11:49:03 盤中 11:49｜漲停 40、跌停 3｜上漲 1037／下跌 723｜前 100 名佔成交 81%｜→ market_board.html
+11:53:19 全市場掃描 1924 檔，耗時 241 秒
+11:53:19 盤中 11:53｜漲停 41、跌停 2｜上漲 1014／下跌 744｜前 100 名佔成交 81%｜→ market_board.html
+11:57:43 全市場掃描 1927 檔，耗時 249 秒
+11:57:43 盤中 11:57｜漲停 40、跌停 2｜上漲 1009／下跌 760｜前 100 名佔成交 81%｜→ market_board.html
+12:00:34   第 24 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+12:01:12   第 25 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+12:03:52 全市場掃描 1833 檔，耗時 354 秒
+12:03:52 盤中 12:03｜漲停 40、跌停 2｜上漲 932／下跌 749｜前 100 名佔成交 81%｜→ market_board.html
+12:10:15 全市場掃描 1930 檔，耗時 368 秒
+12:10:15 盤中 12:10｜漲停 39、跌停 2｜上漲 955／下跌 821｜前 100 名佔成交 81%｜→ market_board.html
+12:15:50 全市場掃描 1933 檔，耗時 320 秒
+12:15:50 盤中 12:15｜漲停 39、跌停 2｜上漲 961／下跌 816｜前 100 名佔成交 81%｜→ market_board.html
+12:21:14 全市場掃描 1936 檔，耗時 309 秒
+12:21:14 盤中 12:21｜漲停 38、跌停 2｜上漲 967／下跌 820｜前 100 名佔成交 81%｜→ market_board.html
+12:26:33   第 40 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+12:26:55   第 41 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+12:27:17 全市場掃描 1844 檔，耗時 348 秒
+12:27:17 盤中 12:27｜漲停 36、跌停 2｜上漲 938／下跌 766｜前 100 名佔成交 83%｜→ market_board.html
+12:27:52   第 1 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+12:28:29   第 2 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+12:30:33   第 17 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+12:34:55 全市場掃描 1816 檔，耗時 443 秒
+12:34:55 盤中 12:34｜漲停 42、跌停 2｜上漲 956／下跌 722｜前 100 名佔成交 82%｜→ market_board.html
+12:36:22   第 7 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+12:39:54 全市場掃描 1909 檔，耗時 284 秒
+12:39:54 盤中 12:39｜漲停 46、跌停 2｜上漲 1023／下跌 746｜前 100 名佔成交 81%｜→ market_board.html
+12:44:30   第 27 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+12:47:26 全市場掃描 1898 檔，耗時 437 秒
+12:47:26 盤中 12:47｜漲停 48、跌停 2｜上漲 1021／下跌 733｜前 100 名佔成交 81%｜→ market_board.html
+12:48:50   第 3 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+12:50:32   第 13 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+12:50:54   第 14 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+12:54:25 全市場掃描 1804 檔，耗時 404 秒
+12:54:25 盤中 12:54｜漲停 44、跌停 2｜上漲 961／下跌 704｜前 100 名佔成交 82%｜→ market_board.html
+12:59:11 全市場掃描 1952 檔，耗時 271 秒
+12:59:11 盤中 12:59｜漲停 48、跌停 3｜上漲 1023／下跌 784｜前 100 名佔成交 81%｜→ market_board.html
+13:00:30   第 3 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+13:00:52   第 4 批查詢失敗：('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))
+13:01:16   第 5 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+13:02:14   第 9 批查詢失敗：('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))
+13:02:52   第 10 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+13:03:15   第 11 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+13:04:29   第 15 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+13:08:51 全市場掃描 1658 檔，耗時 564 秒
+13:08:51 盤中 13:08｜漲停 45、跌停 2｜上漲 857／下跌 674｜前 100 名佔成交 84%｜→ market_board.html
+13:10:21   第 6 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+13:10:28   第 7 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+13:10:51   第 8 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+13:10:58   第 9 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+13:12:27   第 14 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+13:12:50   第 15 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+13:13:13   第 16 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+13:14:20   第 25 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+13:17:10 全市場掃描 1672 檔，耗時 484 秒
+13:17:10 盤中 13:17｜漲停 45、跌停 1｜上漲 871／下跌 667｜前 100 名佔成交 85%｜→ market_board.html
+13:17:44   第 1 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+13:18:33   第 5 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+13:18:55   第 6 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+13:19:18   第 7 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+13:19:41   第 8 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+13:20:28   第 10 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+13:20:51   第 11 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+13:21:13   第 12 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+13:22:30   第 18 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+13:22:53   第 19 批查詢失敗：('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))
+13:24:14   第 36 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+13:25:05 全市場掃描 1576 檔，耗時 460 秒
+13:25:05 盤中 13:25｜漲停 42、跌停 4｜上漲 811／下跌 653｜前 100 名佔成交 84%｜→ market_board.html
+13:26:31   第 4 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+13:26:54   第 5 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+13:27:31   第 6 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+13:28:22   第 9 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+13:30:32   第 21 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+13:33:48 全市場掃描 1793 檔，耗時 508 秒
+13:33:48 盤中 13:33｜漲停 49、跌停 4｜上漲 916／下跌 747｜前 100 名佔成交 83%｜→ market_board.html
+13:34:03 收盤掃描
+13:35:35 全市場掃描 1961 檔，耗時 92 秒
+13:35:35 盤中 13:35｜漲停 50、跌停 6｜上漲 974／下跌 838｜前 100 名佔成交 81%｜→ market_board.html
+13:35:35 結束
+18:06:16 股票清單：上市 1230、上櫃 934 檔
+18:06:16 上市 1089 檔（證交所官方）
+18:07:02 櫃買中心資料抓取失敗：HTTPSConnectionPool(host='www.tpex.org.tw', port=443): Read timed out.
+18:07:02 上櫃改用盤中收盤掃描資料 872 檔
+18:07:02 收盤 18:07｜漲停 49、跌停 6｜上漲 976／下跌 831｜前 100 名佔成交 82%｜→ market_board.html
+21:46:07 股票清單：上市 1230、上櫃 934 檔
+21:46:07 上市 1089 檔（證交所官方）
+21:46:38 櫃買中心資料抓取失敗：HTTPSConnectionPool(host='www.tpex.org.tw', port=443): Read timed out.
+21:46:38 收盤 21:46｜漲停 27、跌停 2｜上漲 601／下跌 412｜前 100 名佔成交 88%｜→ market_board.html
