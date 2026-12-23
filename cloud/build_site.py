@@ -32,6 +32,11 @@ HEAD = """<!doctype html>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="built" content="__BUILT__">
+<meta name="theme-color" content="#F4F3F7" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#141120" media="(prefers-color-scheme:dark)">
+<meta name="format-detection" content="telephone=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <script>try{{var t=JSON.parse(localStorage.getItem("tw_theme")||'""');if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}}catch(e){{}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;800&display=swap">
@@ -120,7 +125,7 @@ FLOW_ICON = ('<link rel="icon" type="image/png" sizes="32x32" href="icons/flow2-
              '<link rel="apple-touch-icon" href="icons/flow2-180.png">\n'
              '<link rel="manifest" href="flow.webmanifest">\n'
              '<meta name="apple-mobile-web-app-title" content="資金流向">\n'
-             '<meta name="theme-color" content="#3a3152">\n<title>資金流向</title>\n')
+             '<title>資金流向</title>\n')
 prep("flow", "sector_flow.html",
      [frag("market_board_fragment.html"), frag("post_board_fragment.html"), frag("extra_board_fragment.html"),
       frag("etf_board_fragment.html"), frag("us_live_fragment.html"), frag("morning_fragment.html"),
@@ -131,7 +136,7 @@ PULSE_ICON = ('<link rel="icon" type="image/png" sizes="32x32" href="icons/pulse
               '<link rel="apple-touch-icon" href="icons/pulse2-180.png">\n'
               '<link rel="manifest" href="pulse.webmanifest">\n'
               '<meta name="apple-mobile-web-app-title" content="盤中脈動">\n'
-              '<meta name="theme-color" content="#111113">\n<title>盤中脈動</title>\n')
+              '<title>盤中脈動</title>\n')
 prep("pulse", "dashboard.html", [frag("market_board_fragment.html"), frag("us_live_fragment.html")], "pulse.html",
      PULSE_ICON)
 # 個股・大盤、本益比位階分頁用的資料（stock.js 讀取）
@@ -156,13 +161,13 @@ import publish_prep as _pp  # noqa: E402
 for f in (BASE / "cloud" / "icons").glob("*.png"):
     shutil.copyfile(f, SITE / "icons" / f.name)
 (SITE / "flow.webmanifest").write_text(json.dumps({
-    "name": "板塊資金流向", "short_name": "資金流向", "start_url": "index.html", "display": "browser",
-    "background_color": "#3a3152", "theme_color": "#3a3152",
+    "name": "板塊資金流向", "short_name": "資金流向", "start_url": "index.html", "display": "standalone",
+    "background_color": "#F4F3F7", "theme_color": "#F4F3F7",
     "icons": [{"src": "icons/flow2-192.png", "sizes": "192x192", "type": "image/png"},
               {"src": "icons/flow2-512.png", "sizes": "512x512", "type": "image/png"}]}, ensure_ascii=False), "utf-8")
 (SITE / "pulse.webmanifest").write_text(json.dumps({
-    "name": "盤中脈動", "short_name": "盤中", "start_url": "pulse.html", "display": "browser",
-    "background_color": "#111113", "theme_color": "#111113",
+    "name": "盤中脈動", "short_name": "盤中", "start_url": "pulse.html", "display": "standalone",
+    "background_color": "#F4F3F7", "theme_color": "#F4F3F7",
     "icons": [{"src": "icons/pulse2-192.png", "sizes": "192x192", "type": "image/png"},
               {"src": "icons/pulse2-512.png", "sizes": "512x512", "type": "image/png"}]}, ensure_ascii=False), "utf-8")
 shutil.copyfile(BASE / "kchart.js", SITE / "kchart.js")

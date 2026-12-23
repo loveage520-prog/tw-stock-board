@@ -622,15 +622,40 @@
     r.addEventListener("pointerup", end); r.addEventListener("pointercancel", end);
   }
 
-  /* ================= 頂部捲動縮小、導覽 ================= */
+  /* ================= 頂部、分頁列、底部導覽 ================= */
   function chrome() {
-    // 往下捲時收起報價帶：只在手機、頁面夠長時做，並用上下不同門檻（140／30）避免在門檻附近來回跳動
-    var on = false, mq = matchMedia("(max-width:760px)");
+    var html = document.documentElement, top = $("header.ds-top"), mq = matchMedia("(max-width:760px)");
+    // 頂部高度：手機固定由 CSS 決定（報價帶會自然捲走、不佔位），電腦版才量實際高度
+    var fix = function () { if (mq.matches || !top) html.style.removeProperty("--ds-top-h"); else html.style.setProperty("--ds-top-h", top.offsetHeight + "px"); };
+    fix(); addEventListener("resize", fix);
+    // 手機：往下滑時收起黏在頂部的分頁列，往上滑就出現。只做位移、不改高度，版面不會跳動
+    var bars = $$(".tw-views, .tabs, .ch-tabs, .nw-themes"), y0 = scrollY, turn = scrollY, tick = false;
+    var tuck = function (on) { bars.forEach(function (b) {
+      if (!on) { b.classList.remove("ap-tuck"); return; }
+      if (!b.classList.contains("ap-tuck") && b.offsetParent && b.getBoundingClientRect().top <= barH() + 1) b.classList.add("ap-tuck"); }); };
+    var barH = function () { var b = $(".ds-bar"); return b ? b.offsetHeight : 48; };
     addEventListener("scroll", function () {
-      var room = document.documentElement.scrollHeight - innerHeight > 600;
-      var s = mq.matches && room && (on ? scrollY > 30 : scrollY > 140);
-      if (s !== on) { on = s; document.documentElement.classList.toggle("ap-scrolled", s); }
+      if (tick || !mq.matches) return; tick = true;
+      requestAnimationFrame(function () {
+        tick = false;
+        var y = Math.max(0, Math.min(scrollY, html.scrollHeight - innerHeight));  // iPhone 拉到底會回彈，超出的不算
+        html.classList.toggle("ap-moved", y > 4);
+        if ((y > y0) !== (y0 > turn)) turn = y0;
+        if (y - turn > 10) tuck(true); else if (turn - y > 16 || y < 40) tuck(false);
+        y0 = y;
+      });
     }, {passive: true});
+    document.addEventListener("focusin", function (e) { if (e.target.closest && e.target.closest(".ap-tuck")) tuck(false); });
+    // 底部分頁：手指按下就先抓目的頁，放開時幾乎已經好了；點目前這一頁＝回到最上面
+    $$(".ds-tabbar a").forEach(function (a) {
+      a.addEventListener("pointerdown", function () {
+        a.classList.add("tap");
+        if (!a.classList.contains("on") && !a.dataset.pf) { a.dataset.pf = 1; var l = document.createElement("link"); l.rel = "prefetch"; l.href = a.href; document.head.appendChild(l); }
+      });
+      a.addEventListener("click", function (e) {
+        if (a.getAttribute("aria-current") === "page" && scrollY > 10) { e.preventDefault(); e.stopPropagation(); scrollTo({top: 0, behavior: reduce ? "auto" : "smooth"}); }
+      });
+    });
     themeInit();
     layoutDesk();
     // 底部「更多」與搜尋按鈕
@@ -650,6 +675,8 @@
   function themeApply(t, say) {
     if (t) document.documentElement.setAttribute("data-theme", t); else document.documentElement.removeAttribute("data-theme");
     store.set("tw_theme", t);
+    var dark = t === "dark" || (!t && matchMedia("(prefers-color-scheme:dark)").matches);
+    $$('meta[name="theme-color"]').forEach(function (m) { m.removeAttribute("media"); m.content = dark ? "#141120" : "#F4F3F7"; });
     var name = THEMES.filter(function (x) { return x[0] === t; })[0][1];
     $$("[data-theme-btn]").forEach(function (b) { b.innerHTML = ICON[t]; b.setAttribute("aria-label", "底色：" + name + "（點一下切換）"); b.title = "底色：" + name; });
     if (say) toast("底色：" + name);

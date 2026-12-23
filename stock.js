@@ -429,9 +429,6 @@
   function init() {
     var bar = document.querySelector(".tw-vin");
     if (!bar) return;
-    var top = document.querySelector("header.ds-top");
-    var fix = function () { if (top) document.documentElement.style.setProperty("--ds-top-h", top.offsetHeight + "px"); };
-    fix(); addEventListener("resize", fix);
     ready = ensure();
     var route = function () {
       var h = location.hash.slice(1);

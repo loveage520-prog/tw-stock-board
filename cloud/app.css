@@ -20,11 +20,6 @@
   html body .ds-top .ds-tick{background:transparent}
   @media (max-width:760px){html body .ds-tabbar{background:var(--ap-glass-tab);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px)}}
 }
-.ds-tick{max-height:48px;transition:max-height .25s var(--ap-ease),opacity .2s}
-.ds-bar{transition:padding .25s var(--ap-ease)}
-html.ap-scrolled .ds-tick{max-height:0;opacity:0;border-top-width:0}
-html.ap-scrolled .ds-bar{padding-top:6px;padding-bottom:6px}
-@media (prefers-reduced-motion:reduce){.ds-tick,.ds-bar{transition:none}}
 .ds-sbtn{display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:12px;border:0;background:rgba(244,233,218,.1);color:var(--ds-cream);cursor:pointer;flex:0 0 auto}
 .ds-sbtn:hover{background:rgba(244,233,218,.18)}
 .ds-sbtn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -406,3 +401,69 @@ tr[data-grp]:hover{background:var(--ds-soft)}
 /* 美股板塊摘要：五格不留空洞 */
 @media (max-width:760px){#sb .sb-kpis > :nth-child(5):last-child{grid-column:1/-1}}
 @media (max-width:760px){.ap-stats>div{padding-left:9px;padding-right:6px}.ap-stats b{white-space:nowrap;font-size:15px;letter-spacing:-.02em}}
+
+/* ===== 手機：像 App 一樣（2026-12-23）=====
+   頂部只有 48px 頁名列固定；報價帶跟著內容捲走；分頁列往下滑收起、往上滑出現。
+   頂部與底部跟頁面同色，手機狀態列看起來就是同一片。 */
+.ds-bar{view-transition-name:ds-bar}.ds-tabbar{view-transition-name:ds-tabbar}  /* 換頁時上下列不閃 */
+@media (max-width:760px){
+  :root{--ds-top-h:calc(48px + env(safe-area-inset-top,0px));--ds-tab-h:54px}
+  html{-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--ds-top-h) + 60px)}
+  :is(button,[role=button],[role=tab],summary,.ds-tabbar,.ds-bar,.tw-views,.tabs){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  :root:root:root :is(input:not([type=range]):not([type=checkbox]),select,textarea){font-size:16px}  /* 小於 16px，iPhone 點下去會自動放大畫面 */
+
+  /* 上下列的配色：改用頁面底色 */
+  .ds-top,.ds-tabbar{--ds-ink:var(--ds-bg);--ds-cream:var(--ds-fg);--ds-cream-mute:var(--ds-muted)}
+  html body header.ds-top{display:contents}
+  .ds-top::before{display:none}
+  .ds-bar{position:sticky;top:0;z-index:900;height:var(--ds-top-h);min-height:0!important;padding-top:env(safe-area-inset-top,0px);padding-bottom:0;background:var(--ds-bg);box-shadow:0 1px 0 transparent;transition:box-shadow .2s}
+  html.ap-moved .ds-bar{box-shadow:0 1px 0 var(--ds-line)}
+  .ds-brand b{font-size:18px;color:var(--ds-fg)}
+  .ds-brand img{width:26px;height:26px}
+  .ds-top .mk-seg{background:color-mix(in srgb,var(--ds-fg) 8%,transparent);padding:2px}
+  :root:root .ds-top .mk-seg button{color:var(--ds-muted);padding:7px 16px;font-size:14px}
+  :root:root .ds-top .mk-seg button.on{background:var(--ds-gold);color:#2A2340}
+  html body .ds-top .ds-tick{background:none;border:0;padding-top:2px;padding-bottom:4px;overscroll-behavior-x:contain}
+  .ds-ti{border-right-color:var(--ds-line)}
+  .ds-ti .p{color:var(--ds-fg)}
+  .ds-ti .c.up{color:var(--ds-up)}.ds-ti .c.dn{color:var(--ds-down)}
+
+  /* 分頁列：緊貼頁名列；三格等寬 */
+  .tw-views{border-bottom:0;z-index:800}
+  .tw-vin{gap:2px;margin:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));padding:3px;border-radius:12px;background:color-mix(in srgb,var(--ds-fg) 8%,var(--ds-bg))}
+  .tw-views{padding:4px 0 8px}
+  .tw-vin button{flex:1;justify-content:center;border:0;background:none;color:var(--ds-muted);padding:8px 4px;border-radius:9px;transition:background .18s,color .18s}
+  .tw-vin button.on{background:var(--ds-card);color:var(--ds-fg);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+  .tw-views,:root:root:root :is(.tabs,.ch-tabs,.nw-themes){transition:transform .26s var(--ap-ease),opacity .18s}
+  .tw-views.ap-tuck,:root:root:root :is(.tabs,.ch-tabs,.nw-themes).ap-tuck{transform:translateY(-115%);opacity:0;pointer-events:none}
+
+  /* 底部導覽 */
+  html body .ds-tabbar{background:var(--ds-card);border-top:1px solid var(--ds-line);-webkit-backdrop-filter:none;backdrop-filter:none;padding-top:3px;padding-bottom:max(4px,calc(env(safe-area-inset-bottom,0px) - 8px))}
+  .ds-tabbar :is(a,button){padding:5px 0 3px;transition:transform .12s,color .12s;color:var(--ds-muted)}
+  .ds-tabbar :is(a.on,button[data-more].on){color:var(--ds-accent)}
+  .ds-tabbar a.on svg{stroke:var(--ds-accent)}
+
+  /* 手指按下的回饋 */
+  :is(.ds-tabbar a,.ds-tabbar button,.tw-vin button,.td-chips button,.td-q button,.ap-btn,.ap-x,.ap-star,.mk-seg button,.tab):active{transform:scale(.95)}
+  :is(#mb tbody tr,.li[data-c],.td-wl button,tr[data-grp],.ap-row,.ap-mlist a,.wl-in):active{background:var(--ds-soft)!important}
+
+  /* 切換分頁：內容輕輕浮現 */
+  [data-twview]:not([hidden]){animation:ap-in .2s ease-out}
+  #mkUs:not([hidden]){animation:ap-in .2s ease-out}
+  .ap-sheet > *,.ap-sheet .ap-list{overscroll-behavior:contain}
+
+  /* 排行：拿掉「框中框」，清單多出 28px 寬 */
+  .ap-today section:has(> #mb){padding:14px}
+  .ap-today #mb :is(.mb-card,.mb-panel,.mb-box){border:0;padding:0;background:none}
+}
+@keyframes ap-in{from{opacity:.35}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){[data-twview]:not([hidden]),#mkUs:not([hidden]){animation:none!important}.tw-views,.tabs,.ch-tabs,.nw-themes,.ds-tabbar :is(a,button){transition:none!important}}
+@media (max-width:760px){
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tw-vin button.on{background:var(--ds-ink-3);color:#fff}}
+  :root[data-theme="dark"] .tw-vin button.on{background:var(--ds-ink-3);color:#fff}
+}
+@media (max-width:760px){
+  :root:root:root #fKind{max-width:112px;padding-left:6px;padding-right:2px}
+  .ctl:has(> #slider){flex-wrap:nowrap}.ctl:has(> #slider) > :is(span,button){white-space:nowrap;flex:0 0 auto}.ctl:has(> #slider) > #slider{flex:1;min-width:0;width:0;accent-color:var(--ds-accent)}
+  .ctl:has(> #slider) > #slider{height:32px}.ctl:has(> #slider) > span:first-of-type{display:none}
+}
