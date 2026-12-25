@@ -1,0 +1,20 @@
+18:07:48 交易日：2026-12-09～2026-12-21
+18:07:59 ✓ 融資融券（12 秒）
+18:08:31 ✗ 借券賣出 失敗：('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))
+18:08:37 ✓ 注意／處置（6 秒）
+18:08:37 ✓ 月營收（0 秒）
+18:08:41 ✓ 集保大戶（3 秒）
+18:08:41 ✓ 期貨選擇權（1 秒）
+18:08:46 ✓ 美股財報（5 秒）
+18:08:46 → extra_board.html
+21:47:09 交易日：2026-12-09～2026-12-21
+21:47:57 櫃買行情 2026-12-21 失敗：525 Server Error: <none> for url: https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?type=EW&date=2026%2F12%2F21&response=json
+21:47:57 ✓ 融資融券（49 秒）
+21:48:13 ✗ 借券賣出 失敗：525 Server Error: <none> for url: https://www.tpex.org.tw/www/zh-tw/margin/sbl?date=2026%2F12%2F21&response=json
+21:48:47 櫃買注意／處置失敗：HTTPSConnectionPool(host='www.tpex.org.tw', port=443): Read timed out. (read timeout=30)
+21:48:47 ✓ 注意／處置（34 秒）
+21:48:47 ✓ 月營收（0 秒）
+21:48:50 ✓ 集保大戶（2 秒）
+21:48:54 ✓ 期貨選擇權（4 秒）
+21:48:58 ✓ 美股財報（4 秒）
+21:48:58 → extra_board.html
