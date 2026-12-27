@@ -73,6 +73,8 @@ def run(guru: str, markets=("TW", "US"), quiet=False) -> dict:
             st = status(r, cfg, c["price"])
             if st is None:
                 continue
+            if c.get("stale"):      # 財報與股價對不起來：一律降為缺資料
+                st = "pending"
             rows.append({"c": c["code"], "n": c["name"], "m": c["board"], "ind": c["sector"], "st": st, "lv": r.get("level"),
                          "px": c["price"], "tgt": r.get("target"), "mcap": c["mcap"], "tr": c["trend"], "ck": r["checks"],
                          "show": r.get("show", {}), "flag": c["flags"] + r.get("flags", []), "_s": r.get("sort") or 0})

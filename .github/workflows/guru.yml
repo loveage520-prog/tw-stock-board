@@ -1,6 +1,8 @@
 name: 五大師篩網（台股＋美股）
 # 獨立工作：只寫入 guru-data 分支，不碰 data、gh-pages、kline
 on:
+  schedule:
+    - cron: "17 1 * * 6"   # 台灣時間週六 09:17，每週更新一次（長線規則，不需要天天跑）
   workflow_dispatch:
   push:
     branches: [guru-screener]

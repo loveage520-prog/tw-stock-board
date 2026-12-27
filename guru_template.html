@@ -59,7 +59,7 @@ var ST_TIP = {hit: "條件全部符合", manual: "財報條件全部符合，還
 var $ = function(s){ return document.querySelector(s); };
 var esc = function(v){ return String(v == null ? "" : v).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
 var ls = {get: function(k){ try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function(k, v){ try { localStorage.setItem(k, v); } catch (e) {} }};
-var IDX = [], DATA = {}, g = ls.get("gu-g") || "buffett", m = ls.get("gu-m") || "TW", st = "", lv = "", q = "", open = "", lim = 40;
+var IDX = [], DATA = {}, g = ls.get("gu-g") || "buffett", m = ls.get("gu-m") || "TW", st = "", lv = "", q = "", open = "", lim = 20;
 if (!G.some(function(x){ return x[0] === g; })) g = "buffett";
 var RATIO = /本益比|PEG|估值|淨值|平均盈餘/;
 function val(k, v){
@@ -70,7 +70,7 @@ function val(k, v){
   return RATIO.test(k) ? v.toFixed(v < 10 ? 2 : 1) : (v * 100).toFixed(1) + "%";
 }
 var px = function(v){ return v == null ? "—" : Number(v).toLocaleString("zh-TW", {maximumFractionDigits: v < 100 ? 2 : 1}); };
-function cap(v){ if (v == null) return "—"; return m === "TW" ? Math.round(v / 1e5).toLocaleString("zh-TW") + " 億" : v >= 1e9 ? "$" + (v / 1e9).toFixed(1) + "B" : "$" + (v / 1e6).toFixed(0) + "M"; }
+function cap(v){ if (v == null) return "—"; return m === "TW" ? Math.round(v / 1e5).toLocaleString("zh-TW") + " 億" : v >= 1e9 ? (v >= 1e12 ? "$" + (v / 1e12).toFixed(2) + "T" : "$" + (v / 1e9).toFixed(1) + "B") : "$" + (v / 1e6).toFixed(0) + "M"; }
 function get(f){
   if (INLINE) return Promise.resolve(INLINE[f]);
   return window["fe" + "tch"](BASE + f + "?t=" + Math.floor(Date.now() / 300000)).then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); });
@@ -101,7 +101,7 @@ function body(D, msg){
   if (lvs.length) h += '<div class="gu-bar" style="margin-top:0">' + lvs.map(function(x){ var n = D.rows.filter(function(r){ return r.lv === x; }).length; return n ? '<button class="gu-chip" data-l="' + x + '" aria-pressed="' + (lv === x) + '">' + x + "<i>" + n + "</i></button>" : ""; }).join("") + "</div>";
   if (!rows.length) h += '<p class="gu-empty">' + (D.rows.length ? "沒有符合搜尋或分類的股票。" : "檢查了 " + D.tested + " 家，目前沒有一家符合。沒有合格標的時，不用勉強買。") + "</p>";
   else {
-    h += '<div class="gu-scroll"><table><thead><tr><th>股票</th><th>結果</th><th class="n">股價</th><th class="n">目標買價</th>' + cols.map(function(c){ return '<th class="n">' + esc(c) + "</th>"; }).join("") + '<th class="n">市值</th><th>趨勢</th></tr></thead><tbody>';
+    h += '<div class="gu-scroll td-all"><table><thead><tr><th>股票</th><th>結果</th><th class="n">股價</th><th class="n">目標買價</th>' + cols.map(function(c){ return '<th class="n">' + esc(c) + "</th>"; }).join("") + '<th class="n">市值</th><th>趨勢</th></tr></thead><tbody>';
     rows.slice(0, lim).forEach(function(r){
       var o = open === r.c;
       h += '<tr class="r" data-c="' + esc(r.c) + '"><td><button class="gu-nm" aria-expanded="' + o + '">' + esc(r.c) + " " + esc(r.n) + '</button><div class="gu-m gu-s" style="white-space:normal;max-width:230px">' + esc(r.ind) + "・" + esc(r.lv) + '</div></td><td><span class="gu-pill ' + r.st + '">' + ST[r.st] + '</span></td><td class="n">' + px(r.px) + '</td><td class="n">' + (r.st === "wait" ? px(r.tgt) : r.st === "pending" ? "—" : "已到") + "</td>"
@@ -113,18 +113,18 @@ function body(D, msg){
     h += "</tbody></table></div>" + (rows.length > lim ? '<button class="gu-more" id="guMore">再看 ' + Math.min(40, rows.length - lim) + " 檔（共 " + rows.length + " 檔）</button>" : "");
   }
   h += '<details><summary>買進前要自己回答的問題</summary><ol class="gu-list">' + D.ask.map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("") + "</ol></details>"
-    + "<details><summary>每一關刷掉多少家（檢查 " + D.tested + ' 家）</summary><div class="gu-scroll"><table><thead><tr><th>條件</th><th class="n">符合</th><th class="n">不符合</th><th class="n">缺資料</th></tr></thead><tbody>'
+    + "<details><summary>每一關刷掉多少家（檢查 " + D.tested + ' 家）</summary><div class="gu-scroll td-all"><table><thead><tr><th>條件</th><th class="n">符合</th><th class="n">不符合</th><th class="n">缺資料</th></tr></thead><tbody>'
     + Object.keys(D.funnel).map(function(k){ var f = D.funnel[k]; return "<tr><td>" + esc(k) + '</td><td class="n">' + f[0] + '</td><td class="n">' + f[1] + '</td><td class="n">' + f[2] + "</td></tr>"; }).join("") + "</tbody></table></div></details>";
   $("#guBody").innerHTML = h;
-  var i = $("#guQ"); i.addEventListener("input", function(){ q = i.value; lim = 40; var p = i.selectionStart; body(D); var n = $("#guQ"); n.focus(); n.setSelectionRange(p, p); });
+  var i = $("#guQ"); i.addEventListener("input", function(){ q = i.value; lim = 20; var p = i.selectionStart; body(D); var n = $("#guQ"); n.focus(); n.setSelectionRange(p, p); });
 }
 document.addEventListener("click", function(e){
   var t = e.target.closest(".gu-tab,.gu-chip,#guMore,#gu tr.r"); if (!t || t.dataset.k) return;
-  if (t.dataset.g) { g = t.dataset.g; ls.set("gu-g", g); st = lv = q = open = ""; lim = 40; show(); return; }
-  if (t.dataset.m) { m = t.dataset.m; ls.set("gu-m", m); st = lv = q = open = ""; lim = 40; show(); return; }
+  if (t.dataset.g) { g = t.dataset.g; ls.set("gu-g", g); st = lv = q = open = ""; lim = 20; show(); return; }
+  if (t.dataset.m) { m = t.dataset.m; ls.set("gu-m", m); st = lv = q = open = ""; lim = 20; show(); return; }
   if (t.id === "guMore") lim += 40;
-  else if (t.dataset.s != null) { st = t.dataset.s; lim = 40; }
-  else if (t.dataset.l) { lv = lv === t.dataset.l ? "" : t.dataset.l; lim = 40; }
+  else if (t.dataset.s != null) { st = t.dataset.s; lim = 20; }
+  else if (t.dataset.l) { lv = lv === t.dataset.l ? "" : t.dataset.l; lim = 20; }
   else if (t.dataset.c) open = open === t.dataset.c ? "" : t.dataset.c;
   show();
 });

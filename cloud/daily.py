@@ -27,6 +27,7 @@ STEPS = [
     ("個股新聞", ["stock_news.py"]),
     ("下周大事懶人包", ["week_ahead.py"]),
     ("個股日 K 線（技術線圖用）", ["kline.py"]),
+    ("趨勢篩選", ["trend_screen.py"]),  # 要用當天的日 K，必須排在 kline.py 後面
     ("迷你走勢線", ["spark.py"]),
 ]
 
@@ -89,6 +90,11 @@ def summary(results) -> str:
         lines.append("主動 ETF 共同加碼：" + "、".join(f"{x['n']}({x['nb']}檔)" for x in et["con1"]["buy"][:4]))
     if et.get("con1", {}).get("sell"):
         lines.append("主動 ETF 共同減碼：" + "、".join(f"{x['n']}({x['ns']}檔)" for x in et["con1"]["sell"][:3]))
+    tr = load("pulse_data/trend/latest.json")
+    if tr.get("rows") and any(n == "趨勢篩選" and good for n, good, _ in results):  # 沒更新成功就不推舊名單
+        m = tr["mkt"]
+        lines.append(f"趨勢篩選 {len(tr['rows'])} 檔" + ("（大盤在月線下，先觀察）" if m.get("ix") and m.get("ma20") and m["ix"] < m["ma20"] else "") + "："
+                     + "、".join(x["n"] for x in tr["rows"][:6]))
     earn = [x for x in (ex.get("earn") or {}).get("rows", []) if x.get("tw")][:4]
     if earn:
         lines.append("台灣供應鏈美股財報：" + "、".join(f"{x['s']} {x['d'][5:]}" for x in earn))

@@ -65,6 +65,12 @@ html body header.ds-top{display:block;margin:0;padding:0;gap:0;justify-content:i
 .ds-pages a svg{width:18px;height:18px}
 .ds-pages a:hover{color:var(--ds-cream);background:var(--ds-ink-2)}
 .ds-pages a.on{color:var(--ds-ink);background:var(--ds-cream)}
+/* 分頁變多：中等寬度時，沒選到的分頁只留圖示（文字給螢幕閱讀器，滑鼠停留有提示） */
+@media (min-width:761px) and (max-width:1380px){
+  .ds-pages a:not(.on){padding:8px 10px}
+  .ds-pages a:not(.on) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .ds-pages a{position:relative}
+}
 /* 指數報價帶：整站最醒目的元素 */
 .ds-tick{display:flex;gap:0;overflow-x:auto;scrollbar-width:none;border-top:1px solid rgba(244,233,218,.12);background:var(--ds-ink-2);
   padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}

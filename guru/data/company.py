@@ -7,6 +7,7 @@ c = {market, board, code, name, sector, price, mcap, sh, liq, dy, listed_years, 
 """
 from __future__ import annotations
 
+import re
 from datetime import date
 from functools import lru_cache
 
@@ -97,9 +98,15 @@ def _tw():
         out.append({"market": "TW", "board": b["m"], "code": c, "name": b["n"], "sector": b.get("ind") or "未分類", "price": price, "sh": sh,
                     "mcap": price * sh / 1000, "liq": px["v"] * price if px and px.get("v") else None, "dy": (b.get("dy") or 0) / 100,
                     "listed_years": _years_since(b.get("list")), "fin": not cur_bs.get("g"), "y": [str(y) for y in ys[first:]], "a": a, "ttm": t, "q": q,
-                    "px": px, "rev": rev.get(c, []), "trend": trend(px), "flags": flags, "enriched": c in enr})
+                    "px": px, "rev": rev.get(c, []), "trend": trend(px), "flags": flags, "enriched": c in enr, "qe": f"{ly}{lq * 3:02d}30"})
     idx = pxs.get("^TWII")
     return _finish(out, idx), {"asof": f"{ly} 年第 {lq} 季財報", "price_date": next((v.get("pxd") for v in base.values() if v.get("pxd")), None), "unit": "TWD_K"}
+
+
+def is_split(k: float) -> bool:
+    """真正的分割比例：整數或 1.5 倍這類簡單比例（含反向分割）"""
+    r = k if k >= 1 else 1 / k if k > 0 else 0
+    return r >= 1.05 and any(abs(r * m - round(r * m)) < 0.005 for m in (1, 2, 4, 5))
 
 
 def _debt(r: dict):
@@ -148,6 +155,9 @@ def _us():
         a = {k: [x.get(k) for x in yr] for k in FLOW_KEYS + STOCK_KEYS}
         q, t = _norm_us(r["q"]), _norm_us(r["ttm"])
         flags = []
+        if short:
+            from .us_yahoo import sic_of
+            r["sic"], r["n"] = sic_of(r["ind"]), re.sub(r"\[\d+\]", "", r["n"]).strip()
         sh, shd, dil = r.get("sh"), r.get("shd"), r.get("dil") or {}
         if dil.get("v") and (not sh or (shd or "") < (dil.get("end") or "") or not 0.6 < sh / dil["v"] < 1.67):
             if sh and (shd or "") >= (dil.get("end") or ""):
@@ -155,8 +165,11 @@ def _us():
             sh, shd = dil["v"], dil.get("end")   # 多重股權：用稀釋加權平均股數
         if not sh:
             continue
+        spin = ""
         for sd, k in px.get("split", []):         # 申報後才分割：股數要跟著乘
-            if shd and sd > shd and k > 0:
+            if not is_split(k):                   # 怪比例＝Yahoo 用來還原「分拆」的係數，不是股數變化
+                spin = max(spin, sd)
+            elif shd and sd > shd and k > 0:
                 sh *= k
                 flags.append(f"{sd} 股票分割，股數已調整")
         if r["t"] == "BRK-B":
@@ -168,12 +181,20 @@ def _us():
         out.append({"market": "US", "board": r["ex"], "code": r["t"], "name": r["n"], "sector": r.get("ind") or "未分類", "sic": s, "price": price, "sh": sh,
                     "mcap": price * sh, "liq": px["v"] * price if px.get("v") else None, "dy": (px.get("div12") or 0) / price if price else None,
                     "short": short, "listed_years": None if short else float(date.today().year - int(sorted(r["fy"])[0][:4]) + 1), "fin": fin, "y": ends, "a": a, "ttm": t, "q": q, "px": px, "rev": [],
-                    "trend": trend(px), "flags": flags, "enriched": True, "first": first})
+                    "trend": trend(px), "flags": flags, "enriched": True, "first": first, "qe": r["qe"], "spin": spin})
     return _finish(out, d.get("index", {}).get("^GSPC")), {"asof": "S&P 1500，Yahoo 約 4 年財報（暫用）" if short else "SEC 最新 10-K／10-Q", "price_date": max((c["px"]["d"][-1] for c in out), default=None), "unit": "USD"}
 
 
 def _finish(cs: list, idx) -> list:
     """同業營收排名、大盤離一年高點的跌幅"""
+    for x in cs:                                   # 最新財報之後股價單週腰斬又不是分割：多半是分拆，財報還是分拆前的
+        p, qe = x["px"] or {}, (x.get("qe") or "0").replace("-", "")
+        d, v = p.get("d") or [], p.get("c") or []
+        x["stale"] = any(d[i] > qe and v[i] < 0.6 * v[i - 1] for i in range(max(1, len(v) - 26), len(v))) if x.get("qe") else False
+        if x.get("spin") and x["spin"].replace("-", "") > str(int(qe) - 100):   # 分拆日在最新財報前一個月之後
+            x["stale"] = True
+        if x["stale"]:
+            x["flags"].append("近期疑似分拆，財報可能還是分拆前的數字，先不要相信便宜")
     c = (idx or {}).get("c") or []
     dd = c[-1] / max(c[-52:]) - 1 if len(c) > 30 else None
     groups: dict = {}

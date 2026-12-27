@@ -133,3 +133,8 @@ def test_short_history_never_counts_as_pass():
         assert st(mod, g, c) == "pending", g
     c["a"]["ni"][0] = -5
     assert st(B, "buffett", c) is None and st(H, "hohn", c) is None
+
+
+def test_spin_off_is_not_a_split():
+    from guru.data.company import is_split
+    assert all(is_split(k) for k in (2, 25, 1.5, 1.25, 0.1, 10)) and not any(is_split(k) for k in (6.665, 1.137, 0))
