@@ -182,7 +182,7 @@ def _us():
                     "mcap": price * sh, "liq": px["v"] * price if px.get("v") else None, "dy": (px.get("div12") or 0) / price if price else None,
                     "short": short, "listed_years": None if short else float(date.today().year - int(sorted(r["fy"])[0][:4]) + 1), "fin": fin, "y": ends, "a": a, "ttm": t, "q": q, "px": px, "rev": [],
                     "trend": trend(px), "flags": flags, "enriched": True, "first": first, "qe": r["qe"], "spin": spin})
-    return _finish(out, d.get("index", {}).get("^GSPC")), {"asof": "S&P 1500，Yahoo 約 4 年財報（暫用）" if short else "SEC 最新 10-K／10-Q", "price_date": max((c["px"]["d"][-1] for c in out), default=None), "unit": "USD"}
+    return _finish(out, d.get("index", {}).get("^GSPC")), {"asof": "S&P 1500，Yahoo 約 4 年財報（暫用）" if short else "SEC 最新 10-K／10-Q", "price_date": (lambda d: f"{d[:4]}/{d[4:6]}/{d[6:]} 當週" if d else None)(max((c["px"]["d"][-1] for c in out), default="")), "unit": "USD"}
 
 
 def _finish(cs: list, idx) -> list:

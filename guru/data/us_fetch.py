@@ -12,6 +12,7 @@ import logging
 import multiprocessing as mp
 import re
 import sys
+import tempfile
 import time
 import zipfile
 from datetime import date, datetime, timedelta
@@ -19,11 +20,11 @@ from pathlib import Path
 
 import requests
 
-from .common import ROOT, load, save, yahoo_weekly
+from .common import load, save, yahoo_weekly
 
 log = logging.getLogger("us")
 SEC_UA = {"User-Agent": "tw-stock-board loveage520-prog@users.noreply.github.com", "Accept-Encoding": "gzip, deflate"}
-TMP = ROOT / "guru_data" / "tmp"
+TMP = Path(tempfile.gettempdir()) / "guru_sec"      # 暫存大檔放系統暫存區，不要進 OneDrive
 FLOW = {  # 期間型科目
     "ni": ["NetIncomeLoss", "NetIncomeLossAvailableToCommonStockholdersBasic", "ProfitLoss"],
     "op": ["OperatingIncomeLoss"], "gp": ["GrossProfit"],
