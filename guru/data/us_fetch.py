@@ -11,6 +11,7 @@ import json
 import logging
 import multiprocessing as mp
 import re
+import time
 import zipfile
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -203,10 +204,15 @@ def download(url: str, dst: Path):
 def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
     TMP.mkdir(parents=True, exist_ok=True)
-    r = requests.get("https://www.sec.gov/files/company_tickers_exchange.json", headers=SEC_UA, timeout=60)
-    if r.status_code != 200 or not r.text.lstrip().startswith("{"):
-        log.error("SEC 回應 %s：%s", r.status_code, re.sub(r"\s+", " ", re.sub("<[^>]+>", " ", r.text))[:900])
-        raise SystemExit(1)
+    for i in range(5):
+        r = requests.get("https://www.sec.gov/files/company_tickers_exchange.json", headers=SEC_UA, timeout=60)
+        if r.status_code == 200 and r.text.lstrip().startswith("{"):
+            break
+        txt = re.sub(r"<style.*?</style>|<script.*?</script>", " ", r.text, flags=re.S)
+        log.info("SEC 回應 %s：%s", r.status_code, re.sub(r"\s+", " ", re.sub("<[^>]+>", " ", txt))[:1500] if i == 0 else "仍受限")
+        if i == 4:
+            raise SystemExit("SEC 暫時限制這個網路位址，這次不更新美股，保留上次資料")
+        time.sleep(11 * 60)   # SEC 規定：降到門檻以下、等 10 分鐘後才恢復
     js = r.json()
     f = js["fields"]
     uni = {}
