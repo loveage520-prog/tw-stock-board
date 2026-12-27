@@ -17,6 +17,8 @@ import requests
 from .common import UA, load, save, yahoo_weekly
 
 log = logging.getLogger("usy")
+BUDGET = 55 * 60      # 秒
+PACE = 1.6            # 每家公司平均至少隔幾秒，避免被 Yahoo 限流
 WIKI = {"大型": "List_of_S%26P_500_companies", "中型": "List_of_S%26P_400_companies", "小型": "List_of_S%26P_600_companies"}
 IS = {"rev": ["Total Revenue", "Operating Revenue"], "gp": ["Gross Profit"], "op": ["Operating Income", "Total Operating Income As Reported"],
       "ni": ["Net Income Common Stockholders", "Net Income"]}
@@ -83,7 +85,7 @@ def fix_bs(r: dict) -> dict:
 
 def one(u: dict):
     import yfinance as yf
-    for i in range(3):
+    for i in range(2):
         try:
             k = yf.Ticker(u["t"])
             inc, bal, cf = pick(k.income_stmt, IS), pick(k.balance_sheet, BS), pick(k.cashflow, CF)
@@ -107,7 +109,7 @@ def one(u: dict):
             return {**u, "cik": 0, "fy": fy, "q": q, "qe": qe, "ttm": ti[max(ti)] if ti else {}, "sh": q.get("shs"), "shd": qe, "dil": {}, "state": None, "etype": None}
         except Exception as e:  # noqa: BLE001
             err = str(e)
-            time.sleep(4 * (i + 1) if "Too Many" not in err else 45 * (i + 1))
+            time.sleep(4 * (i + 1) if "Too Many" not in err else 20)
     return u["t"] + "：" + err[:80]
 
 
@@ -115,16 +117,37 @@ def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
     logging.getLogger("yfinance").setLevel(logging.CRITICAL)
     old = load("us_yahoo.json.gz")
-    if old and datetime.now() - datetime.fromisoformat(old["built"]) < timedelta(days=5) and len(old["rows"]) > 1200:
+    if old and datetime.now() - datetime.fromisoformat(old["built"]) < timedelta(days=5) and len(old["rows"]) > 1350:
         rows, built = old["rows"], old["built"]
     else:
         uni = universe()
-        rows, bad = [], []
-        with ThreadPoolExecutor(4) as ex:
-            for i, r in enumerate(ex.map(one, uni), 1):
-                (bad if isinstance(r, str) else rows).append(r)
-                if i % 200 == 0:
-                    log.info("  %d / %d，失敗 %d", i, len(uni), len(bad))
+        # 分批抓、每批存檔；時間到就先收工，下次從沒抓到的接著抓
+        part = load("us_yahoo_part.json.gz", {})
+        fresh = f"{datetime.now() - timedelta(days=5):%Y-%m-%d}"
+        have = {t: r for t, r in part.items() if r.get("got", "") >= fresh}
+        todo, bad, t0 = [u for u in uni if u["t"] not in have], [], time.time()
+        log.info("已有 %d 家，這次要抓 %d 家", len(have), len(todo))
+        for i in range(0, len(todo), 40):
+            if time.time() - t0 > BUDGET:
+                log.info("時間到，剩 %d 家下次再抓", len(todo) - i)
+                break
+            t1 = time.time()
+            with ThreadPoolExecutor(3) as ex:
+                got = list(ex.map(one, todo[i:i + 40]))
+            for r in got:
+                if isinstance(r, str):
+                    bad.append(r)
+                else:
+                    have[r["t"]] = {**r, "got": f"{datetime.now():%Y-%m-%d}"}
+            if i % 200 == 0:
+                log.info("  %d / %d，失敗 %d，%.0f 秒", i + len(got), len(todo), len(bad), time.time() - t0)
+                save("us_yahoo_part.json.gz", have)
+            if sum(isinstance(r, str) for r in got) > 30:
+                log.info("被限流，先停手，剩下的下次再抓：%s", got[0] if isinstance(got[0], str) else "")
+                break
+            time.sleep(max(0, PACE * len(got) - (time.time() - t1)))
+        save("us_yahoo_part.json.gz", have)
+        rows = list(have.values())
         built = datetime.now().isoformat(timespec="minutes")
         log.info("財報 %d 家，失敗 %d：%s", len(rows), len(bad), bad[:15])
     px = yahoo_weekly([r["t"] for r in rows] + ["^GSPC"], log)
