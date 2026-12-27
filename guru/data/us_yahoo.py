@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""美股備援資料：S&P 1500（大型 500＋中型 400＋小型 600）的 Yahoo 財報。
+SEC 抓不到時才用。Yahoo 通常只有約 4 個年度，所以需要 8–10 年紀錄的條件會標「缺資料」，不會當成符合。
+輸出 guru_data/cache/us_yahoo.json.gz。用法：python -m guru.data.us_yahoo"""
+from __future__ import annotations
+
+import io
+import logging
+import time
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta
+
+import pandas as pd
+import requests
+
+from .common import UA, load, save, yahoo_weekly
+
+log = logging.getLogger("usy")
+WIKI = {"大型": "List_of_S%26P_500_companies", "中型": "List_of_S%26P_400_companies", "小型": "List_of_S%26P_600_companies"}
+IS = {"rev": ["Total Revenue", "Operating Revenue"], "gp": ["Gross Profit"], "op": ["Operating Income", "Total Operating Income As Reported"],
+      "ni": ["Net Income Common Stockholders", "Net Income"]}
+BS = {"ta": ["Total Assets"], "tl": ["Total Liabilities Net Minority Interest"], "eq": ["Common Stock Equity", "Stockholders Equity"], "te": ["Total Equity Gross Minority Interest"],
+      "ca": ["Current Assets"], "cl": ["Current Liabilities"], "gwi": ["Goodwill And Other Intangible Assets"], "gw": ["Goodwill"], "itg": ["Other Intangible Assets"],
+      "cash": ["Cash And Cash Equivalents"], "sti": ["Other Short Term Investments"], "lti": ["Investments And Advances", "Long Term Equity Investment"], "inv": ["Inventory"],
+      "ltdn": ["Long Term Debt"], "dc": ["Current Debt"], "td": ["Total Debt"], "shs": ["Ordinary Shares Number", "Share Issued"]}
+CF = {"cfo": ["Operating Cash Flow", "Cash Flow From Continuing Operating Activities"], "capex": ["Capital Expenditure"], "da": ["Depreciation And Amortization", "Depreciation Amortization Depletion"],
+      "div": ["Common Stock Dividend Paid", "Cash Dividends Paid"]}
+# GICS 細產業 → 代表性 SIC 碼（讓各大師的產業規則能共用同一套代碼）；沒列到的就不特別分類
+SIC = [("Payment", "7389"), ("Financial Exchanges", "7323"), ("Bank", "6020"), ("Insurance", "6311"), ("Asset Management", "6282"), ("Investment Banking", "6211"), ("Consumer Finance", "6141"),
+       ("Mortgage", "6162"), ("Diversified Financial", "6199"), ("Multi-Sector Holdings", "6799"), ("REIT", "6798"), ("Real Estate", "6500"), ("Automobile Manufacturers", "3711"), ("Automotive Parts", "3714"),
+       ("Airlines", "4512"), ("Marine Transportation", "4412"), ("Oil & Gas", "1311"), ("Coal", "1220"), ("Steel", "3310"), ("Gold", "1040"), ("Copper", "1000"), ("Silver", "1040"), ("Aluminum", "3334"),
+       ("Metals", "1000"), ("Chemical", "2810"), ("Fertilizer", "2870"), ("Paper", "2600"), ("Forest", "2400"), ("Retail", "5300"), ("Merchandise", "5300"), ("Broadcasting", "4833"), ("Cable", "4841"),
+       ("Publishing", "2711"), ("Movies", "7812"), ("Advertising", "7311"), ("Application Software", "7372"), ("Systems Software", "7372"), ("Semiconductor", "3674"), ("Technology Hardware", "3571"),
+       ("Communications Equipment", "3576"), ("IT Consulting", "7373"), ("Interactive Media", "7370"), ("Internet Services", "7374")]
+
+
+def universe() -> list[dict]:
+    out, seen = [], set()
+    for size, page in WIKI.items():
+        r = requests.get(f"https://en.wikipedia.org/wiki/{page}", headers={"User-Agent": "tw-stock-board/1.0 (https://github.com/loveage520-prog/tw-stock-board)"}, timeout=60)
+        r.raise_for_status()
+        t = next(t for t in pd.read_html(io.StringIO(r.text)) if "Symbol" in t.columns and any("Sub-Industry" in str(c) for c in t.columns))
+        sub = next(c for c in t.columns if "Sub-Industry" in str(c))
+        name = "Security" if "Security" in t.columns else "Company"
+        for x in t.to_dict("records"):
+            s = str(x["Symbol"]).strip().replace(".", "-")
+            if s in seen or s in ("GOOG", "FOX", "NWS"):
+                continue
+            seen.add(s)
+            out.append({"t": s, "n": str(x[name]), "ex": size, "ind": str(x[sub]), "sic": next((c for k, c in SIC if k in str(x[sub])), "9999")})
+        log.info("S&P %s：累計 %d 家", size, len(out))
+    return out
+
+
+def pick(df, cols: dict) -> dict:
+    """{日期: {科目: 值}}"""
+    out: dict = {}
+    if df is None or getattr(df, "empty", True):
+        return out
+    for d in df.columns:
+        row = {}
+        for k, names in cols.items():
+            for n in names:
+                if n in df.index:
+                    v = df.at[n, d]
+                    if v == v and v is not None:
+                        row[k] = float(v)
+                        break
+        out[f"{pd.Timestamp(d):%Y-%m-%d}"] = row
+    return out
+
+
+def fix_bs(r: dict) -> dict:
+    if "gw" not in r and "gwi" in r:
+        r["gw"] = r["gwi"]
+    if "ltdn" not in r and "dc" not in r and "td" in r:
+        r["ltdn"] = r["td"]
+    if "ltdn" not in r and "td" not in r and "tl" in r:
+        r["ltdn"] = 0.0          # Yahoo 有完整資產負債表但沒有任何負債科目＝沒有借款
+    return r
+
+
+def one(u: dict):
+    import yfinance as yf
+    for i in range(3):
+        try:
+            k = yf.Ticker(u["t"])
+            inc, bal, cf = pick(k.income_stmt, IS), pick(k.balance_sheet, BS), pick(k.cashflow, CF)
+            qb = pick(k.quarterly_balance_sheet, BS)
+            ti = pick(k.ttm_income_stmt, IS)
+            if not inc or not qb:
+                raise ValueError("空白")
+            fy = {}
+            for e, v in inc.items():
+                if v.get("ni") is None or v.get("rev") is None:
+                    continue
+                x = {**v, **fix_bs(bal.get(e, {})), **cf.get(e, {})}
+                for z in ("capex", "div"):
+                    if x.get(z) is not None:
+                        x[z] = abs(x[z])
+                if "cfo" in x and "capex" not in x:
+                    x["capex"] = 0.0
+                fy[e] = x
+            qe = max(e for e, v in qb.items() if v.get("ta") is not None)
+            q = fix_bs(qb[qe])
+            return {**u, "cik": 0, "fy": fy, "q": q, "qe": qe, "ttm": ti[max(ti)] if ti else {}, "sh": q.get("shs"), "shd": qe, "dil": {}, "state": None, "etype": None}
+        except Exception as e:  # noqa: BLE001
+            err = str(e)
+            time.sleep(4 * (i + 1) if "Too Many" not in err else 45 * (i + 1))
+    return u["t"] + "：" + err[:80]
+
+
+def main():
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
+    logging.getLogger("yfinance").setLevel(logging.CRITICAL)
+    old = load("us_yahoo.json.gz")
+    if old and datetime.now() - datetime.fromisoformat(old["built"]) < timedelta(days=5) and len(old["rows"]) > 1200:
+        rows, built = old["rows"], old["built"]
+    else:
+        uni = universe()
+        rows, bad = [], []
+        with ThreadPoolExecutor(4) as ex:
+            for i, r in enumerate(ex.map(one, uni), 1):
+                (bad if isinstance(r, str) else rows).append(r)
+                if i % 200 == 0:
+                    log.info("  %d / %d，失敗 %d", i, len(uni), len(bad))
+        built = datetime.now().isoformat(timespec="minutes")
+        log.info("財報 %d 家，失敗 %d：%s", len(rows), len(bad), bad[:15])
+    px = yahoo_weekly([r["t"] for r in rows] + ["^GSPC"], log)
+    for r in rows:
+        r["px"] = px.get(r["t"]) or r.get("px")
+    save("us_yahoo.json.gz", {"built": built, "src": "yahoo", "index": {"^GSPC": px.get("^GSPC")}, "rows": rows})
+    log.info("完成 %d 家", len(rows))
+
+
+if __name__ == "__main__":
+    main()

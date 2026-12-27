@@ -215,15 +215,14 @@ def main():
         save("us.json.gz", old)
         log.info("沿用 %s 的財報，股價已更新", old["built"])
         return
-    for i in range(5):
+    for i in range(1):
         r = requests.get("https://www.sec.gov/files/company_tickers_exchange.json", headers=SEC_UA, timeout=60)
         if r.status_code == 200 and r.text.lstrip().startswith("{"):
             break
         txt = re.sub(r"<style.*?</style>|<script.*?</script>", " ", r.text, flags=re.S)
         log.info("SEC 回應 %s：%s", r.status_code, re.sub(r"\s+", " ", re.sub("<[^>]+>", " ", txt))[:1500] if i == 0 else "仍受限")
-        if i == 4:
+        if i == 0:
             raise SystemExit("SEC 暫時限制這個網路位址，這次不更新美股，保留上次資料")
-        time.sleep(11 * 60)   # SEC 規定：降到門檻以下、等 10 分鐘後才恢復
     js = r.json()
     f = js["fields"]
     uni = {}

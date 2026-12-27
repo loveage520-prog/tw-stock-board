@@ -26,7 +26,8 @@ def evaluate(c, cfg):
     if bad:
         return None
     n, a = cfg["years"], c["a"]
-    if len(c["y"]) < n:
+    short = c.get("short") and len(c["y"]) < n
+    if len(c["y"]) < n and not short:
         return None
     ni, eq = a["ni"][-n:], a["eq"][-n:]
     roe = [div(x, e) if e and e > 0 else None for x, e in zip(ni, eq)]
@@ -36,6 +37,11 @@ def evaluate(c, cfg):
     roe_ok = False if low is not None and low < cfg["roe_min_each_year"] else (None if None in roe and all(x is None or x > 0 for x in ni) else None not in roe)
     gm = [div(g, r) for g, r in zip(a["gp"][-n:], a["rev"][-n:])]
     sd = std(gm) if sum(x is not None for x in gm) >= n - 2 else None
+    sd_ok = None if sd is None else sd <= cfg["gross_margin_std_max"]
+    if short:                                                # 只有幾年資料：看得到的都合格也只能列「缺資料」
+        roe_ok = None if roe_ok else roe_ok
+        sd = std(gm) if None not in gm else None
+        sd_ok = False if sd is not None and sd > cfg["gross_margin_std_max"] else None
     om = div(c["ttm"].get("op"), c["ttm"].get("rev"))
     if om is None:
         om = div(a["op"][-1], a["rev"][-1])
@@ -51,6 +57,8 @@ def evaluate(c, cfg):
     else:
         conv_ok, conv_v = None, "缺資本支出"
     g = cagr(a["rev"][-6], a["rev"][-1], 5) if len(a["rev"]) >= 6 else None
+    if short and len(a["rev"]) >= 4:
+        g = cagr(a["rev"][-4], a["rev"][-1], 3)
     fcf = cfo[-1] - cap[-1] if cfo[-1] is not None and cap[-1] is not None else None
     if fcf is not None and c["ttm"].get("ni") is not None and a["ni"][-1] is not None:
         fcf = min(fcf, fcf + c["ttm"]["ni"] - a["ni"][-1])     # 近四季已衰退就用較低的數字
@@ -64,9 +72,9 @@ def evaluate(c, cfg):
             "show": {"八年最低ROE": low, "營業利益率": om, "現金轉換": conv, "自由現金流殖利率": y},
             "checks": [
                 check("八年每年 ROE", roe_ok, f"最低 {pct(low)}", "≥ 15%"),
-                check("毛利率穩定", None if sd is None else sd <= cfg["gross_margin_std_max"], "資料不足" if sd is None else f"標準差 {pct(sd)}", "≤ 3 個百分點"),
+                check("毛利率穩定", sd_ok, "資料不足" if sd is None else f"標準差 {pct(sd)}", "≤ 3 個百分點"),
                 check("營業利益率", None if om is None else om >= cfg["op_margin_min"], pct(om), "≥ 20%"),
                 check("現金轉換", conv_ok, conv_v, "五年自由現金流／淨利 ≥ 80%"),
-                check("五年營收成長", None if g is None else g >= cfg["revenue_cagr_min"], pct(g) + "／年", "≥ 5%"),
+                check("三年營收成長" if short else "五年營收成長", None if g is None else g >= cfg["revenue_cagr_min"], pct(g) + "／年", "≥ 5%"),
                 check("自由現金流殖利率", None if y is None else y >= cfg["fcf_yield_min"], pct(y), "≥ 3.5%", "price"),
                 check("壁壘（人工）", None if not m else len(m) >= cfg["moat_types_min"], "、".join(m) or "尚未填寫", "至少兩種，附證據", "bonus")]}

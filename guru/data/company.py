@@ -132,15 +132,18 @@ def _norm_us(r: dict) -> dict:
 
 
 def _us():
-    d = load("us.json.gz")
+    d = load("us.json.gz") or load("us_yahoo.json.gz")   # SEC 十年資料優先；沒有才用 Yahoo（約四年）
     if not d:
         return [], {}
+    short = d.get("src") == "yahoo"
     out = []
     for r in d["rows"]:
         px = r.get("px")
         if not px or not px["c"] or r.get("etype") not in (None, "operating"):
             continue
         ends = sorted(r["fy"])[-10:]
+        if len(ends) < 3:
+            continue
         yr = [_norm_us(r["fy"][e]) for e in ends]
         a = {k: [x.get(k) for x in yr] for k in FLOW_KEYS + STOCK_KEYS}
         q, t = _norm_us(r["q"]), _norm_us(r["ttm"])
@@ -164,9 +167,9 @@ def _us():
         first = ends[0]
         out.append({"market": "US", "board": r["ex"], "code": r["t"], "name": r["n"], "sector": r.get("ind") or "未分類", "sic": s, "price": price, "sh": sh,
                     "mcap": price * sh, "liq": px["v"] * price if px.get("v") else None, "dy": (px.get("div12") or 0) / price if price else None,
-                    "listed_years": float(date.today().year - int(sorted(r["fy"])[0][:4]) + 1), "fin": fin, "y": ends, "a": a, "ttm": t, "q": q, "px": px, "rev": [],
+                    "short": short, "listed_years": None if short else float(date.today().year - int(sorted(r["fy"])[0][:4]) + 1), "fin": fin, "y": ends, "a": a, "ttm": t, "q": q, "px": px, "rev": [],
                     "trend": trend(px), "flags": flags, "enriched": True, "first": first})
-    return _finish(out, d.get("index", {}).get("^GSPC")), {"asof": "SEC 最新 10-K／10-Q", "price_date": max((c["px"]["d"][-1] for c in out), default=None), "unit": "USD"}
+    return _finish(out, d.get("index", {}).get("^GSPC")), {"asof": "S&P 1500，Yahoo 約 4 年財報（暫用）" if short else "SEC 最新 10-K／10-Q", "price_date": max((c["px"]["d"][-1] for c in out), default=None), "unit": "USD"}
 
 
 def _finish(cs: list, idx) -> list:

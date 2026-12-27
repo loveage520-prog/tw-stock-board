@@ -30,6 +30,10 @@ def evaluate(c, cfg):
     strict = full and avg >= cfg["roe_avg_strict"] and low >= cfg["roe_min_strict"]
     watch = full and avg >= cfg["roe_avg_watch"] and low >= cfg["roe_min_watch"]
     roe_ok = watch if n >= cfg["min_years"] and None not in roe else (None if n >= cfg["min_years"] and all(e is None or e <= 0 or r is not None for r, e in zip(roe, a["eq"])) and None in a["eq"] else False)
+    short = c.get("short") and n < cfg["min_years"]          # 資料來源只有幾年：看得到的年度都合格才列「缺資料」
+    if short:
+        roe_ok = None if None not in roe and avg >= cfg["roe_avg_watch"] and low >= cfg["roe_min_watch"] else False
+        strict = roe_ok is None and avg >= cfg["roe_avg_strict"] and low >= cfg["roe_min_strict"]
     loss = sum(1 for x in a["ni"] if x is not None and x < 0)
     # 有息負債：查不到時，若「總負債」都已低於門檻，也可以確定符合
     q = c["q"]
@@ -42,7 +46,7 @@ def evaluate(c, cfg):
     known = [x for x in oe if x is not None]
     pos = sum(1 for x in known if x > 0)
     need = cfg["owner_earnings_positive_years"]
-    pos_ok = True if pos >= need else (None if pos + (n - len(known)) >= need else False)
+    pos_ok = True if pos >= need else (None if pos + (n - len(known)) + (cfg["min_years"] - n if short else 0) >= need else False)
     # 一美元測試：五年市值增加 ÷ 五年保留下來的淨值增加（近似：用目前股數回推五年前市值）
     px, dollar, dol_ok = (c["px"] or {}).get("c") or [], None, None
     if len(px) > 200 and len(a["eq"]) >= 6 and a["eq"][-1] is not None and a["eq"][-6] is not None:

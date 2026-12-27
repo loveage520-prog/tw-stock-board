@@ -123,3 +123,13 @@ def test_lynch_memory_and_never_profitable():
     assert L.evaluate(co(code="2451"), cfg("lynch"))["level"] == "景氣循環"
     c = co(ttm={"ni": -5, "rev": 250}); c["a"]["ni"] = [-9.0] * 10
     r = L.evaluate(c, cfg("lynch")); assert r["level"] == "轉機" and status(r, cfg("lynch"), 10) is None
+
+
+def test_short_history_never_counts_as_pass():
+    """只有四年資料時，需要長期紀錄的條件不可以算通過"""
+    c = co(short=True, listed_years=None, px={"d": [], "c": [12.0] * 100 + [9.5] * 60}, mcap=120.0)
+    c["y"] = c["y"][-4:]; c["a"] = {k: v[-4:] for k, v in c["a"].items()}
+    for mod, g in ((B, "buffett"), (S, "schloss"), (H, "hohn")):
+        assert st(mod, g, c) == "pending", g
+    c["a"]["ni"][0] = -5
+    assert st(B, "buffett", c) is None and st(H, "hohn", c) is None

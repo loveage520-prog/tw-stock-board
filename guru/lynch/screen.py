@@ -71,7 +71,7 @@ def classify(c, cfg, g3):
 
 
 def evaluate(c, cfg):
-    if c["fin"] or len(c["y"]) < 5:
+    if c["fin"] or len(c["y"]) < (4 if c.get("short") else 5):
         return None
     a, t, q = c["a"], c["ttm"], c["q"]
     ni = a["ni"]

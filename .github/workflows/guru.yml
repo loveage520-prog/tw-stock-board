@@ -44,12 +44,15 @@ jobs:
         if: always()
         run: "[ -d guru_data/cache ] || exit 0; mv guru_data/extra /tmp/gx; bash cloud/git_push_dir.sh guru_data guru-data; mv /tmp/gx guru_data/extra"
       - name: 美股資料
-        run: set -o pipefail; python -u -m guru.data.us_fetch 2>&1 | tee guru_data/logs/us.txt
+        # SEC 會限制 GitHub 共用網路位址：只試一次，不行就用 Yahoo（S&P 1500、約 4 年）
+        run: |
+          set -o pipefail
+          python -u -m guru.data.us_fetch 2>&1 | tee guru_data/logs/us.txt || python -u -m guru.data.us_yahoo 2>&1 | tee guru_data/logs/us_yahoo.txt
         continue-on-error: true
       - name: 美股篩網
         run: |
           set -o pipefail
-          [ -f guru_data/cache/us.json.gz ] && python -m guru.run_all US 2>&1 | tee guru_data/logs/screen_us.txt || echo "沒有美股資料"
+          ls guru_data/cache/us*.json.gz && python -m guru.run_all US 2>&1 | tee guru_data/logs/screen_us.txt || echo "沒有美股資料"
       - name: 存回 guru-data 分支
         if: always()
         run: "[ -d guru_data/cache ] || exit 0; rm -rf guru_data/tmp guru_data/extra; ls -laR guru_data; bash cloud/git_push_dir.sh guru_data guru-data"

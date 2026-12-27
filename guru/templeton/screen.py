@@ -14,7 +14,8 @@ def evaluate(c, cfg):
         return None
     a, q = c["a"], c["q"]
     op, ni = a["op"][-5:], a["ni"][-5:]
-    if len(ni) < 5:
+    short = c.get("short") and len(ni) == 4
+    if len(ni) < 5 and not short:
         return None
     pos, miss = sum(1 for x in op if x is not None and x > 0), sum(1 for x in op if x is None)
     need = cfg["op_positive_years"]
@@ -36,10 +37,12 @@ def evaluate(c, cfg):
     if pe5 and hi:
         tgt = min(c["price"] / pe5 * cfg["price_to_avg_eps_max"], hi * (1 - cfg["stock_drawdown"]))
     fl = ["近四季虧損：先分清楚是暫時還是結構性"] if (c["ttm"].get("ni") or 0) < 0 else []
+    if short:
+        fl.append("資料只有 4 年，用 4 年平均代替 5 年平均")
     return {"flags": fl, "level": "極度悲觀" if panic else "願望清單", "target": tgt, "sort": pe5 or 99,
             "show": {"股價／五年平均盈餘": pe5, "離五年高點": dd, "五年平均ROE": roe, "同業營收排名": f"{c['rank']}／{c['peers']}"},
             "checks": [
-                check("產業領導者", c["rank"] <= cfg["sector_rank_max"], f"營收第 {c['rank']} 名（共 {c['peers']} 家）", "前 5 名"),
+                check("產業領導者", c["rank"] <= cfg["sector_rank_max"] and c["rank"] <= max(1, c["peers"] / 2), f"營收第 {c['rank']} 名（共 {c['peers']} 家）", "前 5 名，且在同業前半"),
                 check("營業利益為正", op_ok, f"五年中 {pos} 年" + (f"、{miss} 年缺資料" if miss else ""), "≥ 4 年"),
                 check("五年平均 ROE", None if roe is None else roe >= cfg["roe_avg_min"], pct(roe), "≥ 10%"),
                 check("有息負債／權益", de_ok, de_v, "≤ 60%"),

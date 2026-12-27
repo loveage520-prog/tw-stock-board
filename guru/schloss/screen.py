@@ -22,6 +22,9 @@ def evaluate(c, cfg):
     near = div(c["price"], low)
     prof = [x for x in a["ni"] if x is not None]
     good = sum(1 for x in prof if x > 0)
+    good_ok = good >= cfg["profit_years"]
+    if c.get("short") and not good_ok and len(prof) - good <= 10 - cfg["profit_years"]:
+        good_ok = None                                       # 只有幾年資料，還不能斷定
     e = [x for x in a["eq"] if x is not None] + [eq]
     k = cfg["bvps_decline_years"]
     fall = len(e) > k and all(e[-i] < e[-i - 1] for i in range(1, k + 1))
@@ -37,7 +40,7 @@ def evaluate(c, cfg):
             "checks": [
                 check("總負債／股東權益", None if q.get("tl") is None else lev is not None and lev < cfg["liabilities_to_equity_max"], pct(lev, 0), "< 100%"),
                 check("歷史夠長", None if ly is None else ly >= cfg["listed_years_min"], f"{fx(ly, 0)} 年", "≥ 10 年"),
-                check("多數年份賺錢", good >= cfg["profit_years"], f"{len(prof)} 年中 {good} 年", "十年中 ≥ 7 年"),
+                check("多數年份賺錢", good_ok, f"{len(prof)} 年中 {good} 年", "十年中 ≥ 7 年"),
                 check("淨值沒有連續流失", not fall, "連三年下降" if fall else "沒有連三年下降", "不可連降 3 年"),
                 check("股價／有形淨值", pb is not None and pb <= cfg["pb_max"], fx(pb), "≤ 1.0（≥ 2.0 絕不買）", "price"),
                 check("接近三年低點", None if near is None else near <= cfg["near_low_ratio"], "資料不足" if near is None else f"高於低點 {pct(near - 1, 0)}", "≤ 15%", "price"),
