@@ -35,7 +35,8 @@ def evaluate(c, cfg):
     tgt = None
     if pe5 and hi:
         tgt = min(c["price"] / pe5 * cfg["price_to_avg_eps_max"], hi * (1 - cfg["stock_drawdown"]))
-    return {"level": "極度悲觀" if panic else "願望清單", "target": tgt, "sort": pe5 or 99,
+    fl = ["近四季虧損：先分清楚是暫時還是結構性"] if (c["ttm"].get("ni") or 0) < 0 else []
+    return {"flags": fl, "level": "極度悲觀" if panic else "願望清單", "target": tgt, "sort": pe5 or 99,
             "show": {"股價／五年平均盈餘": pe5, "離五年高點": dd, "五年平均ROE": roe, "同業營收排名": f"{c['rank']}／{c['peers']}"},
             "checks": [
                 check("產業領導者", c["rank"] <= cfg["sector_rank_max"], f"營收第 {c['rank']} 名（共 {c['peers']} 家）", "前 5 名"),

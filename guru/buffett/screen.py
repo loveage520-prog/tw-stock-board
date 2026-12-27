@@ -52,6 +52,8 @@ def evaluate(c, cfg):
     base = None
     if known and oe[-1] is not None:
         base = min(oe[-1], mean(last(known, 3)))
+        if c["ttm"].get("ni") is not None:                  # 近四季已經衰退的，用較低的數字估，避免拿去年的好成績定價
+            base = min(base, oe[-1] + c["ttm"]["ni"] - a["ni"][-1])
     g = cagr(a["ni"][-6], a["ni"][-1], 5) if n >= 6 else None
     g = min(max(g or 0, 0), cfg["growth_cap"])
     val = intrinsic(base, g, cfg) if base and base > 0 else None
@@ -60,7 +62,10 @@ def evaluate(c, cfg):
     tgt = c["price"] / p2v * cfg["price_to_value_max"] if p2v else None
     if tgt and base:
         tgt = min(tgt, base / cfg["oe_yield_min"] / c["mcap"] * c["price"])
-    return {"level": "嚴格" if strict else "觀察", "target": tgt, "sort": (0 if strict else 10) + (p2v or 9),
+    fl = []
+    if c["ttm"].get("ni") is not None and a["ni"][-1] and c["ttm"]["ni"] < 0.8 * a["ni"][-1]:
+        fl.append(f"近四季獲利比上一年度少 {pct(1 - c['ttm']['ni'] / a['ni'][-1], 0)}，先弄清楚原因")
+    return {"flags": fl, "level": "嚴格" if strict else "觀察", "target": tgt, "sort": (0 if strict else 10) + (p2v or 9),
             "show": {"十年平均ROE": avg, "最差一年ROE": low, "業主盈餘殖利率": y, "股價／估值": p2v},
             "checks": [
                 check("十年 ROE", roe_ok, f"平均 {pct(avg)}、最低 {pct(low)}（{n} 年）", "平均 ≥ 15%、每年 ≥ 10%；嚴格級 20%／15%"),

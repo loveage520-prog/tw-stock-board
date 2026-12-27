@@ -52,6 +52,8 @@ def evaluate(c, cfg):
         conv_ok, conv_v = None, "缺資本支出"
     g = cagr(a["rev"][-6], a["rev"][-1], 5) if len(a["rev"]) >= 6 else None
     fcf = cfo[-1] - cap[-1] if cfo[-1] is not None and cap[-1] is not None else None
+    if fcf is not None and c["ttm"].get("ni") is not None and a["ni"][-1] is not None:
+        fcf = min(fcf, fcf + c["ttm"]["ni"] - a["ni"][-1])     # 近四季已衰退就用較低的數字
     y = div(fcf, c["mcap"])
     tgt = fcf / cfg["fcf_yield_min"] / c["mcap"] * c["price"] if fcf and fcf > 0 else None
     m = MOAT.get(c["code"]) or {}

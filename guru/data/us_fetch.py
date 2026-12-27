@@ -11,6 +11,7 @@ import json
 import logging
 import multiprocessing as mp
 import re
+import sys
 import time
 import zipfile
 from datetime import date, datetime, timedelta
@@ -18,7 +19,7 @@ from pathlib import Path
 
 import requests
 
-from .common import ROOT, save, yahoo_weekly
+from .common import ROOT, load, save, yahoo_weekly
 
 log = logging.getLogger("us")
 SEC_UA = {"User-Agent": "tw-stock-board loveage520-prog@users.noreply.github.com", "Accept-Encoding": "gzip, deflate"}
@@ -204,6 +205,16 @@ def download(url: str, dst: Path):
 def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
     TMP.mkdir(parents=True, exist_ok=True)
+    old = load("us.json.gz")
+    if old and "--force" not in sys.argv and datetime.now() - datetime.fromisoformat(old["built"]) < timedelta(days=5):
+        px = yahoo_weekly([r["t"] for r in old["rows"]] + ["^GSPC"], log)   # 財報 5 天內抓過：只更新股價，不重複下載 SEC 大檔
+        for r in old["rows"]:
+            r["px"] = px.get(r["t"]) or r.get("px")
+        if "^GSPC" in px:
+            old["index"]["^GSPC"] = px["^GSPC"]
+        save("us.json.gz", old)
+        log.info("沿用 %s 的財報，股價已更新", old["built"])
+        return
     for i in range(5):
         r = requests.get("https://www.sec.gov/files/company_tickers_exchange.json", headers=SEC_UA, timeout=60)
         if r.status_code == 200 and r.text.lstrip().startswith("{"):

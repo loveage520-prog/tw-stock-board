@@ -123,10 +123,10 @@ def main():
             base[x["SecuritiesCompanyCode"]].update(px=num(x["Close"]), pxd=x["Date"])
     for x in s.get("https://openapi.twse.com.tw/v1/exchangeReport/BWIBBU_ALL", timeout=90).json():
         if x["Code"] in base:
-            base[x["Code"]]["dy"] = num(x["DividendYield"])
+            base[x["Code"]].update(dy=num(x["DividendYield"]), pb=num(x["PBratio"]))
     for x in s.get("https://www.tpex.org.tw/openapi/v1/tpex_mainboard_peratio_analysis", timeout=90).json():
         if x["SecuritiesCompanyCode"] in base:
-            base[x["SecuritiesCompanyCode"]]["dy"] = num(x["YieldRatio"])
+            base[x["SecuritiesCompanyCode"]].update(dy=num(x["YieldRatio"]), pb=num(x["PriceBookRatio"]))
     log.info("公司 %d 家，有股價 %d 家", len(base), sum(1 for v in base.values() if v.get("px")))
     save("tw_base.json.gz", base)
 
@@ -157,7 +157,8 @@ def main():
     # 3. 週線（還原分割）
     if not a.no_price:
         tk = {c + (".TW" if v["m"] == "上市" else ".TWO"): c for c, v in base.items()}
-        px = yahoo_weekly(list(tk), log)
+        px = yahoo_weekly(list(tk) + ["^TWII"], log)
+        tk["^TWII"] = "^TWII"
         if len(px) > len(tk) * 0.5:
             save("tw_px.json.gz", {tk[t]: v for t, v in px.items()})
 

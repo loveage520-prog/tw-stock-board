@@ -202,6 +202,13 @@ if (BASE / "xiaoge_template.html").exists():
                           '<link rel="apple-touch-icon" href="icons/flow2-180.png">\n')
         + publish_prep.mk_nav("xiaoge", seg=False) + theme_css((BASE / "xiaoge_template.html").read_text("utf-8")) + "\n</body>\n</html>\n", "utf-8")
     print("→ xiaoge.html")
+# 五大師篩網（資料由「五大師篩網」工作產生，存在 guru-data 分支，網頁開啟時才讀）
+if (BASE / "guru_template.html").exists():
+    (SITE / "guru.html").write_text(
+        HEAD.format(extra='<title>五大師篩網</title>\n<link rel="icon" type="image/png" sizes="32x32" href="icons/flow2-32.png">\n'
+                          '<link rel="apple-touch-icon" href="icons/flow2-180.png">\n')
+        + publish_prep.mk_nav("guru", seg=False) + theme_css((BASE / "guru_template.html").read_text("utf-8")) + "\n</body>\n</html>\n", "utf-8")
+    print("→ guru.html")
 # 下周大事懶人包（資料：pulse_data/week/week.json → ws/week.json，每天盤後由 week_ahead.py 產生）
 if (BASE / "week_template.html").exists():
     (SITE / "week.html").write_text(

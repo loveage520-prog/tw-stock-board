@@ -56,7 +56,7 @@ def classify(c, cfg, g3):
     for x in m:
         peak = x if peak is None else max(peak, x)
         drop = max(drop, peak - x)
-    named = c["sector"] in CYC_TW if c["market"] == "TW" else c["sic"][:2] in CYC_US or c["sic"] in ("3711",)
+    named = c["sector"] in CYC_TW or c["code"] in cfg.get("cyclical_codes", []) if c["market"] == "TW" else c["sic"][:2] in CYC_US or c["sic"] in ("3711",)
     if named or (len(m) >= 6 and max(m) - min(m) > cfg["cyclical_margin_range"] and drop >= cfg["cyclical_margin_drop"]):
         return "景氣循環"
     if g3 is not None and g3 >= cfg["fast_growth"]:
@@ -123,8 +123,10 @@ def evaluate(c, cfg):
               check("股價在五年低檔", None if pos is None else pos <= cfg["cyclical_pb_percentile"], "資料不足" if pos is None else f"五年位置 {pct(pos, 0)}", "最低 25%", "price")]
         flags.append("循環股不看 PEG；本益比低常是賣點")
     elif kind == "轉機":
+        won = sum(1 for x in ni[:-1] if x and x > 0)
         cr = div(q.get("ca"), q.get("cl"))
-        ck = [check("虧損正在縮小", t["ni"] > ni[-1] if ni[-1] < 0 else False, "是" if ni[-1] < t["ni"] else "否", "近四季虧損小於上一年度"), lv,
+        ck = [check("以前真的賺過錢", won >= cfg["turnaround_past_profit_years"], f"過去 {len(ni) - 1} 年中 {won} 年", "≥ 3 年，否則不叫轉機"),
+              check("虧損正在縮小", t["ni"] > ni[-1] if ni[-1] < 0 else False, "是" if ni[-1] < t["ni"] else "否", "近四季虧損小於上一年度"), lv,
               check("短期還得起錢（流動比率）", None if cr is None else cr >= cfg["turnaround_current_ratio"], fx(cr), "≥ 1.5"),
               check("營收沒有崩", None if s is None else s > 0, rv if s is None else pct(s, 0), "> 0"), inv]
     elif kind == "資產":
@@ -136,6 +138,9 @@ def evaluate(c, cfg):
               lv, check("盈餘夠付股利", (c["dy"] or 0) * c["mcap"] <= t["ni"], pct(div((c["dy"] or 0) * c["mcap"], t["ni"]), 0) + " 配發率", "≤ 100%"),
               check("殖利率", (c["dy"] or 0) >= cfg["slow_yield_min"], pct(c["dy"]), f"≥ {cfg['slow_yield_min']:.1%}", "price")]
         tgt = c["price"] * (c["dy"] or 0) / cfg["slow_yield_min"] or None
+    m5 = mean(ni[-5:])
+    if kind in ("快速成長", "穩定成長") and m5 and m5 > 0 and t["ni"] > cfg["peak_profit_ratio"] * m5:
+        flags.insert(0, f"近四季獲利是五年平均的 {t['ni'] / m5:.1f} 倍，可能是景氣高峰而不是成長")
     order = ["快速成長", "穩定成長", "資產", "景氣循環", "轉機", "緩慢成長"].index(kind)
     return {"level": kind, "target": tgt, "sort": order * 100 + (peg if peg is not None and order < 2 else -(c["dy"] or 0) * 10), "checks": ck, "flags": flags + [f"賣出條件：{SELL[kind]}"],
             "show": {"三年獲利成長": g3, "本益比": pe, "PEG": peg if order < 2 else None, "營收動向": rv}}

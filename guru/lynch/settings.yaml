@@ -15,7 +15,13 @@ common:
   cyclical_pb_percentile: 0.25
   leverage_max: 1.0             # 總負債／權益（循環、轉機、資產、緩慢成長用）
   turnaround_current_ratio: 1.5
+  turnaround_past_profit_years: 3
+  peak_profit_ratio: 2.5         # 近四季獲利超過五年平均這麼多倍，就提醒可能是高峰
   asset_cover: 0.60             # （現金＋投資－負債）／市值
   wait_max_ratio: 1.3
-tw: {min_daily_turnover: 20000000, slow_yield_min: 0.05}
+tw:
+  min_daily_turnover: 20000000
+  slow_yield_min: 0.05
+  # 記憶體、面板：交易所的產業別看不出來，直接指定為景氣循環
+  cyclical_codes: ['2344', '2408', '2337', '2451', '3006', '3260', '4967', '4973', '5289', '5351', '8271', '8299', '2409', '3481', '6116']
 us: {min_daily_turnover: 2000000, min_price: 3, slow_yield_min: 0.035}

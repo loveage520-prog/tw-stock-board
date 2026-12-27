@@ -92,11 +92,13 @@ def _tw():
         flags = []
         if px and price and not 0.8 < px["c"][-1] / price < 1.25:
             flags.append("Yahoo 與交易所股價差距大，股價位置請人工核對")
+        if b.get("pb") and cur_bs.get("eq") and cur_bs["eq"] > 0 and not 0.85 < price * sh / 1000 / cur_bs["eq"] / b["pb"] < 1.15:
+            flags.append("股本近期有變動，淨值比與交易所公布值差距大，請人工核對")
         out.append({"market": "TW", "board": b["m"], "code": c, "name": b["n"], "sector": b.get("ind") or "未分類", "price": price, "sh": sh,
                     "mcap": price * sh / 1000, "liq": px["v"] * price if px and px.get("v") else None, "dy": (b.get("dy") or 0) / 100,
                     "listed_years": _years_since(b.get("list")), "fin": not cur_bs.get("g"), "y": [str(y) for y in ys[first:]], "a": a, "ttm": t, "q": q,
                     "px": px, "rev": rev.get(c, []), "trend": trend(px), "flags": flags, "enriched": c in enr})
-    idx = (load("us.json.gz") or {}).get("index", {}).get("^TWII")
+    idx = pxs.get("^TWII")
     return _finish(out, idx), {"asof": f"{ly} 年第 {lq} 季財報", "price_date": next((v.get("pxd") for v in base.values() if v.get("pxd")), None), "unit": "TWD_K"}
 
 

@@ -111,3 +111,15 @@ def test_us_parse():
 def test_status(ok, exp):
     r = {"checks": [{"ok": ok[0], "g": "quality"}, {"ok": ok[1], "g": "price"}], "target": 9}
     assert status(r, {}, 10) == exp
+
+
+def test_recent_decline_is_priced_in():
+    c = co(ttm={"ni": 15, "rev": 210, "op": 63, "gp": 105})
+    r = B.evaluate(c, cfg("buffett"))
+    assert r["flags"] and r["show"]["業主盈餘殖利率"] < B.evaluate(co(), cfg("buffett"))["show"]["業主盈餘殖利率"]
+
+
+def test_lynch_memory_and_never_profitable():
+    assert L.evaluate(co(code="2451"), cfg("lynch"))["level"] == "景氣循環"
+    c = co(ttm={"ni": -5, "rev": 250}); c["a"]["ni"] = [-9.0] * 10
+    r = L.evaluate(c, cfg("lynch")); assert r["level"] == "轉機" and status(r, cfg("lynch"), 10) is None
