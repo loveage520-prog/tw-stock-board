@@ -142,7 +142,7 @@ prep("pulse", "dashboard.html", [frag("market_board_fragment.html"), frag("us_li
 # 個股・大盤、本益比位階分頁用的資料（stock.js 讀取）
 WS = SITE / "ws"
 WS.mkdir(exist_ok=True)
-for src_, dst in (("pulse_data/board/live.json", "live.json"), ("pulse_data/pe/web.json", "pe.json"), ("pulse_data/snews/idx.json", "news.json"), ("pulse_data/spark/spark.json", "spark.json"), ("pulse_data/week/week.json", "week.json")):
+for src_, dst in (("pulse_data/board/live.json", "live.json"), ("pulse_data/pe/web.json", "pe.json"), ("pulse_data/snews/idx.json", "news.json"), ("pulse_data/spark/spark.json", "spark.json"), ("pulse_data/week/week.json", "week.json"), ("pulse_data/trend/latest.json", "trend.json")):
     if (BASE / src_).exists():
         shutil.copyfile(BASE / src_, WS / dst)
 try:
@@ -195,6 +195,13 @@ if af.exists():
         HEAD.format(extra='<title>AI 營收</title>\n<link rel="icon" type="image/png" sizes="32x32" href="icons/flow2-32.png">\n')
         + publish_prep.mk_nav("ai", seg=False) + theme_css(page) + "\n</body>\n</html>\n", "utf-8")
     print("→ ai.html")
+# 趨勢篩選（資料：pulse_data/trend/latest.json → ws/trend.json，每天盤後由 trend_screen.py 產生）
+if (BASE / "trend_template.html").exists():
+    (SITE / "trend.html").write_text(
+        HEAD.format(extra='<title>趨勢篩選</title>\n<link rel="icon" type="image/png" sizes="32x32" href="icons/flow2-32.png">\n'
+                          '<link rel="apple-touch-icon" href="icons/flow2-180.png">\n')
+        + publish_prep.mk_nav("trend", seg=False) + theme_css((BASE / "trend_template.html").read_text("utf-8")) + "\n</body>\n</html>\n", "utf-8")
+    print("→ trend.html")
 # 小哥招式篩網（資料由家裡電腦每天跑完後上傳到 xiaoge-data 分支，網頁開啟時才讀，這裡只產生頁面）
 if (BASE / "xiaoge_template.html").exists():
     (SITE / "xiaoge.html").write_text(

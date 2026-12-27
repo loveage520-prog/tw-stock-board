@@ -197,7 +197,7 @@
 
   /* ================= 全站搜尋 ================= */
   var PAGES = [["今日・盤中脈動", "pulse.html#tw"], ["本益比位階", "pulse.html#pe"], ["個股・大盤", "pulse.html#stock"], ["美股盤中", "pulse.html#us"],
-    ["市場・資金流向", "index.html#tw"], ["美股板塊資金", "index.html#us"], ["自選股", "watch.html"], ["產業鏈地圖", "chain.html"], ["AI 營收", "ai.html"], ["小哥招式篩網", "xiaoge.html"], ["下周大事懶人包", "week.html"], ["美股財報・台股法說", "week.html#next"]];
+    ["市場・資金流向", "index.html#tw"], ["美股板塊資金", "index.html#us"], ["自選股", "watch.html"], ["產業鏈地圖", "chain.html"], ["AI 營收", "ai.html"], ["趨勢篩選", "trend.html"], ["小哥招式篩網", "xiaoge.html"], ["下周大事懶人包", "week.html"], ["美股財報・台股法說", "week.html#next"]];
   function openSearch() {
     openSheet(head("搜尋", "股票、族群、頁面") + '<div class="ap-search"><input type="search" id="apQ" placeholder="代號或名稱，例如 2330、台積電、NVDA" autocomplete="off" enterkeyhint="search" autofocus><div id="apR"></div></div>', {full: true});
     var inp = $("#apQ"), R = $("#apR");
@@ -245,7 +245,7 @@
   /* ================= 更多選單 ================= */
   // 「更多」：一列一頁、附一句說明；底色設定也放這裡，頂部只留最常用的
   var MORE = [
-    ["研究", [["下周大事懶人包", "經濟數據、財報、法說會、除權息", "week.html", "week"], ["小哥招式篩網", "用籌碼、技術條件選股", "xiaoge.html", "xiaoge"], ["本益比位階", "大盤與個股現在貴不貴", "pulse.html#pe", "pe"], ["產業鏈地圖", "上下游與台美日韓關係", "chain.html", "chain"], ["AI 營收", "AI 公司月營收、毛利、EPS", "ai.html", "ai"]]],
+    ["研究", [["下周大事懶人包", "經濟數據、財報、法說會、除權息", "week.html", "week"], ["趨勢篩選", "低波動、法人持續買的股票", "trend.html", "trend"], ["小哥招式篩網", "用籌碼、技術條件選股", "xiaoge.html", "xiaoge"], ["本益比位階", "大盤與個股現在貴不貴", "pulse.html#pe", "pe"], ["產業鏈地圖", "上下游與台美日韓關係", "chain.html", "chain"], ["AI 營收", "AI 公司月營收、毛利、EPS", "ai.html", "ai"]]],
     ["看盤", [["個股・大盤", "K 線、五檔、相關新聞", "pulse.html#stock", "stock"], ["美股板塊資金", "23 個美股板塊輪動", "index.html#us", "usflow"]]]];
   function openMore() {
     var now = themeNow(), here = (location.pathname.split("/").pop() || "index.html") + location.hash;
@@ -661,7 +661,7 @@
     // 底部「更多」與搜尋按鈕
     $$(".ds-tabbar [data-more]").forEach(function (b) { b.addEventListener("click", function (e) { e.preventDefault(); openMore(); }); });
     var page = (location.pathname.split("/").pop() || "index.html").replace(".html", "");
-    if (page === "chain" || page === "ai" || page === "xiaoge" || page === "week") $$(".ds-tabbar [data-more]").forEach(function (b) { b.classList.add("on"); });
+    if (page === "chain" || page === "ai" || page === "trend" || page === "xiaoge" || page === "week") $$(".ds-tabbar [data-more]").forEach(function (b) { b.classList.add("on"); });
   }
 
   /* ================= 日間／夜間開關：自動（跟手機）→ 日間 → 夜間 ================= */
