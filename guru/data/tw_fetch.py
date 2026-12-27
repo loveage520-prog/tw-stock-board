@@ -16,7 +16,7 @@ from datetime import date
 import pandas as pd
 import requests
 
-from .common import UA, load, num, save, yahoo_weekly
+from .common import ROOT, UA, load, num, save, write_safe, yahoo_weekly
 
 log = logging.getLogger("tw")
 MOPS = "https://mopsov.twse.com.tw/mops/web/"
@@ -139,6 +139,25 @@ def api(s: requests.Session, url: str) -> list:
     return []
 
 
+def sync_revenue(s: requests.Session, today: date, dst=ROOT / "guru_data" / "extra") -> int:
+    """電腦版用：月營收從網站的 data 分支補齊（缺的月份，加上會更新的最近兩個月）。雲端版本來就有，不受影響"""
+    n, k = 0, today.year * 12 + today.month - 2          # k＝上個月
+    for i in range(26):
+        y, m = (k - i) // 12, (k - i) % 12 + 1
+        for kind in ("sii", "otc"):
+            f = dst / f"mops_{kind}_{y}{m:02d}.json"
+            if f.exists() and i > 1:
+                continue
+            try:
+                r = s.get(f"https://raw.githubusercontent.com/loveage520-prog/tw-stock-board/data/pulse_data/extra/{f.name}", timeout=30)
+                if r.status_code == 200 and isinstance(r.json(), dict) and r.json():
+                    write_safe(f, r.content)
+                    n += 1
+            except (requests.RequestException, ValueError) as e:
+                log.info("  月營收 %s 失敗：%s", f.name, str(e)[:80])
+    return n
+
+
 def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
     ap = argparse.ArgumentParser()
@@ -148,6 +167,7 @@ def main():
     s = requests.Session()
     s.headers.update(UA)
 
+    log.info("月營收更新 %d 個檔", sync_revenue(s, date.today()))
     # 1. 公司基本資料（股數、產業、上市日期）
     base = {}
     for mk, url in (("上市", "https://openapi.twse.com.tw/v1/opendata/t187ap03_L"), ("上櫃", "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap03_O")):
