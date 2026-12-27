@@ -25,17 +25,24 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -r requirements.txt
+      - run: pip install -r requirements.txt html5lib orjson pytest
+      - run: python -m pytest -q guru/tests
       - name: 取回上次的資料
         run: |
           mkdir -p guru_data
           git fetch -q --depth 1 origin guru-data && git archive FETCH_HEAD | tar -x -C guru_data || echo "第一次執行"
+          mkdir -p guru_data/extra
+          git fetch -q --depth 1 origin data && git archive FETCH_HEAD pulse_data/extra | tar -x -C /tmp && cp /tmp/pulse_data/extra/mops_* guru_data/extra/ || true
       - name: 台股資料
         run: mkdir -p guru_data/logs && python -u -m guru.data.tw_fetch 2>&1 | tee guru_data/logs/tw.txt
         continue-on-error: true
       - name: 美股資料
         run: set -o pipefail; python -u -m guru.data.us_fetch 2>&1 | tee guru_data/logs/us.txt
         continue-on-error: true
+      - name: 五個篩網（台股初選 → 補明細 → 全部重跑）
+        run: |
+          set -o pipefail
+          { python -m guru.run_all TW && python -m guru.data.tw_enrich && python -m guru.run_all; } 2>&1 | tee guru_data/logs/screen.txt
       - name: 存回 guru-data 分支
         if: always()
-        run: rm -rf guru_data/tmp; ls -laR guru_data; bash cloud/git_push_dir.sh guru_data guru-data
+        run: rm -rf guru_data/tmp guru_data/extra; ls -laR guru_data; bash cloud/git_push_dir.sh guru_data guru-data

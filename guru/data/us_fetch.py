@@ -203,7 +203,11 @@ def download(url: str, dst: Path):
 def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
     TMP.mkdir(parents=True, exist_ok=True)
-    js = requests.get("https://www.sec.gov/files/company_tickers_exchange.json", headers=SEC_UA, timeout=60).json()
+    r = requests.get("https://www.sec.gov/files/company_tickers_exchange.json", headers=SEC_UA, timeout=60)
+    if r.status_code != 200 or not r.text.lstrip().startswith("{"):
+        log.error("SEC 回應 %s：%s", r.status_code, re.sub(r"\s+", " ", re.sub("<[^>]+>", " ", r.text))[:900])
+        raise SystemExit(1)
+    js = r.json()
     f = js["fields"]
     uni = {}
     for r in js["data"]:
