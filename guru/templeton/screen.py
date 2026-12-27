@@ -32,14 +32,19 @@ def evaluate(c, cfg):
     hi = max(w) if len(w) >= 200 else None
     dd = c["price"] / hi - 1 if hi else None
     mdd = c["mkt_dd"]
-    panic = None if dd is None else (dd <= -cfg["stock_drawdown"] or (mdd is not None and mdd <= -cfg["market_drawdown"]))
+    own, mkt = dd is not None and dd <= -cfg["stock_drawdown"], mdd is not None and mdd <= -cfg["market_drawdown"]
+    panic = True if own or mkt else None if dd is None or mdd is None else False
     tgt = None
-    if pe5 and hi:
-        tgt = min(c["price"] / pe5 * cfg["price_to_avg_eps_max"], hi * (1 - cfg["stock_drawdown"]))
+    if pe5 and (hi or mkt):
+        tgt = c["price"] / pe5 * cfg["price_to_avg_eps_max"]
+        if not mkt:                       # 大盤沒有恐慌時，個股自己要先跌四成才算悲觀
+            tgt = min(tgt, hi * (1 - cfg["stock_drawdown"]))
     fl = ["近四季虧損：先分清楚是暫時還是結構性"] if (c["ttm"].get("ni") or 0) < 0 else []
+    if c["peers"] < 5:
+        fl.append(f"同業只有 {c['peers']} 家，「產業領導者」這一項參考性低")
     if short:
         fl.append("資料只有 4 年，用 4 年平均代替 5 年平均")
-    return {"flags": fl, "level": "極度悲觀" if panic else "願望清單", "target": tgt, "sort": pe5 or 99,
+    return {"flags": fl, "level": "個股極度悲觀" if own else "大盤恐慌" if mkt else "願望清單", "target": tgt, "sort": pe5 or 99,
             "show": {"股價／五年平均盈餘": pe5, "離五年高點": dd, "五年平均ROE": roe, "同業營收排名": f"{c['rank']}／{c['peers']}"},
             "checks": [
                 check("產業領導者", c["rank"] <= cfg["sector_rank_max"] and c["rank"] <= max(1, c["peers"] / 2), f"營收第 {c['rank']} 名（共 {c['peers']} 家）", "前 5 名，且在同業前半"),
@@ -47,4 +52,4 @@ def evaluate(c, cfg):
                 check("五年平均 ROE", None if roe is None else roe >= cfg["roe_avg_min"], pct(roe), "≥ 10%"),
                 check("有息負債／權益", de_ok, de_v, "≤ 60%"),
                 check("股價／五年平均盈餘", None if avg is None else pe5 is not None and pe5 <= cfg["price_to_avg_eps_max"], fx(pe5, 1), "≤ 12 倍", "price"),
-                check("極度悲觀", panic, "資料不足" if dd is None else f"離五年高點 {pct(dd, 0)}；大盤離高點 {pct(mdd, 0)}", "個股 ≤ −40% 或大盤 ≤ −20%", "price")]}
+                check("極度悲觀", panic, f"離五年高點 {pct(dd, 0)}；大盤離一年高點 {pct(mdd, 0)}", "個股 ≤ −40% 或大盤 ≤ −20%", "price")]}

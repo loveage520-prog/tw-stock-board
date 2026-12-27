@@ -4,9 +4,6 @@ on:
   schedule:
     - cron: "17 1 * * 6"   # 台灣時間週六 09:17，每週更新一次（長線規則，不需要天天跑）
   workflow_dispatch:
-  push:
-    branches: [guru-screener]
-    paths: ["guru/**", ".github/workflows/guru.yml"]
 permissions:
   contents: write
 concurrency:
@@ -32,20 +29,29 @@ jobs:
       - name: 取回上次的資料
         run: |
           mkdir -p guru_data
-          git fetch -q --depth 1 origin guru-data && git archive FETCH_HEAD | tar -x -C guru_data || echo "第一次執行"
+          # 分支明明在卻拿不到：直接停下來，不可以拿空資料夾把好的結果蓋掉
+          if git ls-remote --exit-code --heads origin guru-data >/dev/null; then
+            for i in 1 2 3; do git fetch -q --depth 1 origin guru-data && break; [ $i = 3 ] && exit 1; sleep 20; done
+            git archive FETCH_HEAD | tar -x -C guru_data
+          fi
           mkdir -p guru_data/extra
           git fetch -q --depth 1 origin data && git archive FETCH_HEAD pulse_data/extra | tar -x -C /tmp && cp /tmp/pulse_data/extra/mops_* guru_data/extra/ || true
       - name: 台股資料
-        run: mkdir -p guru_data/logs && python -u -m guru.data.tw_fetch 2>&1 | tee guru_data/logs/tw.txt
+        id: tw
+        run: |
+          set -o pipefail
+          mkdir -p guru_data/logs && python -u -m guru.data.tw_fetch 2>&1 | tee guru_data/logs/tw.txt
         continue-on-error: true
       - name: 台股篩網（初選 → 補明細 → 重跑）
         run: |
           set -o pipefail
-          { python -m guru.run_all TW && python -m guru.data.tw_enrich && python -m guru.run_all TW; } 2>&1 | tee guru_data/logs/screen.txt
+          { python -m guru.run_all TW || true; python -m guru.data.tw_enrich || true; python -m guru.run_all TW; } 2>&1 | tee guru_data/logs/screen.txt
+        continue-on-error: true
       - name: 先存台股結果
         if: always()
         run: "[ -d guru_data/cache ] || exit 0; mv guru_data/extra /tmp/gx; bash cloud/git_push_dir.sh guru_data guru-data; mv /tmp/gx guru_data/extra"
       - name: 美股資料
+        id: us
         # SEC 會限制 GitHub 共用網路位址：只試一次，不行就用 Yahoo（S&P 1500、約 4 年）
         run: |
           set -o pipefail
@@ -54,7 +60,18 @@ jobs:
       - name: 美股篩網
         run: |
           set -o pipefail
-          ls guru_data/cache/us*.json.gz && python -m guru.run_all US 2>&1 | tee guru_data/logs/screen_us.txt || echo "沒有美股資料"
+          python -m guru.run_all US 2>&1 | tee guru_data/logs/screen_us.txt
+        continue-on-error: true
       - name: 存回 guru-data 分支
         if: always()
         run: "[ -d guru_data/cache ] || exit 0; rm -rf guru_data/tmp guru_data/extra; ls -laR guru_data; bash cloud/git_push_dir.sh guru_data guru-data"
+      - name: 健康檢查（有問題才傳 Telegram，並把這次標成失敗）
+        if: always()
+        env:
+          TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          a=()
+          [ "${{ steps.tw.outcome }}" = "success" ] || a+=("台股資料這一步失敗")
+          [ "${{ steps.us.outcome }}" = "success" ] || a+=("美股資料這一步失敗")
+          python -m guru.health "${a[@]}"

@@ -18,6 +18,12 @@ FLOW_KEYS = ("rev", "gp", "op", "ni", "cfo", "capex", "da", "div")
 STOCK_KEYS = ("ta", "tl", "eq", "te", "ca", "cl", "gw", "itg", "cash", "sti", "lti", "inv", "debt")
 
 
+def days_of(s) -> int | None:
+    """日期字串（西元或民國）→ 天數"""
+    y = _years_since(s)
+    return None if y is None else -round(y * 365.25)
+
+
 def trend(px: dict | None) -> str | None:
     """外加的價格趨勢：40 週均線（約 200 日）。只顯示，不影響任何大師的結果"""
     c = (px or {}).get("c") or []
@@ -61,6 +67,8 @@ def _tw():
         return [], {}
     enr, rev = load("tw_enrich.json.gz", {}), _rev_hist()
     ly, lq, fy = fin["_latest"]
+    pds = [d for d in (days_of(v.get("pxd")) for v in base.values()) if d is not None]
+    newest = max(pds, default=None)
     ys = list(range(fy - 9, fy + 1))
     G = lambda k, y, q, c: fin.get(f"{k}_{y}Q{q}", {}).get(c, {})  # noqa: E731
     out = []
@@ -68,6 +76,9 @@ def _tw():
         sh, px = b.get("sh"), pxs.get(c)
         price = b.get("px") or (px["c"][-1] if px else None)
         cur_bs = G("bs", ly, lq, c)
+        pd_ = days_of(b.get("pxd"))
+        if newest is not None and pd_ is not None and newest - pd_ > 14:      # 停止交易兩週以上
+            continue
         if not sh or not price or not cur_bs or b["n"].endswith("-DR") or "存託憑證" in b.get("ind", ""):
             continue
         a = {k: [] for k in FLOW_KEYS + STOCK_KEYS}
@@ -100,7 +111,7 @@ def _tw():
                     "listed_years": _years_since(b.get("list")), "fin": not cur_bs.get("g"), "y": [str(y) for y in ys[first:]], "a": a, "ttm": t, "q": q,
                     "px": px, "rev": rev.get(c, []), "trend": trend(px), "flags": flags, "enriched": c in enr, "qe": f"{ly}{lq * 3:02d}30"})
     idx = pxs.get("^TWII")
-    return _finish(out, idx), {"asof": f"{ly} 年第 {lq} 季財報", "price_date": next((v.get("pxd") for v in base.values() if v.get("pxd")), None), "unit": "TWD_K"}
+    return _finish(out, idx), {"asof": f"{ly} 年第 {lq} 季財報", "price_date": max((v["pxd"] for v in base.values() if v.get("pxd")), key=lambda d: days_of(d) or -10**9, default=None), "unit": "TWD_K", "src": "TW"}
 
 
 def is_split(k: float) -> bool:
@@ -139,7 +150,9 @@ def _norm_us(r: dict) -> dict:
 
 
 def _us():
-    d = load("us.json.gz") or load("us_yahoo.json.gz")   # SEC 十年資料優先；沒有才用 Yahoo（約四年）
+    d = load("us.json.gz")                                # SEC 十年資料優先；沒有、或還沒抓完才用 Yahoo（約四年）
+    if not d or sum(1 for r in d["rows"] if r.get("px") and r.get("sic")) < 1000:
+        d = load("us_yahoo.json.gz") or d
     if not d:
         return [], {}
     short = d.get("src") == "yahoo"
@@ -147,6 +160,8 @@ def _us():
     for r in d["rows"]:
         px = r.get("px")
         if not px or not px["c"] or r.get("etype") not in (None, "operating"):
+            continue
+        if not short and not r.get("sic"):      # 沒有產業代碼就分不出銀行、保險，不能拿來篩
             continue
         ends = sorted(r["fy"])[-10:]
         if len(ends) < 3:
@@ -182,11 +197,14 @@ def _us():
                     "mcap": price * sh, "liq": px["v"] * price if px.get("v") else None, "dy": (px.get("div12") or 0) / price if price else None,
                     "short": short, "listed_years": None if short else float(date.today().year - int(sorted(r["fy"])[0][:4]) + 1), "fin": fin, "y": ends, "a": a, "ttm": t, "q": q, "px": px, "rev": [],
                     "trend": trend(px), "flags": flags, "enriched": True, "first": first, "qe": r["qe"], "spin": spin})
-    return _finish(out, d.get("index", {}).get("^GSPC")), {"asof": "S&P 1500，Yahoo 約 4 年財報（暫用）" if short else "SEC 最新 10-K／10-Q", "price_date": (lambda d: f"{d[:4]}/{d[4:6]}/{d[6:]} 當週" if d else None)(max((c["px"]["d"][-1] for c in out), default="")), "unit": "USD"}
+    return _finish(out, d.get("index", {}).get("^GSPC")), {"asof": "S&P 1500，Yahoo 約 4 年財報（暫用）" if short else "SEC 最新 10-K／10-Q", "price_date": (lambda d: f"{d[:4]}/{d[4:6]}/{d[6:]} 當週" if d else None)(max((c["px"]["d"][-1] for c in out), default="")), "unit": "USD", "src": "US4" if short else "SEC"}
 
 
 def _finish(cs: list, idx) -> list:
     """同業營收排名、大盤離一年高點的跌幅"""
+    lastd = [days_of(x["px"]["d"][-1]) for x in cs if x.get("px") and x["px"].get("d")]
+    if lastd:                                      # 股價停在一個月以前：停牌、下市或被併購
+        cs = [x for x in cs if not (x.get("px") and x["px"].get("d")) or max(lastd) - days_of(x["px"]["d"][-1]) <= 28]
     for x in cs:                                   # 最新財報之後股價單週腰斬又不是分割：多半是分拆，財報還是分拆前的
         p, qe = x["px"] or {}, (x.get("qe") or "0").replace("-", "")
         d, v = p.get("d") or [], p.get("c") or []

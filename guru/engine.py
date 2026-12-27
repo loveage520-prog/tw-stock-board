@@ -20,7 +20,7 @@ from pathlib import Path
 
 import yaml
 
-from .data.common import OUT
+from .data.common import OUT, write_safe
 
 HERE = Path(__file__).resolve().parent
 
@@ -45,19 +45,33 @@ def status(r: dict, cfg: dict, price) -> str | None:
     return "manual" if r.get("needs_manual") else "hit"
 
 
+class Shrunk(RuntimeError):
+    """這次能檢查的公司比上次少很多：多半是資料沒抓齊，不可以蓋掉上次的好結果"""
+
+
 ORDER = {"hit": 0, "manual": 1, "wait": 2, "pending": 3}
 
 
-def run(guru: str, markets=("TW", "US"), quiet=False) -> dict:
+def run(guru: str, markets=("TW", "US"), quiet=False, force=False) -> dict:
     from .data.company import load_companies
     mod = importlib.import_module(f"guru.{guru}.screen")
     cfg_all = yaml.safe_load((HERE / guru / "settings.yaml").read_text("utf-8"))
     res = {}
     for mk in markets:
         cs, meta = load_companies(mk)
+        dst, prev = OUT / f"{guru}_{mk.lower()}.json", {}
         if not cs:
-            print(f"{mod.NAME} {mk}：沒有資料，略過（保留上次結果）")
+            if dst.exists():
+                raise Shrunk(f"{mod.NAME} {mk}：這次沒有可用資料，保留上次結果")
+            print(f"{mod.NAME} {mk}：沒有資料，略過")
             continue
+        if dst.exists() and not force:
+            try:                          # 跟上次比：家數突然掉很多就不蓋
+                prev = json.loads(dst.read_text("utf-8"))
+            except ValueError:
+                prev = {}
+            if prev.get("src", meta.get("src")) == meta.get("src") and len(cs) < prev.get("universe", 0) * .8:
+                raise Shrunk(f"{mod.NAME} {mk}：這次只有 {len(cs)} 家可檢查，上次 {prev['universe']} 家，保留上次結果")
         cfg = {**cfg_all.get("common", {}), **cfg_all.get(mk.lower(), {})}
         rows, funnel, seen = [], {}, 0
         for c in cs:
@@ -78,14 +92,15 @@ def run(guru: str, markets=("TW", "US"), quiet=False) -> dict:
             rows.append({"c": c["code"], "n": c["name"], "m": c["board"], "ind": c["sector"], "st": st, "lv": r.get("level"),
                          "px": c["price"], "tgt": r.get("target"), "mcap": c["mcap"], "tr": c["trend"], "ck": r["checks"],
                          "show": r.get("show", {}), "flag": c["flags"] + r.get("flags", []), "_s": r.get("sort") or 0})
+        if prev.get("config") == cfg and prev.get("src") == meta.get("src") and seen < prev.get("tested", 0) * .7:
+            raise Shrunk(f"{mod.NAME} {mk}：這次只檢查得了 {seen} 家，上次 {prev['tested']} 家，多半是股價或成交量沒抓齊，保留上次結果")
         rows.sort(key=lambda x: (ORDER[x["st"]], x["_s"]))
         for x in rows:
             x.pop("_s")
         out = {"guru": guru, "id": mod.ID, "name": mod.NAME, "market": mk, "ask": mod.ASK, "note": mod.NOTE,
                "built": datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d %H:%M"), **meta, "universe": len(cs), "tested": seen,
                "count": {s: sum(1 for x in rows if x["st"] == s) for s in ORDER}, "funnel": funnel, "config": cfg, "rows": rows}
-        OUT.mkdir(parents=True, exist_ok=True)
-        (OUT / f"{guru}_{mk.lower()}.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), "utf-8")
+        write_safe(dst, json.dumps(out, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
         res[mk] = out
         if not quiet:
             print(f"{mod.NAME} {mk}：檢查 {seen} 家 → " + "、".join(f"{k} {v}" for k, v in out["count"].items()))

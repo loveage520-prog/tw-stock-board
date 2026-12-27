@@ -10,12 +10,14 @@ from __future__ import annotations
 import json
 import logging
 import multiprocessing as mp
+import os
 import re
 import sys
 import tempfile
 import time
 import zipfile
 from datetime import date, datetime, timedelta
+from functools import lru_cache
 from pathlib import Path
 
 import requests
@@ -103,11 +105,16 @@ def ttm(fl: dict, fy_end: str, q_end: str):
     return None
 
 
+@lru_cache(2)
+def archive(path: str) -> zipfile.ZipFile:
+    """每個子程序只開一次大檔；逐家重開要重讀整份目錄，會慢上百倍"""
+    return zipfile.ZipFile(path)
+
+
 def one(job):
     path, cik, tick, name, exch = job
     try:
-        with zipfile.ZipFile(path) as z:
-            js = json.loads(z.read(f"CIK{cik:010d}.json"))
+        js = json.loads(archive(path).read(f"CIK{cik:010d}.json"))
     except (KeyError, ValueError):
         return None
     g = js.get("facts", {}).get("us-gaap", {})
@@ -182,48 +189,85 @@ def one(job):
             "ttm": clean(T), "sh": sh, "shd": shd, "dil": dil, "filed": filed}
 
 
-def sic(job):
-    path, cik = job
-    try:
-        with zipfile.ZipFile(path) as z:
-            js = json.loads(z.read(f"CIK{cik:010d}.json"))
-        return cik, js.get("sic"), js.get("sicDescription"), js.get("stateOfIncorporation"), js.get("entityType")
-    except (KeyError, ValueError):
-        return cik, None, None, None, None
+def sic_all(rows: list, get=None) -> int:
+    """替每家公司補產業代碼（SEC 逐家查詢）。查過的存起來不再重查；每秒最多 5 次，遠低於 SEC 規定的 10 次。
+    SEC 一旦拒絕就停手，下次再從沒查到的接著查。回傳還缺幾家"""
+    memo, s = load("us_sic.json.gz", {}), requests.Session()
+    get = get or (lambda cik: s.get(f"https://data.sec.gov/submissions/CIK{cik:010d}.json", headers=SEC_UA, timeout=30))
+    todo = [r["cik"] for r in rows if str(r["cik"]) not in memo]
+    log.info("產業代碼：已有 %d 家，要查 %d 家（約 %d 分鐘）", len(rows) - len(todo), len(todo), len(todo) // 240 + 1)
+    fails = 0
+    for i, cik in enumerate(todo):
+        t = time.time()
+        try:
+            r = get(cik)
+            if r.status_code in (403, 429):
+                log.info("SEC 要求暫停，剩 %d 家下次再查", len(todo) - i)
+                break
+            if r.status_code == 200:
+                js = r.json()
+                memo[str(cik)] = [js.get("sic") or "9999", js.get("sicDescription"), js.get("stateOfIncorporation"), js.get("entityType")]
+                fails = 0
+        except (requests.RequestException, ValueError) as e:
+            fails += 1
+            if fails >= 10:
+                log.info("連線一直失敗，先停：%s", str(e)[:100])
+                break
+        if i % 500 == 499:
+            log.info("  %d / %d", i + 1, len(todo))
+            save("us_sic.json.gz", memo)
+        time.sleep(max(0, .2 - (time.time() - t)))
+    save("us_sic.json.gz", memo)
+    for r in rows:
+        r["sic"], r["ind"], r["state"], r["etype"] = memo.get(str(r["cik"]), [None] * 4)
+    return sum(1 for r in rows if not r["sic"])
 
 
 def download(url: str, dst: Path):
-    if dst.exists() and dst.stat().st_size > 1e8:
+    """先存成 .part，大小對、壓縮檔完整才算數；兩天內抓過就不重抓"""
+    if dst.exists() and time.time() - dst.stat().st_mtime < 2 * 86400 and zipfile.is_zipfile(dst):
         return
+    tmp = dst.with_name(dst.name + ".part")
     with requests.get(url, headers=SEC_UA, stream=True, timeout=120) as r:
         r.raise_for_status()
-        with dst.open("wb") as f:
+        total, n = int(r.headers.get("Content-Length") or 0), 0
+        with tmp.open("wb") as f:
             for b in r.iter_content(1 << 20):
                 f.write(b)
+                n += len(b)
+                if n % (200 << 20) < (1 << 20):
+                    log.info("  下載中 %.0f／%.0f MB", n / 1e6, total / 1e6)
+    if not zipfile.is_zipfile(tmp):
+        raise RuntimeError("下載不完整，請再跑一次")
+    os.replace(tmp, dst)
     log.info("下載 %s：%.0f MB", dst.name, dst.stat().st_size / 1e6)
+
+
+def add_prices(d: dict) -> None:
+    px = yahoo_weekly([r["t"] for r in d["rows"]] + ["^GSPC"], log)
+    for r in d["rows"]:
+        r["px"] = px.get(r["t"]) or r.get("px")
+    if "^GSPC" in px:
+        d.setdefault("index", {})["^GSPC"] = px["^GSPC"]
+    save("us.json.gz", d)
+    log.info("完成：%d 家，有股價 %d 家", len(d["rows"]), sum(1 for r in d["rows"] if r["px"]))
 
 
 def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
     TMP.mkdir(parents=True, exist_ok=True)
     old = load("us.json.gz")
-    if old and "--force" not in sys.argv and datetime.now() - datetime.fromisoformat(old["built"]) < timedelta(days=5):
-        px = yahoo_weekly([r["t"] for r in old["rows"]] + ["^GSPC"], log)   # 財報 5 天內抓過：只更新股價，不重複下載 SEC 大檔
-        for r in old["rows"]:
-            r["px"] = px.get(r["t"]) or r.get("px")
-        if "^GSPC" in px:
-            old["index"]["^GSPC"] = px["^GSPC"]
-        save("us.json.gz", old)
+    if old and "--force" not in sys.argv and datetime.now() - datetime.fromisoformat(old["built"]) < timedelta(days=14):
+        if any(not r.get("sic") for r in old["rows"]):
+            sic_all(old["rows"])
+        add_prices(old)                       # 財報 14 天內抓過：只更新股價，不重複下載 SEC 大檔
         log.info("沿用 %s 的財報，股價已更新", old["built"])
         return
-    for i in range(1):
-        r = requests.get("https://www.sec.gov/files/company_tickers_exchange.json", headers=SEC_UA, timeout=60)
-        if r.status_code == 200 and r.text.lstrip().startswith("{"):
-            break
+    r = requests.get("https://www.sec.gov/files/company_tickers_exchange.json", headers=SEC_UA, timeout=60)
+    if r.status_code != 200 or not r.text.lstrip().startswith("{"):
         txt = re.sub(r"<style.*?</style>|<script.*?</script>", " ", r.text, flags=re.S)
-        log.info("SEC 回應 %s：%s", r.status_code, re.sub(r"\s+", " ", re.sub("<[^>]+>", " ", txt))[:1500] if i == 0 else "仍受限")
-        if i == 0:
-            raise SystemExit("SEC 暫時限制這個網路位址，這次不更新美股，保留上次資料")
+        log.info("SEC 回應 %s：%s", r.status_code, re.sub(r"\s+", " ", re.sub("<[^>]+>", " ", txt))[:1500])
+        raise SystemExit("SEC 暫時限制這個網路位址，這次不更新 SEC 財報，保留上次資料")
     js = r.json()
     f = js["fields"]
     uni = {}
@@ -235,23 +279,24 @@ def main():
     log.info("掛牌公司 %d 家", len(uni))
     cf = TMP / "companyfacts.zip"
     download("https://www.sec.gov/Archives/edgar/daily-index/xbrl/companyfacts.zip", cf)
+    log.info("解析財報中，約需數分鐘…")
     with mp.Pool() as p:
         rows = [r for r in p.imap_unordered(one, [(str(cf), c, *v) for c, v in uni.items()], chunksize=20) if r]
+        p.close()
+        p.join()                              # 等子程序放開檔案，Windows 才刪得掉
     log.info("有近期 10-K 且可解析：%d 家", len(rows))
-    cf.unlink()
-    sf = TMP / "submissions.zip"
-    download("https://www.sec.gov/Archives/edgar/daily-index/bulkdata/submissions.zip", sf)
-    with mp.Pool() as p:
-        sm = {c: x for c, *x in p.imap_unordered(sic, [(str(sf), r["cik"]) for r in rows], chunksize=20)}
-    sf.unlink()
+    if len(rows) < max(1500, len((old or {}).get("rows", [])) * .8):
+        raise SystemExit(f"只解析出 {len(rows)} 家，比預期少太多，保留上次資料")
+    before = {r["t"]: r.get("px") for r in (old or {}).get("rows", [])}
     for r in rows:
-        r["sic"], r["ind"], r["state"], r["etype"] = sm.get(r["cik"], [None] * 4)
-    px = yahoo_weekly([r["t"] for r in rows], log)
-    for r in rows:
-        r["px"] = px.get(r["t"])
-    spx = yahoo_weekly(["^GSPC", "^TWII"], log)
-    save("us.json.gz", {"built": datetime.now().isoformat(timespec="minutes"), "index": spx, "rows": sorted(rows, key=lambda r: r["t"])})
-    log.info("完成：%d 家，有股價 %d 家", len(rows), sum(1 for r in rows if r["px"]))
+        r["px"] = before.get(r["t"])
+    miss = sic_all(rows)
+    if miss:
+        log.info("⚠ 還有 %d 家沒有產業代碼，先不列入篩選，下次執行會補", miss)
+    d = {"built": datetime.now().isoformat(timespec="minutes"), "index": (old or {}).get("index", {}), "rows": sorted(rows, key=lambda r: r["t"])}
+    save("us.json.gz", d)                     # 先存財報，抓股價中斷也不用重來
+    add_prices(d)
+    cf.unlink(missing_ok=True)
 
 
 if __name__ == "__main__":

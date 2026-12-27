@@ -48,9 +48,10 @@ def evaluate(c, cfg):
     need = cfg["owner_earnings_positive_years"]
     pos_ok = True if pos >= need else (None if pos + (n - len(known)) + (cfg["min_years"] - n if short else 0) >= need else False)
     # 一美元測試：五年市值增加 ÷ 五年保留下來的淨值增加（近似：用目前股數回推五年前市值）
+    # 市值用「頭一年平均」對「最近一年平均」：他要看的是長期創造的價值，不能因為這週股價跌到合理價就變成不合格
     px, dollar, dol_ok = (c["px"] or {}).get("c") or [], None, None
     if len(px) > 200 and len(a["eq"]) >= 6 and a["eq"][-1] is not None and a["eq"][-6] is not None:
-        gain, kept = (px[-1] - px[0]) * c["mcap"] / c["price"], a["eq"][-1] - a["eq"][-6]
+        gain, kept = (mean(px[-52:]) - mean(px[:52])) * c["mcap"] / c["price"], a["eq"][-1] - a["eq"][-6]
         dollar = gain / kept if kept > 0 else None
         dol_ok = dollar >= cfg["retained_dollar_min"] if kept > 0 else gain > 0
     base = None
@@ -69,6 +70,8 @@ def evaluate(c, cfg):
     fl = []
     if c["ttm"].get("ni") is not None and a["ni"][-1] and c["ttm"]["ni"] < 0.8 * a["ni"][-1]:
         fl.append(f"近四季獲利比上一年度少 {pct(1 - c['ttm']['ni'] / a['ni'][-1], 0)}，先弄清楚原因")
+    if dol_ok and dollar is not None and dollar < 1.2:
+        fl.append(f"一美元測試只有 {fx(dollar)}，剛好過關；股價若長期待在低檔，這一項會變成不合格")
     return {"flags": fl, "level": "嚴格" if strict else "觀察", "target": tgt, "sort": (0 if strict else 10) + (p2v or 9),
             "show": {"十年平均ROE": avg, "最差一年ROE": low, "業主盈餘殖利率": y, "股價／估值": p2v},
             "checks": [
@@ -76,6 +79,6 @@ def evaluate(c, cfg):
                 check("沒有虧損年", loss <= cfg["loss_years_max"], f"{loss} 年虧損", "0 年"),
                 check("有息負債／權益", de_ok, de_v, "≤ 50%"),
                 check("業主盈餘為正", pos_ok, f"{pos} 年為正、{n - len(known)} 年缺資料", "10 年中 ≥ 8 年"),
-                check("一美元測試", dol_ok, "淨值未增加，改看市值是否上升" if dollar is None and dol_ok is not None else fx(dollar), "五年市值增加 ÷ 淨值增加 ≥ 1"),
+                check("一美元測試", dol_ok, "淨值未增加，改看市值是否上升" if dollar is None and dol_ok is not None else fx(dollar), "五年市值增加（年平均價）÷ 淨值增加 ≥ 1"),
                 check("業主盈餘殖利率", None if y is None and pos_ok is None else (y or 0) >= cfg["oe_yield_min"], pct(y), "≥ 5%", "price"),
                 check("股價／內在價值", None if p2v is None and pos_ok is None else bool(p2v) and p2v <= cfg["price_to_value_max"], pct(p2v, 0), "≤ 75%", "price")]}

@@ -68,7 +68,16 @@ def main():
             need[r["c"]] = min(pr, need.get(r["c"], 9))
     old = load("tw_enrich.json.gz", {})
     cut = f"{date.fromordinal(date.today().toordinal() - 45)}"
-    todo = [c for c in sorted(need, key=lambda c: (need[c], c)) if old.get(c, {}).get("t", "") < cut]
+    ly, lq, _ = load("tw_fin.json.gz", {}).get("_latest", [0, 4, 0])
+    qd, week = f"{ly}-{lq * 3:02d}-{31 if lq in (1, 4) else 30}", f"{date.fromordinal(date.today().toordinal() - 6)}"
+    miss = old.setdefault("_miss", {})        # 查過但沒有資料的公司：45 天內不重查，免得每次都佔掉額度
+
+    def due(c):
+        o = old.get(c, {})
+        if miss.get(c, "") >= cut:
+            return False
+        return o.get("t", "") < cut or (o.get("qd", "") < qd and o["t"] < week)      # 太舊，或財報已換季
+    todo = [c for c in sorted(need, key=lambda c: (need[c], c in old, old.get(c, {}).get("t", ""), c)) if due(c)]
     s = requests.Session()
     tok = os.environ.get("FINMIND_TOKEN", "")
     if tok:
@@ -88,6 +97,7 @@ def main():
                     log.info("欄位樣本 %s：%s", c, list(t[max(t)])[:70])
         if not cf or not bs:
             log.info("  %s 沒有資料", c)
+            miss[c] = f"{date.today()}"
             continue
         fy = {}
         for d, v in cf.items():
@@ -106,7 +116,7 @@ def main():
             log.info("  已補 %d 家", n)
             save("tw_enrich.json.gz", old)
     save("tw_enrich.json.gz", old)
-    log.info("完成：這次補 %d 家，累計 %d 家", n, len(old))
+    log.info("完成：這次補 %d 家，累計 %d 家，還剩 %d 家下次補", n, len(old) - 1, max(0, len(todo) - n))
 
 
 if __name__ == "__main__":

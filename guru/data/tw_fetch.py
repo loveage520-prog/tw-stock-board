@@ -90,6 +90,55 @@ def latest_quarter(today: date) -> tuple[int, int]:
     return y - 1, 3
 
 
+def prev_quarter(y: int, q: int) -> tuple[int, int]:
+    return (y, q - 1) if q > 1 else (y - 1, 4)
+
+
+def wanted(ly: int, lq: int) -> list:
+    """要用到的報表：近 10 個年度，加上最新一季與去年同季（算近四季用）"""
+    last_fy = ly if lq == 4 else ly - 1
+    return [(y, 4) for y in range(last_fy - 9, last_fy + 1)] + ([(ly, lq), (ly - 1, lq)] if lq != 4 else [])
+
+
+def usable_quarter(fin: dict, cands: list):
+    """新一季要等大多數公司都有資料才換過去，不然會有一大批公司憑空消失；還不夠就沿用上一季"""
+    most = max((len(v) for k, v in fin.items() if k.startswith("bs_")), default=0)
+    for y, q in cands:
+        if min(len(fin.get(f"{k}_{y}Q{q}", {})) for k in REPORTS) >= max(1000, most * .85):
+            return y, q
+    return None
+
+
+def merge_base(new: dict, old: dict) -> dict:
+    """公司清單明顯變少就不採用；個別公司這次缺的欄位沿用上次"""
+    if len(new) < max(1, len(old) * .9):
+        raise RuntimeError(f"公司清單只抓到 {len(new)} 家（上次 {len(old)} 家）")
+    for c, v in new.items():
+        o = old.get(c, {})
+        if v.get("px") is None and o.get("px") is not None:
+            v.update(px=o["px"], pxd=o.get("pxd"))
+        for k in ("ind", "sh", "dy", "pb"):
+            if v.get(k) is None and o.get(k) is not None:
+                v[k] = o[k]
+    return new
+
+
+def api(s: requests.Session, url: str) -> list:
+    """開放資料端點：失敗重試三次，還是不行就回空清單（缺的欄位會沿用上次）"""
+    for i in range(3):
+        try:
+            r = s.get(url, timeout=90)
+            r.raise_for_status()
+            js = r.json()
+            if isinstance(js, list) and js:
+                return js
+            log.info("  %s 回傳空白", url.rsplit("/", 1)[-1])
+        except (requests.RequestException, ValueError) as e:
+            log.info("  %s 失敗：%s", url.rsplit("/", 1)[-1], str(e)[:120])
+        time.sleep(5 * (i + 1))
+    return []
+
+
 def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
     ap = argparse.ArgumentParser()
@@ -102,7 +151,7 @@ def main():
     # 1. 公司基本資料（股數、產業、上市日期）
     base = {}
     for mk, url in (("上市", "https://openapi.twse.com.tw/v1/opendata/t187ap03_L"), ("上櫃", "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap03_O")):
-        for x in s.get(url, timeout=90).json():
+        for x in api(s, url):
             c = str(x.get("公司代號") or x.get("SecuritiesCompanyCode")).strip()
             if re.fullmatch(r"[1-9]\d{3}", c):
                 base[c] = {"n": (x.get("公司簡稱") or x.get("CompanyAbbreviation") or "").strip(), "m": mk,
@@ -110,34 +159,41 @@ def main():
                            "sh": num(x.get("已發行普通股數或TDR原股發行股數") or x.get("IssueShares"))}
     # 產業名稱＋最新月營收
     for url in ("https://openapi.twse.com.tw/v1/opendata/t187ap05_L", "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O"):
-        for x in s.get(url, timeout=90).json():
+        for x in api(s, url):
             c = str(x["公司代號"]).strip()
             if c in base:
                 base[c]["ind"] = x["產業別"].strip()
     # 最新股價與估值
-    for x in s.get("https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL", timeout=90).json():
+    for x in api(s, "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL"):
         if x["Code"] in base:
             base[x["Code"]].update(px=num(x["ClosingPrice"]), pxd=x["Date"])
-    for x in s.get("https://www.tpex.org.tw/openapi/v1/tpex_mainboard_quotes", timeout=90).json():
+    for x in api(s, "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_quotes"):
         if x["SecuritiesCompanyCode"] in base:
             base[x["SecuritiesCompanyCode"]].update(px=num(x["Close"]), pxd=x["Date"])
-    for x in s.get("https://openapi.twse.com.tw/v1/exchangeReport/BWIBBU_ALL", timeout=90).json():
+    for x in api(s, "https://openapi.twse.com.tw/v1/exchangeReport/BWIBBU_ALL"):
         if x["Code"] in base:
             base[x["Code"]].update(dy=num(x["DividendYield"]), pb=num(x["PBratio"]))
-    for x in s.get("https://www.tpex.org.tw/openapi/v1/tpex_mainboard_peratio_analysis", timeout=90).json():
+    for x in api(s, "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_peratio_analysis"):
         if x["SecuritiesCompanyCode"] in base:
             base[x["SecuritiesCompanyCode"]].update(dy=num(x["YieldRatio"]), pb=num(x["PriceBookRatio"]))
     log.info("公司 %d 家，有股價 %d 家", len(base), sum(1 for v in base.values() if v.get("px")))
-    save("tw_base.json.gz", base)
+    problems, old = [], load("tw_base.json.gz", {})
+    if sum(1 for v in base.values() if v.get("px")) < len(base) * .8:
+        problems.append("交易所股價沒抓齊，缺的沿用上次")
+    try:
+        base = merge_base(base, old)
+        save("tw_base.json.gz", base)
+    except RuntimeError as e:
+        problems.append(f"{e}，沿用上次")
+        base = old
+    if not base:
+        raise SystemExit("沒有公司清單，也沒有上次的資料可用")
 
     # 2. 歷年財報（已抓過的年度不重抓）
     ly, lq = latest_quarter(date.today())
-    last_fy = ly if lq == 4 else ly - 1
-    want = [(y, 4) for y in range(last_fy - 9, last_fy + 1)]
-    if lq != 4:
-        want += [(ly, lq), (ly - 1, lq)]
     fin = load("tw_fin.json.gz", {})
-    if not a.no_mops:
+
+    def grab(want):
         for y, q in want:
             for kind in REPORTS:
                 key = f"{kind}_{y}Q{q}"
@@ -147,20 +203,36 @@ def main():
                 for tk in ("sii", "otc"):
                     got.update(mops(s, kind, tk, y, q))
                 log.info("%s：%d 家", key, len(got))
-                if len(got) >= len(fin.get(key, {})) * 0.9:
-                    fin[key] = got
+                fin[key] = {**fin.get(key, {}), **got}      # 只增補、不刪掉已經有的公司
             save("tw_fin.json.gz", fin)
-    fin["_want"] = [f"{y}Q{q}" for y, q in want]
-    fin["_latest"] = [ly, lq, last_fy]
-    save("tw_fin.json.gz", fin)
+    cands = [(ly, lq), prev_quarter(ly, lq)]
+    if not a.no_mops:
+        grab(wanted(*cands[0]))
+        if usable_quarter(fin, cands[:1]) is None:
+            grab(wanted(*cands[1]))
+    use = usable_quarter(fin, cands)
+    if use is None:
+        problems.append("財報彙總抓不到，沿用上次的季別")
+    else:
+        if use != cands[0]:
+            problems.append(f"{ly} 年第 {lq} 季財報還沒抓齊，先用 {use[0]} 年第 {use[1]} 季")
+        ly, lq = use
+        fin["_latest"] = [ly, lq, ly if lq == 4 else ly - 1]
+        save("tw_fin.json.gz", fin)
+    if "_latest" not in fin:
+        raise SystemExit("沒有任何一季財報可用")
 
     # 3. 週線（還原分割）
     if not a.no_price:
         tk = {c + (".TW" if v["m"] == "上市" else ".TWO"): c for c, v in base.items()}
         px = yahoo_weekly(list(tk) + ["^TWII"], log)
         tk["^TWII"] = "^TWII"
-        if len(px) > len(tk) * 0.5:
-            save("tw_px.json.gz", {tk[t]: v for t, v in px.items()})
+        if len(px) < len(tk) * .9:
+            problems.append(f"Yahoo 週線只抓到 {len(px)}／{len(tk)}，缺的沿用上次")
+        save("tw_px.json.gz", {**{c: v for c, v in load("tw_px.json.gz", {}).items() if c in base or c == "^TWII"}, **{tk[t]: v for t, v in px.items()}})
+    save("tw_problems.json.gz", problems)
+    for x in problems:
+        log.info("⚠ %s", x)
 
 
 if __name__ == "__main__":

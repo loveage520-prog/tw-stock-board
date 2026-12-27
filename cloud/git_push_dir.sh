@@ -16,6 +16,10 @@ case "$branch" in
     for f in pulse.html index.html; do
       if [ ! -f "$src/$f" ]; then echo "⚠ 網站缺少 $f，這次不發布，保留目前的網站" >&2; exit 1; fi
     done ;;
+  guru-data)
+    if [ "$(find "$src/out" -name '*_tw.json' | wc -l)" -lt 5 ] || [ ! -s "$src/cache/tw_fin.json.gz" ]; then
+      echo "⚠ 五大師篩網資料不完整，這次不推送，保留雲端上原本的資料" >&2; exit 1
+    fi ;;
   kline)
     if [ "$n" -lt 100 ]; then echo "⚠ K 線資料只有 $n 個檔，這次不推送" >&2; exit 1; fi ;;
 esac

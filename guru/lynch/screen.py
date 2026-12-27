@@ -15,12 +15,16 @@ CYC_US = ("10", "12", "13", "14", "24", "26", "29", "33", "44", "45")
 
 def revenue_trend(c):
     """營收方向：台股用月營收（近 3 月對近 12 月），美股用近四季對上一年度。回傳（近期年增, 長期年增, 文字）"""
-    r = c["rev"]
-    if len(r) >= 24:
-        v = [x[1] for x in r]
-        s, l = div(sum(v[-3:]), sum(v[-15:-12])), div(sum(v[-12:]), sum(v[-24:-12]))
-        if s is None or l is None:
-            return None, None, "資料不足"
+    r = {x[0]: x[1] for x in c["rev"]}
+    s = l = None
+    if r:                                   # 一律用「同一個月份對去年同月」，中間缺月不會錯位
+        k = max(int(m[:4]) * 12 + int(m[4:]) - 1 for m in r)
+        key = lambda i: f"{i // 12}{i % 12 + 1:02d}"  # noqa: E731
+        prs = [(r[key(i)], r[key(i - 12)]) for i in range(k - 11, k + 1) if key(i) in r and key(i - 12) in r]
+        near = [key(j) in r for i in range(k - 2, k + 1) for j in (i, i - 12)]
+        if all(near) and len(prs) >= 10:
+            s, l = div(sum(x for x, _ in prs[-3:]), sum(y for _, y in prs[-3:])), div(sum(x for x, _ in prs), sum(y for _, y in prs))
+    if s is not None and l is not None:
         s, l = s - 1, l - 1
     else:
         rv = c["a"]["rev"]

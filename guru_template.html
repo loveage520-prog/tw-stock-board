@@ -13,7 +13,7 @@
 .gu-tab span{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 #gu .gu-tab[aria-selected=true]{background:var(--fg);color:var(--card);border-color:var(--fg)}
 #gu .gu-tab[aria-selected=true] span{color:inherit;opacity:.75}
-@media(max-width:700px){.gu-tabs{display:flex;overflow-x:auto;margin-right:-16px;padding-right:16px;scrollbar-width:none}.gu-tab{flex:0 0 118px}}
+@media(max-width:700px){.gu-tabs{display:flex;overflow-x:auto;margin-right:-16px;padding-right:16px;scrollbar-width:none}.gu-tab{flex:0 0 142px}}
 .gu-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
 .gu-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
 .gu-chip{min-height:38px;padding:5px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:700;font-size:14px}
@@ -36,6 +36,8 @@
 .gu-flag{font-size:13px;margin:4px 0;color:var(--ds-warn,#B7791F);white-space:normal}
 #gu details{margin-top:12px}#gu summary{cursor:pointer;font-weight:700;min-height:32px}
 .gu-list{margin:6px 0 0;padding-left:20px;font-size:14px;line-height:1.7}
+.gu-warn{border:1px solid var(--ds-warn,#B7791F);color:var(--ds-warn,#B7791F);border-radius:10px;padding:8px 12px;margin:10px 0 0;font-size:14px}
+#gu .gu-so{background:none;border:0;padding:0;cursor:pointer;color:inherit;font-weight:700;min-height:24px;white-space:nowrap}
 .gu-empty{padding:26px 10px;text-align:center;color:var(--muted)}
 .gu-more{width:100%;min-height:42px;margin-top:10px;border-radius:10px;border:1px dashed var(--line);background:none;color:var(--accent);font-weight:700;cursor:pointer}
 @media(max-width:700px){#gu .gu-nm,#gu .gu-nm+div{min-width:112px}.gu-det{position:sticky;left:0;width:calc(100vw - 82px)}.gu-ck{grid-template-columns:1fr}}
@@ -43,6 +45,7 @@
 <main id="gu">
   <h1>五大師篩網</h1>
   <div class="gu-m gu-s" id="guSub">載入中…</div>
+  <div id="guWarn"></div>
   <div class="gu-tabs" id="guTabs" role="tablist" aria-label="選擇大師"></div>
   <section class="gu-card" id="guBody" aria-live="polite"></section>
   <p class="gu-m gu-s" style="line-height:1.7">五套規則各自獨立，不加總、不平均；同一檔被兩位選中也請分開看。門檻是依心法訂的假設，尚未回測，本頁不構成投資建議。趨勢欄（40 週均線）是另外附上的參考，不影響篩選結果。</p>
@@ -59,7 +62,7 @@ var ST_TIP = {hit: "條件全部符合", manual: "財報條件全部符合，還
 var $ = function(s){ return document.querySelector(s); };
 var esc = function(v){ return String(v == null ? "" : v).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
 var ls = {get: function(k){ try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function(k, v){ try { localStorage.setItem(k, v); } catch (e) {} }};
-var IDX = [], DATA = {}, g = ls.get("gu-g") || "buffett", m = ls.get("gu-m") || "TW", st = "", lv = "", q = "", open = "", lim = 20;
+var IDX = [], DATA = {}, g = ls.get("gu-g") || "buffett", m = ls.get("gu-m") || "TW", st = "", lv = "", q = "", open = "", lim = 20, so = "", sd = 1;
 if (!G.some(function(x){ return x[0] === g; })) g = "buffett";
 var RATIO = /本益比|PEG|估值|淨值|平均盈餘/;
 function val(k, v){
@@ -78,33 +81,64 @@ function get(f){
 function meta(gg, mm){ return IDX.filter(function(x){ return x.guru === gg && x.market === mm; })[0]; }
 function tabs(){
   $("#guTabs").innerHTML = G.map(function(x){
-    var a = meta(x[0], "TW"), b = meta(x[0], "US"), f = function(z){ return z ? z.count.hit + z.count.manual : "—"; };
-    return '<button class="gu-tab" role="tab" data-g="' + x[0] + '" aria-selected="' + (x[0] === g) + '"><b>' + x[1] + "</b><span>台 " + f(a) + "・美 " + f(b) + "<br>" + x[2] + "</span></button>"; }).join("");
+    var a = meta(x[0], "TW"), b = meta(x[0], "US"), k = x[0] === "hohn" && !(a && a.count.hit) && !(b && b.count.hit) ? "manual" : "hit", f = function(z){ return z ? z.count[k] : "—"; };
+    return '<button class="gu-tab" role="tab" data-g="' + x[0] + '" aria-selected="' + (x[0] === g) + '"><b>' + x[1] + "</b><span>" + (k === "manual" ? "待判斷" : "符合") + " 台 " + f(a) + "・美 " + f(b) + "<br>" + x[2] + "</span></button>"; }).join("");
 }
 function show(){
   tabs();
   var key = g + "_" + m.toLowerCase() + ".json", D = DATA[key];
   if (!meta(g, m)) { body(null, m === "US" ? "美股資料還沒抓到，抓到後會自動出現。" : "還沒有資料。"); return; }
-  if (!D) { $("#guBody").innerHTML = '<p class="gu-empty">載入中…</p>'; get(key).then(function(j){ DATA[key] = j; show(); }).catch(function(){ body(null, "暫時讀不到資料，請稍後再試。"); }); return; }
+  if (!D) {
+    $("#guBody").innerHTML = '<p class="gu-empty">載入中…</p>';
+    get(key).then(function(j){ if (!j || !Array.isArray(j.rows)) throw new Error("格式不對"); DATA[key] = j; if (key === g + "_" + m.toLowerCase() + ".json") show(); })
+      .catch(function(){ if (key === g + "_" + m.toLowerCase() + ".json") body(null, "暫時讀不到資料。", true); });
+    return;
+  }
   body(D);
 }
 function mk(){ return ["TW", "US"].map(function(x){ return '<button class="gu-chip" data-m="' + x + '" aria-pressed="' + (x === m) + '">' + (x === "TW" ? "台股" : "美股") + "</button>"; }).join(""); }
-function body(D, msg){
-  if (!D) { $("#guBody").innerHTML = '<div class="gu-bar">' + mk() + '</div><p class="gu-empty">' + esc(msg) + "</p>"; return; }
+/* 排序：點欄名切換；沒有數字的一律排最後 */
+function sv(r){ return so === "px" ? r.px : so === "tgt" ? (r.tgt ? r.px / r.tgt : null) : so === "mcap" ? r.mcap : so === "c" ? r.c : so === "st" ? Object.keys(ST).indexOf(r.st) : r.show[so]; }
+function pick(D){
+  var a = D.rows.filter(function(r){ return (!st || r.st === st) && (!lv || r.lv === lv) && (!q || (r.c + r.n + r.ind + r.lv).toLowerCase().indexOf(q.trim().toLowerCase()) >= 0); });
+  if (!so) return a;
+  return a.map(function(r, i){ return [sv(r), i, r]; }).sort(function(x, y){
+    var p = x[0], z = y[0]; if (p == null || z == null) return (p == null) - (z == null) || x[1] - y[1];
+    return (typeof p === "number" && typeof z === "number" ? p - z : String(p).localeCompare(String(z), "zh-TW", {numeric: true})) * sd || x[1] - y[1]; }).map(function(x){ return x[2]; });
+}
+function th(k, label, n){ return "<th" + (n ? ' class="n"' : "") + (so === k ? ' aria-sort="' + (sd > 0 ? "ascending" : "descending") + '"' : "") + '><button class="gu-so" data-o="' + esc(k) + '">' + esc(label) + (so === k ? (sd > 0 ? " ▲" : " ▼") : "") + "</button></th>"; }
+function csv(D){
+  var cols = D.rows.length ? Object.keys(D.rows[0].show) : [], c = function(v){ v = v == null ? "" : String(v); if (/^[=+@\-]/.test(v) && isNaN(v)) v = "'" + v; return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  var L = [["代號", "名稱", "產業", "分類", "結果", "股價", "目標買價"].concat(cols, ["市值", "趨勢", "沒過或缺資料的條件", "提醒"])];
+  pick(D).forEach(function(r){ L.push([r.c, r.n, r.ind, r.lv, ST[r.st], r.px, r.tgt == null ? "" : +r.tgt.toFixed(2)].concat(cols.map(function(k){ var v = r.show[k]; return typeof v === "number" ? +v.toFixed(4) : v; }),
+    [Math.round(r.mcap * (m === "TW" ? 1000 : 1)), r.tr, r.ck.filter(function(x){ return x.ok !== true && x.g !== "bonus"; }).map(function(x){ return x.k + "：" + x.v; }).join("；"), r.flag.join("；")])); });
+  var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + L.map(function(x){ return x.map(c).join(","); }).join("\r\n")], {type: "text/csv;charset=utf-8"}));
+  a.download = "五大師篩網_" + D.name + "_" + (m === "TW" ? "台股" : "美股") + "_" + D.built.slice(0, 10) + ".csv"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 5000);
+}
+function body(D, msg, retry){
+  if (!D) { $("#guBody").innerHTML = '<div class="gu-bar">' + mk() + '</div><p class="gu-empty">' + esc(msg) + "</p>" + (retry ? '<button class="gu-more" id="guRetry">再試一次</button>' : ""); return; }
   var lvs = g === "lynch" ? ["快速成長", "穩定成長", "緩慢成長", "景氣循環", "轉機", "資產"] : [];
-  var rows = D.rows.filter(function(r){ return (!st || r.st === st) && (!lv || r.lv === lv) && (!q || (r.c + r.n + r.ind).toLowerCase().indexOf(q.toLowerCase()) >= 0); });
-  var cols = D.rows.length ? Object.keys(D.rows[0].show) : [];
   var h = "<h2>" + esc(D.name) + '</h2><p style="margin:4px 0 0">' + esc(D.note) + "</p>"
     + '<div class="gu-bar">' + mk() + '<span class="gu-sep"></span><button class="gu-chip" data-s="" aria-pressed="' + (!st) + '">全部<i>' + D.rows.length + "</i></button>"
     + Object.keys(ST).filter(function(k){ return D.count[k]; }).map(function(k){ return '<button class="gu-chip" data-s="' + k + '" title="' + ST_TIP[k] + '" aria-pressed="' + (st === k) + '">' + ST[k] + "<i>" + D.count[k] + "</i></button>"; }).join("")
     + '<input class="gu-q" id="guQ" type="search" placeholder="搜尋代號、名稱、產業" aria-label="搜尋" value="' + esc(q) + '"></div>';
   if (lvs.length) h += '<div class="gu-bar" style="margin-top:0">' + lvs.map(function(x){ var n = D.rows.filter(function(r){ return r.lv === x; }).length; return n ? '<button class="gu-chip" data-l="' + x + '" aria-pressed="' + (lv === x) + '">' + x + "<i>" + n + "</i></button>" : ""; }).join("") + "</div>";
+  h += '<div id="guRows">' + table(D) + "</div>";
+  h += '<details><summary>買進前要自己回答的問題</summary><ol class="gu-list">' + D.ask.map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("") + "</ol></details>"
+    + "<details><summary>每一關刷掉多少家（檢查 " + D.tested + ' 家）</summary><div class="gu-scroll td-all"><table><thead><tr><th>條件</th><th class="n">符合</th><th class="n">不符合</th><th class="n">缺資料</th></tr></thead><tbody>'
+    + Object.keys(D.funnel).map(function(k){ var f = D.funnel[k]; return "<tr><td>" + esc(k) + '</td><td class="n">' + f[0] + '</td><td class="n">' + f[1] + '</td><td class="n">' + f[2] + "</td></tr>"; }).join("") + "</tbody></table></div></details>";
+  $("#guBody").innerHTML = h;
+  /* 打字時只換表格，不動搜尋框：注音、拼音選字才不會被打斷 */
+  var i = $("#guQ"); i.addEventListener("input", function(){ q = i.value; lim = 20; $("#guRows").innerHTML = table(D); });
+}
+function table(D){
+  var rows = pick(D), cols = D.rows.length ? Object.keys(D.rows[0].show) : [], h = "";
   if (!rows.length) h += '<p class="gu-empty">' + (D.rows.length ? "沒有符合搜尋或分類的股票。" : "檢查了 " + D.tested + " 家，目前沒有一家符合。沒有合格標的時，不用勉強買。") + "</p>";
   else {
-    h += '<div class="gu-scroll td-all"><table><thead><tr><th>股票</th><th>結果</th><th class="n">股價</th><th class="n">目標買價</th>' + cols.map(function(c){ return '<th class="n">' + esc(c) + "</th>"; }).join("") + '<th class="n">市值</th><th>趨勢</th></tr></thead><tbody>';
+    h += '<div class="gu-scroll td-all"><table><thead><tr>' + th("c", "股票") + th("st", "結果") + th("px", "股價", 1) + th("tgt", "目標買價", 1) + cols.map(function(c){ return th(c, c, 1); }).join("") + th("mcap", "市值", 1) + '<th>趨勢</th></tr></thead><tbody>';
     rows.slice(0, lim).forEach(function(r){
       var o = open === r.c;
-      h += '<tr class="r" data-c="' + esc(r.c) + '"><td><button class="gu-nm" aria-expanded="' + o + '">' + esc(r.c) + " " + esc(r.n) + '</button><div class="gu-m gu-s" style="white-space:normal;max-width:230px">' + esc(r.ind) + "・" + esc(r.lv) + '</div></td><td><span class="gu-pill ' + r.st + '">' + ST[r.st] + '</span></td><td class="n">' + px(r.px) + '</td><td class="n">' + (r.st === "wait" ? px(r.tgt) : r.st === "pending" ? "—" : "已到") + "</td>"
+      h += '<tr class="r" data-c="' + esc(r.c) + '"><td><button class="gu-nm" aria-expanded="' + o + '">' + esc(r.c) + " " + esc(r.n) + '</button><div class="gu-m gu-s" style="white-space:normal;max-width:230px">' + esc(r.ind) + "・" + esc(r.lv) + '</div></td><td><span class="gu-pill ' + r.st + '">' + ST[r.st] + '</span></td><td class="n">' + px(r.px) + '</td><td class="n">' + (r.st === "wait" ? px(r.tgt) : r.st === "pending" || r.tgt == null ? "—" : "已到") + "</td>"
         + cols.map(function(c){ return '<td class="n">' + val(c, r.show[c]) + "</td>"; }).join("") + '<td class="n">' + cap(r.mcap) + "</td><td>" + esc(r.tr || "—") + "</td></tr>";
       if (o) h += '<tr><td colspan="' + (cols.length + 6) + '"><div class="gu-det"><div class="gu-ck">' + r.ck.map(function(c){ return "<div>" + (c.ok === true ? '<span class="gu-ok" title="符合">✓</span>' : c.ok === false ? '<span class="gu-no" title="不符合">✗</span>' : '<span class="gu-na" title="資料不足">?</span>') + "<span><b>" + esc(c.k) + "</b>　" + esc(c.v) + '<br><span class="gu-m">' + esc(c.need) + "</span></span></div>"; }).join("") + "</div>"
         + r.flag.map(function(f){ return '<p class="gu-flag">' + esc(f) + "</p>"; }).join("")
@@ -112,27 +146,35 @@ function body(D, msg){
     });
     h += "</tbody></table></div>" + (rows.length > lim ? '<button class="gu-more" id="guMore">再看 ' + Math.min(40, rows.length - lim) + " 檔（共 " + rows.length + " 檔）</button>" : "");
   }
-  h += '<details><summary>買進前要自己回答的問題</summary><ol class="gu-list">' + D.ask.map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("") + "</ol></details>"
-    + "<details><summary>每一關刷掉多少家（檢查 " + D.tested + ' 家）</summary><div class="gu-scroll td-all"><table><thead><tr><th>條件</th><th class="n">符合</th><th class="n">不符合</th><th class="n">缺資料</th></tr></thead><tbody>'
-    + Object.keys(D.funnel).map(function(k){ var f = D.funnel[k]; return "<tr><td>" + esc(k) + '</td><td class="n">' + f[0] + '</td><td class="n">' + f[1] + '</td><td class="n">' + f[2] + "</td></tr>"; }).join("") + "</tbody></table></div></details>";
-  $("#guBody").innerHTML = h;
-  var i = $("#guQ"); i.addEventListener("input", function(){ q = i.value; lim = 20; var p = i.selectionStart; body(D); var n = $("#guQ"); n.focus(); n.setSelectionRange(p, p); });
+  return h + (rows.length ? '<button class="gu-chip" id="guCsv" style="margin-top:10px">下載這份清單（Excel 可開）</button>' : "");
 }
 document.addEventListener("click", function(e){
-  var t = e.target.closest(".gu-tab,.gu-chip,#guMore,#gu tr.r"); if (!t || t.dataset.k) return;
-  if (t.dataset.g) { g = t.dataset.g; ls.set("gu-g", g); st = lv = q = open = ""; lim = 20; show(); return; }
-  if (t.dataset.m) { m = t.dataset.m; ls.set("gu-m", m); st = lv = q = open = ""; lim = 20; show(); return; }
-  if (t.id === "guMore") lim += 40;
+  var t = e.target.closest(".gu-tab,.gu-chip,.gu-so,#guMore,#guRetry,#gu tr.r"); if (!t || t.dataset.k) return;
+  if (t.dataset.g) { g = t.dataset.g; ls.set("gu-g", g); st = lv = q = open = so = ""; sd = 1; lim = 20; show(); return; }
+  if (t.dataset.m) { m = t.dataset.m; ls.set("gu-m", m); st = lv = q = open = so = ""; sd = 1; lim = 20; show(); return; }
+  if (t.id === "guRetry") { if (IDX.length) show(); else init(); return; }
+  if (t.id === "guCsv") { csv(DATA[g + "_" + m.toLowerCase() + ".json"]); return; }
+  if (t.dataset.o) { if (so === t.dataset.o) { if (sd > 0) sd = -1; else { so = ""; sd = 1; } } else { so = t.dataset.o; sd = 1; } lim = 20; }
+  else if (t.id === "guMore") lim += 40;
   else if (t.dataset.s != null) { st = t.dataset.s; lim = 20; }
   else if (t.dataset.l) { lv = lv === t.dataset.l ? "" : t.dataset.l; lim = 20; }
   else if (t.dataset.c) open = open === t.dataset.c ? "" : t.dataset.c;
-  show();
+  /* 只動到表格的操作就只換表格；換完把鍵盤焦點放回原來的按鈕 */
+  var D = DATA[g + "_" + m.toLowerCase() + ".json"], part = (t.dataset.o || t.dataset.c || t.id === "guMore") && D && $("#guRows");
+  if (part) part.innerHTML = table(D); else show();
+  var k = ["o", "c", "s", "l"].filter(function(x){ return t.dataset[x] != null; })[0], el = k && [].slice.call(document.querySelectorAll("#gu [data-" + k + "]")).filter(function(x){ return x.dataset[k] === t.dataset[k]; })[0];
+  if (el) (k === "c" ? el.querySelector(".gu-nm") : el).focus({preventScroll: true});
 });
-get("index.json").then(function(j){
+function init(){ get("index.json").then(function(j){
+  if (!Array.isArray(j)) throw new Error("格式不對");
   IDX = j; var a = j.filter(function(x){ return x.market === "TW"; })[0], b = j.filter(function(x){ return x.market === "US"; })[0];
   var d = function(s){ s = String(s || ""); return s.length === 7 ? (+s.slice(0, 3) + 1911) + "/" + s.slice(3, 5) + "/" + s.slice(5) : s.replace(/^(\d{4})(\d\d)(\d\d)$/, "$1/$2/$3"); };
   $("#guSub").textContent = (a ? "台股：" + a.asof + "，股價 " + d(a.price_date) : "台股：尚無資料") + "　｜　" + (b ? "美股：" + b.asof + "，股價 " + d(b.price_date) : "美股：尚無資料");
+  /* 每週六更新一次；超過 9 天沒更新，或股價日期太舊，就提醒 */
+  var old = j.filter(function(x){ return Date.now() - Date.parse(x.built.replace(" ", "T") + ":00+08:00") > 9 * 864e5; });
+  if (old.length) $("#guWarn").innerHTML = '<p class="gu-warn">' + (INLINE ? "這是 " + esc(old[0].built.slice(0, 10)) + " 存下來的版本，股價可能已經不同。" : "有 " + old.length + " 份結果超過 9 天沒更新（最舊 " + esc(old.map(function(x){ return x.built.slice(0, 10); }).sort()[0]) + "），股價和名單可能已經過時。") + "</p>";
   show();
-}).catch(function(){ $("#guSub").textContent = "暫時讀不到篩選結果，請稍後再試。"; });
+}).catch(function(){ $("#guSub").textContent = "暫時讀不到篩選結果。"; body(null, "可能是網路不穩，或 GitHub 暫時沒回應。", true); }); }
+init();
 })();
 </script>

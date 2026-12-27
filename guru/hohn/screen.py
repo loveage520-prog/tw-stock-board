@@ -11,7 +11,27 @@ from guru.engine import check
 ID, NAME = "HOHN", "霍恩"
 NOTE = "便宜但壁壘不足，第一關就淘汰。個人版單一持股建議不超過 10–15%。"
 ASK = ["有錢的新對手，五年內能複製它嗎？", "客戶不用它，會有多麻煩？", "它能漲價而不掉客戶嗎？過去有證據嗎？", "什麼技術可能讓它變成下一個黃頁？", "經營者會不會把現金拿去做爛併購？"]
-MOAT = yaml.safe_load((Path(__file__).parent / "moat.yaml").read_text("utf-8")) or {}
+TYPES = ("實體資產", "智慧財產", "已安裝基礎", "網路效應", "轉換成本", "品牌")
+
+
+def load_moat(f) -> dict:
+    """讀人工壁壘。代號不加引號也可以；類型寫錯、沒寫證據的不算，並印出提醒"""
+    try:
+        d = yaml.load(Path(f).read_text("utf-8-sig"), Loader=yaml.BaseLoader) or {}
+    except yaml.YAMLError as e:
+        print(f"⚠ moat.yaml 格式有誤，這次全部當成還沒填：{str(e).splitlines()[-1].strip()}")
+        return {}
+    out = {}
+    for code, v in (d.items() if isinstance(d, dict) else ()):
+        good = {k: t for k, t in v.items() if k in TYPES and str(t).strip()} if isinstance(v, dict) else {}
+        for k in (v if isinstance(v, dict) else {}):
+            if k not in good:
+                print(f"⚠ moat.yaml {code}「{k}」不算：" + ("沒有寫證據" if k in TYPES else "不是六種壁壘之一"))
+        out[str(code).strip().upper()] = good
+    return out
+
+
+MOAT = load_moat(Path(__file__).parent / "moat.yaml")
 # 他避開的產業：銀行、保險、資產管理、汽車、零售、原物料、化石燃料、航空、媒體、廣告代理
 BAD_TW = {"金融保險業", "金融業", "汽車工業", "貿易百貨業", "貿易百貨", "水泥工業", "塑膠工業", "鋼鐵工業", "橡膠工業", "造紙工業", "化學工業", "油電燃氣業", "農業科技業", "食品工業", "紡織纖維", "玻璃陶瓷", "文化創意業"}
 BAD_US2 = ("10", "12", "13", "14", "26", "29", "33", "52", "53", "54", "55", "56", "57", "58", "59", "60", "61", "62", "63", "64", "67")

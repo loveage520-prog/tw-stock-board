@@ -5,6 +5,7 @@ from __future__ import annotations
 import gzip
 import json
 import math
+import os
 import re
 import time
 from pathlib import Path
@@ -31,16 +32,32 @@ def num(v):
 
 def save(name: str, obj) -> Path:
     CACHE.mkdir(parents=True, exist_ok=True)
-    f = CACHE / name
-    f.write_bytes(gzip.compress(json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode("utf-8"), mtime=0))
-    return f
+    return write_safe(CACHE / name, gzip.compress(json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode("utf-8"), mtime=0))
+
+
+def write_safe(f: Path, data: bytes) -> Path:
+    """先寫暫存檔再換上去：中途斷電、關視窗都不會留下寫一半的檔。OneDrive 正在同步時會短暫鎖檔，等一下再試"""
+    f.parent.mkdir(parents=True, exist_ok=True)
+    t = f.with_name(f.name + ".tmp")
+    t.write_bytes(data)
+    for i in range(6):
+        try:
+            os.replace(t, f)
+            return f
+        except PermissionError:
+            time.sleep(1 + i)
+    raise RuntimeError(f"{f.name} 被別的程式鎖住，請關掉後再跑一次")
 
 
 def load(name: str, default=None):
     f = CACHE / name
     if not f.exists():
         return default
-    return json.loads(gzip.decompress(f.read_bytes()).decode("utf-8"))
+    try:
+        return json.loads(gzip.decompress(f.read_bytes()).decode("utf-8"))
+    except (OSError, EOFError, ValueError) as e:      # 檔案壞了：當成沒有，重新抓
+        print(f"{name} 損壞（{type(e).__name__}），這次重新抓")
+        return default
 
 
 def yahoo_weekly(tickers: list[str], log, chunk: int = 100, years: int = 5) -> dict:

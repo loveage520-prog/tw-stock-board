@@ -118,6 +118,16 @@ def one(u: dict):
     return u["t"] + "：" + err[:80]
 
 
+def plan(uni: list, old: dict, fresh: str) -> list:
+    """這次要抓誰：沒抓過的先抓，再抓最舊的；fresh 之後抓過的不重抓"""
+    return sorted((u for u in uni if old.get(u["t"], {}).get("got", "") < fresh), key=lambda u: old.get(u["t"], {}).get("got", ""))
+
+
+def keep(uni: list, old: dict, oldest: str = "") -> dict:
+    """還在成分股裡的公司先留著上次的財報（太舊的不要），沒輪到更新也不會憑空消失"""
+    return {u["t"]: old[u["t"]] for u in uni if u["t"] in old and old[u["t"]].get("got", "") >= oldest}
+
+
 def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
     logging.getLogger("yfinance").setLevel(logging.CRITICAL)
@@ -125,13 +135,23 @@ def main():
     if old and datetime.now() - datetime.fromisoformat(old["built"]) < timedelta(days=5) and len(old["rows"]) > 1350:
         rows, built = old["rows"], old["built"]
     else:
-        uni = universe()
+        prev = {r["t"]: {"got": (old["built"] or "")[:10], **r} for r in (old or {}).get("rows", [])}
+        try:
+            uni = universe()
+        except Exception as e:  # noqa: BLE001
+            uni = []
+            log.info("成分股名單抓不到：%s", str(e)[:120])
+        if len(uni) < 1300:
+            if not prev:
+                raise SystemExit("沒有成分股名單，也沒有上次的資料")
+            log.info("名單只有 %d 家，沿用上次的 %d 家", len(uni), len(prev))
+            uni = [{k: r[k] for k in ("t", "n", "ex", "ind", "sic") if k in r} for r in prev.values()]
         # 分批抓、每批存檔；時間到就先收工，下次從沒抓到的接著抓
-        part = load("us_yahoo_part.json.gz", {})
-        fresh = f"{datetime.now() - timedelta(days=5):%Y-%m-%d}"
-        have = {t: r for t, r in part.items() if r.get("got", "") >= fresh}
-        todo, bad, t0 = [u for u in uni if u["t"] not in have], [], time.time()
-        log.info("已有 %d 家，這次要抓 %d 家", len(have), len(todo))
+        part = {**prev, **load("us_yahoo_part.json.gz", {})}
+        fresh, oldest = (f"{datetime.now() - timedelta(days=n):%Y-%m-%d}" for n in (5, 150))
+        have = keep(uni, part, oldest)
+        todo, bad, t0 = plan(uni, have, fresh), [], time.time()
+        log.info("手上有 %d 家，這次要更新 %d 家", len(have), len(todo))
         for i in range(0, len(todo), 40):
             if time.time() - t0 > BUDGET:
                 log.info("時間到，剩 %d 家下次再抓", len(todo) - i)
@@ -158,7 +178,10 @@ def main():
     px = yahoo_weekly([r["t"] for r in rows] + ["^GSPC"], log)
     for r in rows:
         r["px"] = px.get(r["t"]) or r.get("px")
-    save("us_yahoo.json.gz", {"built": built, "src": "yahoo", "index": {"^GSPC": px.get("^GSPC")}, "rows": rows})
+    idx = px.get("^GSPC") or ((old or {}).get("index") or {}).get("^GSPC")
+    save("us_yahoo.json.gz", {"built": built, "src": "yahoo", "index": {"^GSPC": idx}, "rows": rows})
+    if sum(1 for r in rows if r.get("px")) < len(rows) * .9:
+        log.info("⚠ 只有 %d／%d 家有股價", sum(1 for r in rows if r.get("px")), len(rows))
     log.info("完成 %d 家", len(rows))
 
 
