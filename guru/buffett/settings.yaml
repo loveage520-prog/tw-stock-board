@@ -1,0 +1,19 @@
+# 巴菲特（BUFFETT）專用設定。只影響巴菲特篩網。
+common:
+  min_years: 10                 # 至少十個年度，才談得上「已證明的穩定獲利」
+  roe_avg_strict: 0.20          # 嚴格級：1987 年股東信引用的《財星》標準
+  roe_min_strict: 0.15
+  roe_avg_watch: 0.15           # 觀察級（我們的假設）
+  roe_min_watch: 0.10
+  loss_years_max: 0
+  debt_to_equity_max: 0.50      # 有息負債／股東權益
+  owner_earnings_positive_years: 8
+  retained_dollar_min: 1.0      # 一美元測試
+  oe_yield_min: 0.05            # 業主盈餘／市值
+  price_to_value_max: 0.75      # 安全邊際
+  growth_cap: 0.05              # 估值用的成長率上限
+  discount: 0.10
+  terminal: 0.02
+  wait_max_ratio: 1.6
+tw: {min_daily_turnover: 20000000}   # 新台幣／日
+us: {min_daily_turnover: 2000000, min_price: 3}

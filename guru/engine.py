@@ -51,7 +51,7 @@ ORDER = {"hit": 0, "manual": 1, "wait": 2, "pending": 3}
 def run(guru: str, markets=("TW", "US"), quiet=False) -> dict:
     from .data.company import load_companies
     mod = importlib.import_module(f"guru.{guru}.screen")
-    cfg_all = yaml.safe_load((HERE / guru / "config.yaml").read_text("utf-8"))
+    cfg_all = yaml.safe_load((HERE / guru / "settings.yaml").read_text("utf-8"))
     res = {}
     for mk in markets:
         cs, meta = load_companies(mk)

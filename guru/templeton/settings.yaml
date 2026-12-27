@@ -1,0 +1,12 @@
+# 坦伯頓（TEMPLETON）專用設定。只影響坦伯頓篩網。
+common:
+  sector_rank_max: 5            # 產業領導者：同業營收前五
+  op_positive_years: 4          # 近五年至少四年營業利益為正
+  roe_avg_min: 0.10
+  debt_to_equity_max: 0.60
+  price_to_avg_eps_max: 12      # 用近五年平均盈餘，不用單一年度
+  stock_drawdown: 0.40          # 個股離五年高點跌幅
+  market_drawdown: 0.20         # 或大盤離一年高點跌幅
+  wait_max_ratio: 1.6           # 願望清單：離目標價 60% 以內都列出來
+tw: {min_daily_turnover: 10000000}
+us: {min_daily_turnover: 1000000, min_price: 2}

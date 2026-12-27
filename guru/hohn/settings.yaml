@@ -1,0 +1,13 @@
+# 霍恩（HOHN）專用設定。只影響霍恩篩網。
+common:
+  years: 8
+  roe_min_each_year: 0.15
+  gross_margin_std_max: 0.03
+  op_margin_min: 0.20
+  fcf_conversion_min: 0.80      # 五年自由現金流合計／淨利合計
+  revenue_cagr_min: 0.05
+  fcf_yield_min: 0.035
+  moat_types_min: 2             # moat.yaml 至少要寫兩種壁壘才算通過
+  wait_max_ratio: 1.6
+tw: {min_daily_turnover: 20000000}
+us: {min_daily_turnover: 5000000, min_price: 5}

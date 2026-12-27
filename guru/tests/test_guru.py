@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def cfg(g, m="tw"):
-    d = yaml.safe_load((ROOT / g / "config.yaml").read_text("utf-8"))
+    d = yaml.safe_load((ROOT / g / "settings.yaml").read_text("utf-8"))
     return {**d["common"], **d[m]}
 
 

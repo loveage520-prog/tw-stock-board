@@ -1,0 +1,21 @@
+# 林區（LYNCH）專用設定。只影響林區篩網。六大分類的門檻目前依書摘整理，待原書核對。
+common:
+  fast_growth: 0.20
+  stalwart_growth: 0.08
+  unsustainable_growth: 0.50    # 超過就標示「難持續」
+  peg_growth_cap: 0.30          # 算 PEG 時成長率上限，避免低基期灌水
+  fast_revenue_growth: 0.10     # 快速成長股營收也要跟著長
+  fast_peg_max: 1.0
+  fast_debt_to_equity_max: 0.50
+  stalwart_peg_max: 1.5
+  stalwart_debt_to_equity_max: 1.0
+  inventory_gap: 0.20           # 存貨增速比營收快 20 個百分點以上＝警訊
+  cyclical_margin_range: 0.15
+  cyclical_margin_drop: 0.10    # 營業利益率曾從高點掉 10 個百分點以上，才算循環
+  cyclical_pb_percentile: 0.25
+  leverage_max: 1.0             # 總負債／權益（循環、轉機、資產、緩慢成長用）
+  turnaround_current_ratio: 1.5
+  asset_cover: 0.60             # （現金＋投資－負債）／市值
+  wait_max_ratio: 1.3
+tw: {min_daily_turnover: 20000000, slow_yield_min: 0.05}
+us: {min_daily_turnover: 2000000, min_price: 3, slow_yield_min: 0.035}

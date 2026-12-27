@@ -45,4 +45,4 @@ jobs:
           { python -m guru.run_all TW && python -m guru.data.tw_enrich && python -m guru.run_all; } 2>&1 | tee guru_data/logs/screen.txt
       - name: 存回 guru-data 分支
         if: always()
-        run: rm -rf guru_data/tmp guru_data/extra; ls -laR guru_data; bash cloud/git_push_dir.sh guru_data guru-data
+        run: "[ -d guru_data/cache ] || exit 0; rm -rf guru_data/tmp guru_data/extra; ls -laR guru_data; bash cloud/git_push_dir.sh guru_data guru-data"

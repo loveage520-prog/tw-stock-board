@@ -1,0 +1,14 @@
+# 許洛斯（SCHLOSS）專用設定。只影響許洛斯篩網。
+common:
+  pb_max: 1.00                  # 1989 年訪談：約在淨值附近買
+  pb_bonus: 0.67
+  pb_reject: 2.00               # 訪談中的紅線
+  liabilities_to_equity_max: 1.00   # 1994 年備忘錄
+  near_low_ratio: 1.15          # 不高於近三年低點的 115%
+  low_weeks: 156
+  listed_years_min: 10
+  profit_years: 7               # 十年中至少七年賺錢
+  bvps_decline_years: 3
+  wait_max_ratio: 1.25
+tw: {min_daily_turnover: 3000000}    # 許洛斯常買冷門股，流動性門檻放低
+us: {min_daily_turnover: 300000, min_price: 1}
