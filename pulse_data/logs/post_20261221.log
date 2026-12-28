@@ -1,0 +1,10 @@
+18:07:25 2026-12-21 櫃買資料抓取失敗：('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))
+18:07:25 台股法人：2026-12-01～2026-12-21，共 15 個交易日
+18:07:25 美股：下載 541 檔一年日線
+18:07:46 美股：2026-12-18，共 539 檔有資料，取前 100
+18:07:46 → post_board.html
+21:46:49 2026-12-21 櫃買資料抓取失敗：('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))
+21:46:49 台股法人：2026-12-01～2026-12-21，共 15 個交易日
+21:46:49 美股：下載 541 檔一年日線
+21:47:07 美股：2026-12-18，共 539 檔有資料，取前 100
+21:47:07 → post_board.html
