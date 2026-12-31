@@ -142,40 +142,41 @@ function table(){
 }
 
 /* ---------- 圖 ---------- */
+const NW = innerWidth <= 760;  // 手機用較窄的畫布，字才不會縮到看不見
 function barLine(labels, bars, bars0, line, opt){
-  const W = 620, H = 236, PL = 46, PR = 44, PT = 20, PB = 34, n = labels.length;
+  const W = NW ? 360 : 620, H = 236, PL = 46, PR = 44, PT = 20, PB = 34, n = labels.length, EV = NW ? opt.every * 2 : opt.every;
   if (!n) return "";
   const bmax = Math.max(...bars.filter(v => v != null), ...(bars0 || []).filter(v => v != null), 0) * 1.12 || 1;
   const lv = line.filter(v => v != null), lmin = Math.min(0, ...lv), lmax = Math.max(0, ...lv), lk = (lmax - lmin) || 1;
   const bw = (W - PL - PR) / n, X = i => PL + i * bw + bw / 2, YB = v => PT + (1 - v / bmax) * (H - PT - PB), YL = v => PT + (lmax - v) / lk * (H - PT - PB);
   let g = "";
-  for (let t = 0; t <= 4; t++) { const v = bmax * t / 4, y = YB(v); g += `<line x1="${PL}" x2="${W - PR}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--line)"/><text x="${PL - 4}" y="${(y + 3).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--muted)">${f1(v, v >= 100 ? 0 : 1)}</text>`; }
+  for (let t = 0; t <= 4; t++) { const v = bmax * t / 4, y = YB(v); g += `<line x1="${PL}" x2="${W - PR}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--line)"/><text x="${PL - 4}" y="${(y + 3).toFixed(1)}" text-anchor="end" font-size="${NW ? 12 : 10}" fill="var(--muted)">${f1(v, v >= 100 ? 0 : 1)}</text>`; }
   if (lmin < 0) g += `<line x1="${PL}" x2="${W - PR}" y1="${YL(0).toFixed(1)}" y2="${YL(0).toFixed(1)}" stroke="var(--muted)" stroke-dasharray="3 3"/>`;
   const w = Math.max(2, bw * (bars0 ? .38 : .66));
   labels.forEach((lb, i) => {
     if (bars0 && bars0[i] != null) g += `<rect x="${(X(i) - w - 1).toFixed(1)}" y="${YB(bars0[i]).toFixed(1)}" width="${w.toFixed(1)}" height="${(YB(0) - YB(bars0[i])).toFixed(1)}" fill="var(--bar)"/>`;
     if (bars[i] != null) g += `<rect x="${(bars0 ? X(i) + 1 : X(i) - w / 2).toFixed(1)}" y="${YB(bars[i]).toFixed(1)}" width="${w.toFixed(1)}" height="${(YB(0) - YB(bars[i])).toFixed(1)}" fill="var(--bar2)" rx="1"><title>${esc(lb)}：${f1(bars[i])}</title></rect>`;
-    if (i % opt.every === 0 || i === n - 1) g += `<text x="${X(i).toFixed(1)}" y="${H - PB + 14}" text-anchor="middle" font-size="10" fill="var(--muted)">${esc(opt.lab(lb))}</text>`;
+    if (i % EV === 0 && (!NW || i <= n - 1 - EV * .6) || i === n - 1) g += `<text x="${X(i).toFixed(1)}" y="${H - PB + 14}" text-anchor="middle" font-size="${NW ? 12 : 10}" fill="var(--muted)">${esc(opt.lab(lb))}</text>`;
   });
   const pts = line.map((v, i) => v == null ? null : `${X(i).toFixed(1)},${YL(v).toFixed(1)}`).filter(Boolean);
   g += `<polyline fill="none" stroke="var(--eps)" stroke-width="2" points="${pts.join(" ")}"/>`;
   line.forEach((v, i) => { if (v != null) g += `<circle cx="${X(i).toFixed(1)}" cy="${YL(v).toFixed(1)}" r="2.6" fill="var(--eps)"><title>${esc(labels[i])}：${opt.lfmt(v)}</title></circle>`; });
-  for (let t = 0; t <= 2; t++) { const v = lmin + lk * t / 2; g += `<text x="${W - PR + 4}" y="${(YL(v) + 3).toFixed(1)}" font-size="10" fill="var(--eps)">${opt.lfmt(v)}</text>`; }
+  for (let t = 0; t <= 2; t++) { const v = lmin + lk * t / 2; g += `<text x="${W - PR + 4}" y="${(YL(v) + 3).toFixed(1)}" font-size="${NW ? 12 : 10}" fill="var(--eps)">${opt.lfmt(v)}</text>`; }
   const li = line.length - 1;
-  if (line[li] != null) g += `<text x="${(X(li)).toFixed(1)}" y="${(YL(line[li]) - 7).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--eps)">${opt.lfmt(line[li])}</text>`;
+  if (line[li] != null) g += `<text x="${(X(li)).toFixed(1)}" y="${(YL(line[li]) - 7).toFixed(1)}" text-anchor="middle" font-size="${NW ? 13 : 11}" font-weight="700" fill="var(--eps)">${opt.lfmt(line[li])}</text>`;
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opt.aria)}">${g}</svg>`;
 }
 function lines3(labels, series){
-  const W = 620, H = 200, PL = 40, PR = 50, PT = 10, PB = 30, n = labels.length;
+  const W = NW ? 360 : 620, H = 200, PL = 40, PR = 50, PT = 10, PB = 30, n = labels.length;
   const all = series.flatMap(s => s.v).filter(v => v != null); if (!all.length) return "";
   const lo = Math.min(0, ...all), hi = Math.max(...all) * 1.1 || 1, X = i => PL + (i + .5) * (W - PL - PR) / n, Y = v => PT + (hi - v) / (hi - lo) * (H - PT - PB);
   let g = "";
-  for (let t = 0; t <= 4; t++) { const v = lo + (hi - lo) * t / 4; g += `<line x1="${PL}" x2="${W - PR}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--line)"/><text x="${PL - 4}" y="${(Y(v) + 3).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--muted)">${(v * 100).toFixed(0)}%</text>`; }
-  labels.forEach((lb, i) => { if (i % 2 === 0 || i === n - 1) g += `<text x="${X(i).toFixed(1)}" y="${H - PB + 14}" text-anchor="middle" font-size="10" fill="var(--muted)">${esc(lb.slice(2))}</text>`; });
+  for (let t = 0; t <= 4; t++) { const v = lo + (hi - lo) * t / 4; g += `<line x1="${PL}" x2="${W - PR}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--line)"/><text x="${PL - 4}" y="${(Y(v) + 3).toFixed(1)}" text-anchor="end" font-size="${NW ? 12 : 10}" fill="var(--muted)">${(v * 100).toFixed(0)}%</text>`; }
+  labels.forEach((lb, i) => { if (i % (NW ? 4 : 2) === 0 || i === n - 1) g += `<text x="${X(i).toFixed(1)}" y="${H - PB + 14}" text-anchor="middle" font-size="${NW ? 12 : 10}" fill="var(--muted)">${esc(lb.slice(2))}</text>`; });
   series.forEach(s => {
     const pts = s.v.map((v, i) => v == null ? null : `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).filter(Boolean);
     g += `<polyline fill="none" stroke="${s.c}" stroke-width="2" points="${pts.join(" ")}"/>`;
-    const li = s.v.length - 1; if (s.v[li] != null) g += `<text x="${(X(li) + 6).toFixed(1)}" y="${(Y(s.v[li]) + 4).toFixed(1)}" font-size="11" font-weight="700" fill="${s.c}">${(s.v[li] * 100).toFixed(1)}%</text>`;
+    const li = s.v.length - 1; if (s.v[li] != null) g += `<text x="${(X(li) + 6).toFixed(1)}" y="${(Y(s.v[li]) + 4).toFixed(1)}" font-size="${NW ? 13 : 11}" font-weight="700" fill="${s.c}">${(s.v[li] * 100).toFixed(1)}%</text>`;
   });
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="利潤率趨勢">${g}</svg>`;
 }

@@ -151,7 +151,7 @@
       bigEarn.length ? "美股財報：" + bigEarn.join("、") : ""].filter(Boolean).join(" ・ ");
     var h = line ? '<p class="wk-line">' + esc(line) + "</p>" : "";
     h += '<div class="wk-kpis">' +
-      kpi(W.recap ? W.recap.tw.length + W.recap.us.length : 0, "會後重點", "wkRecap") + kpi(notes.length, "休市提醒", "wkDays") + kpi(econ.length, "經濟數據", "wkEcon") + kpi(earn.length, "美股財報", "wkEarn") + kpi(conf.length, "台股法說會", "wkConf") + kpi(div.length, "除權息", "wkDiv") + "</div>";
+      kpi(W.recap ? W.recap.tw.length + W.recap.us.length : 0, "會後重點", "wkRecap") + kpi(hol.length, "休市", "wkDays") + kpi(econ.length, "經濟數據", "wkEcon") + kpi(earn.length, "美股財報", "wkEarn") + kpi(conf.length, "台股法說會", "wkConf") + kpi(div.length, "除權息", "wkDiv") + "</div>";
 
     // 每日行程
     h += '<section class="wk-sec" id="wkDays"><h2>每日行程 <small>時間都是台灣時間</small></h2><div class="wk-days">' + days.map(function (d) {
@@ -160,9 +160,9 @@
       econ.filter(function (e) { return e.d === d && e.lv >= 2; }).forEach(function (e) { it.push('<div class="wk-it"><i class="us">數據</i><span class="x">' + esc(e.zh) + " <small>" + esc(e.tw.slice(6)) + "</small></span></div>"); });
       earn.filter(function (e) { return e.d === d; }).slice(0, 4).forEach(function (e) { it.push('<div class="wk-it"><i class="us">財報</i><span class="x">' + esc(e.zh || e.n) + " <small>" + esc(e.s) + "・" + esc(e.t.slice(0, 2)) + "</small></span></div>"); });
       var cf = conf.filter(function (e) { return e.d === d; });
-      if (cf.length) it.push('<div class="wk-it"><i class="tw">法說</i><span class="x">' + cf.slice(0, 4).map(function (e) { return esc(e.n); }).join("、") + (cf.length > 4 ? " <small>等 " + cf.length + " 家</small>" : "") + "</span></div>");
+      if (cf.length) it.push('<div class="wk-it"><i class="tw">法說</i><span class="x">' + cf.slice(0, 4).map(function (e) { return stock(e.c, e.n); }).join("、") + (cf.length > 4 ? " <small>等 " + cf.length + " 家</small>" : "") + "</span></div>");
       var dv = div.filter(function (e) { return e.d === d; });
-      if (dv.length) it.push('<div class="wk-it"><i class="tw">除權息</i><span class="x">' + dv.map(function (e) { return esc(e.n); }).join("、") + "</span></div>");
+      if (dv.length) it.push('<div class="wk-it"><i class="tw">除權息</i><span class="x">' + dv.map(function (e) { return stock(e.c, e.n); }).join("、") + "</span></div>");
       return '<div class="wk-card wk-day' + (d === today ? " today" : "") + '"><div class="wk-dh"><b>' + md(d).replace(/（.*/, "") + "</b><span>星期" + WD[new Date(d + "T00:00:00").getDay()] + (d === today ? "・今天" : "") + "</span></div>" +
         (it.length ? it.join("") : '<div class="wk-empty">沒有特別的事</div>') + "</div>";
     }).join("") + "</div></section>";

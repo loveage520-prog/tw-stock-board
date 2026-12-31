@@ -54,12 +54,16 @@
 @media(max-width:900px){.xg-g2{grid-template-columns:minmax(0,1fr)}}
 .xg-ph{display:grid;gap:8px;margin-top:10px}.xg-ph div{padding:10px;border:1px dashed var(--line);border-radius:10px;font-size:13px}
 .xg-note{font-size:12px;color:var(--muted);margin-top:14px;line-height:1.7}
+.xg-warn{margin:10px 0 0;padding:10px 12px;border-radius:10px;border:1px solid var(--ds-warn,#B7791F);color:var(--ds-warn,#B7791F);font-size:14px;line-height:1.55}
+.xg-fail .xg-main,.xg-fail .xg-g2{display:none}
+@media(max-width:700px){#xgDetail .xg-scroll th:nth-child(2),#xgDetail .xg-scroll td:nth-child(2){position:sticky;left:0;z-index:1;background:var(--card);box-shadow:1px 0 0 var(--line)}}
 </style>
 <main id="xg" class="xg-loading">
   <div class="xg-top">
     <div>
       <h1 id="xgHead">小哥招式篩網</h1>
       <div class="xg-mute xg-sm" id="xgSub">載入中…</div>
+      <div id="xgWarn"></div>
     </div>
     <div class="xg-kpis" id="xgKpis"></div>
   </div>
@@ -111,7 +115,9 @@ function render(){
   var top = avail.slice().sort(function(a, b){ return cnt[b.id] - cnt[a.id]; })[0];
   $("#xgHead").textContent = codes(function(){ return true; }) + " 檔股票命中至少一個小哥招式";
   $("#xgSub").textContent = "資料日期 " + String(D.data_date).replace(/-/g, "").replace(/^(\d{4})(\d\d)(\d\d)$/, "$1/$2/$3") + "，掃描上市櫃 " + D.universe_size + " 檔；命中最多的是「" + top.name + "」" + cnt[top.id] + " 檔。";
-  $("#xgKpis").innerHTML = [[avail.length, "可用招式"], [codes(function(s){ return s.side === "多"; }), "多方命中"], [codes(function(s){ return s.side === "空" || s.side === "警示"; }), "空方／警示"]]
+  var wm = String(D.notes || "").match(/主力資料只到 (\d+\/\d+)/), nj = avail.filter(function(s){ return !cnt[s.id] && par[s.id]; }).length;
+  $("#xgWarn").innerHTML = wm ? '<p class="xg-warn">分點主力資料只到 ' + esc(wm[1]) + "，有 " + nj + " 個招式今天無法判斷（不是沒有股票符合）。</p>" : "";
+  $("#xgKpis").innerHTML = [[avail.length - nj, "今天能判斷的招式"], [codes(function(s){ return s.side === "多"; }), "多方命中"], [codes(function(s){ return s.side === "空" || s.side === "警示"; }), "空方／警示"]]
     .map(function(x){ return '<div class="xg-kpi"><b>' + esc(x[0]) + "</b><span>" + esc(x[1]) + "</span></div>"; }).join("");
   $("#xgCats").innerHTML = CATS.map(function(c){ return '<button class="xg-chip" aria-pressed="' + (c === cat) + '" data-c="' + esc(c) + '">' + esc(c) + "</button>"; }).join("");
   var list = avail.filter(function(s){ return cat === "全部" || s.category === cat; });
@@ -126,11 +132,11 @@ function render(){
   var on = list.filter(function(s){ return cnt[s.id] > 0 || s.id === cur; }).sort(function(a, b){ return cnt[b.id] - cnt[a.id]; });
   var off = list.filter(function(s){ return on.indexOf(s) < 0; });
   var rowHtml = function(s){
-    return '<button class="xg-row s-' + esc(s.side) + '" data-id="' + esc(s.id) + '" aria-current="' + (s.id === cur) + '"><span><span class="nm"><span class="xg-dot d-' + esc(s.side) + '"></span>' + esc(s.name) + '</span><br><span class="meta">' + esc(s.category) + (par[s.id] ? "・待確認 " + par[s.id] : "") + "</span></span>"
-      + '<span class="xg-bar" title="符合 ' + cnt[s.id] + "，待確認 " + par[s.id] + '"><i style="width:' + (cnt[s.id] / max * 100).toFixed(1) + '%"></i><i class="p" style="width:' + pw(s).toFixed(1) + '%"></i></span><span class="xg-cnt">' + cnt[s.id] + "</span></button>";
+    return '<button class="xg-row s-' + esc(s.side) + '" data-id="' + esc(s.id) + '" aria-current="' + (s.id === cur) + '"><span><span class="nm"><span class="xg-dot d-' + esc(s.side) + '"></span>' + esc(s.name) + '</span><br><span class="meta">' + esc(s.category) + (par[s.id] ? "・待確認 " + par[s.id] + (cnt[s.id] ? "" : "（缺資料）") : "") + "</span></span>"
+      + '<span class="xg-bar" title="符合 ' + cnt[s.id] + "，待確認 " + par[s.id] + '"><i style="width:' + (cnt[s.id] / max * 100).toFixed(1) + '%"></i><i class="p" style="width:' + pw(s).toFixed(1) + '%"></i></span><span class="xg-cnt">' + (cnt[s.id] || !par[s.id] ? cnt[s.id] : "?") + "</span></button>";
   };
   $("#xgBoard").innerHTML = (on.map(rowHtml).join("") + (off.length ? (showOff ? off.map(rowHtml).join("") : "")
-      + '<button class="xg-off" data-off="1">' + (showOff ? "收起目前 0 檔的招式" : "顯示其他 " + off.length + " 個招式（目前 0 檔）") + "</button>" : "")) || '<p class="xg-empty">這個類別沒有可用招式</p>';
+      + '<button class="xg-off" data-off="1">' + (showOff ? "收起沒有命中的招式" : (function(){ var w = off.filter(function(s){ return par[s.id]; }).length; return "顯示其他 " + off.length + " 個招式（" + (w ? w + " 個缺資料、無法判斷；" : "") + (off.length - w) + " 個今天沒有）"; })()) + "</button>" : "")) || '<p class="xg-empty">這個類別沒有可用招式</p>';
   detail();
   combo(avail);
   $("#xgPh").innerHTML = D.screens.filter(function(s){ return !s.available; }).map(function(s){
@@ -179,6 +185,6 @@ document.addEventListener("click", function(e){
 window["fe" + "tch"](SRC + "?t=" + Math.floor(Date.now() / 300000), {cache: "no-cache"})
   .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
   .then(function(j){ D = j; render(); $("#xg").classList.remove("xg-loading"); })
-  .catch(function(){ $("#xg").classList.remove("xg-loading"); $("#xgSub").textContent = "篩網資料還沒上傳，或暫時讀不到（家裡電腦每個交易日約 21:40 跑完後上傳）。"; });
+  .catch(function(){ $("#xg").classList.remove("xg-loading"); $("#xgSub").textContent = "暫時讀不到篩網資料（家裡電腦每個交易日約 21:40 跑完後上傳）。"; $("#xgWarn").innerHTML = '<button class="xg-off" id="xgRetry">再試一次</button>'; $("#xg").classList.add("xg-fail"); $("#xgRetry").onclick = function(){ location.reload(); }; });
 })();
 </script>

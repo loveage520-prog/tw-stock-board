@@ -469,3 +469,41 @@ tr[data-grp]:hover{background:var(--ds-soft)}
 }
 .ap-fresh{display:block;width:calc(100% - 32px);margin:10px 16px 0;min-height:44px}
 .ap-ver{text-align:center;font-size:12px}
+
+/* ===== 新手說明「?」（2026-12-31，初稿 Gemini）===== */
+.hp-btn{flex:0 0 44px;width:44px;height:44px;margin:0 -4px 0 0;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer}
+.hp-btn span{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:700;color:var(--ds-cream,var(--ds-fg));border:1.5px solid currentColor;opacity:.85}
+.hp-btn:focus-visible span{outline:2px solid var(--ds-accent);outline-offset:3px}
+.hp-btn:active span{transform:scale(.92)}
+.hp{padding:0 16px 24px}
+.hp-what{font-size:19px;font-weight:700;line-height:1.45;margin:4px 0 14px}
+.hp-how{list-style:none;counter-reset:h;margin:0;padding:0;display:grid;gap:10px}
+.hp-how li{counter-increment:h;display:grid;grid-template-columns:26px 1fr;gap:10px;font-size:16px;line-height:1.5}
+.hp-how li::before{content:counter(h);width:26px;height:26px;border-radius:50%;background:var(--ds-soft);color:var(--ds-accent);font-weight:700;font-size:14px;display:grid;place-items:center}
+.hp-note{margin:16px 0 0;padding:12px 14px;border-radius:12px;background:var(--ds-soft);font-size:15px;line-height:1.6}
+.hp-note b{display:block;font-size:13px;color:var(--ds-muted);margin-bottom:2px}
+.hp h3{font-size:17px;margin:24px 0 10px}
+.hp input{width:100%;box-sizing:border-box;height:46px;padding:0 14px;font-size:16px;border:1px solid var(--ds-line);border-radius:12px;background:var(--ds-bg);color:var(--ds-fg)}
+.hp dl{margin:6px 0 0}
+.hp dl>div{padding:12px 0;border-bottom:1px solid var(--ds-line)}
+.hp dt{font-weight:700;font-size:16px}
+.hp dd{margin:3px 0 0;font-size:15px;line-height:1.6;color:var(--ds-fg);opacity:.86}
+.hp summary{min-height:48px;display:flex;align-items:center;color:var(--ds-accent);font-weight:600;cursor:pointer}
+.hp-none{color:var(--ds-muted);padding:14px 0}
+.hp-tip{position:fixed;z-index:850;top:calc(var(--ds-top-h,56px) + 6px);right:12px;max-width:min(320px,calc(100vw - 24px));display:flex;align-items:center;gap:6px;padding:4px 4px 4px 14px;border-radius:12px;background:var(--ds-ink-2,#2A2340);background:#2A2340;color:#fff;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:ap-in .2s ease-out}
+.hp-tip button{min-height:44px;padding:0 12px;border:0;background:none;color:#F0C46A;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+
+/* ===== 評審建議（2027-01-01）：對比、點擊區、名詞 ===== */
+.vt-v3{color:#7D6A12}.vt-v4{color:#A85712}.vt-v2{color:#24736C}  /* 日間：小字也看得清楚 */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .vt-v3{color:#D9C25C}:root:not([data-theme="light"]) .vt-v4{color:#F0A25C}:root:not([data-theme="light"]) .vt-v2{color:#62C4BB}:root:not([data-theme="light"]) .wl .pill.dn,:root:not([data-theme="light"]) .nw-go{color:#0F1A16!important}}
+:root[data-theme="dark"] .vt-v3{color:#D9C25C}:root[data-theme="dark"] .vt-v4{color:#F0A25C}:root[data-theme="dark"] .vt-v2{color:#62C4BB}:root[data-theme="dark"] .wl .pill.dn,:root[data-theme="dark"] .nw-go{color:#0F1A16!important}
+[data-term]{cursor:help;text-decoration:underline dotted;text-underline-offset:3px;text-decoration-thickness:1px;text-decoration-color:var(--ds-muted)}
+.hp-pop{position:fixed;z-index:2200;max-width:min(300px,calc(100vw - 24px));padding:12px 14px;border-radius:12px;background:#2A2340;color:#fff;font-size:15px;line-height:1.55;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:ap-in .14s ease-out}
+.hp-pop b{display:block;color:#F0C46A;font-size:13px;margin-bottom:2px}
+.td-why{display:block;margin-top:8px;font-size:14px;line-height:1.55;color:var(--ds-fg)}
+.td-chips small{font-size:12px;color:var(--ds-muted);margin-left:4px;font-weight:500}
+.td-fl>span{min-width:3.2em}
+.td-l a,.ap-x,.ap-head .ap-star,.wk-r .ft a,.af-det a{position:relative}
+.td-l a::after,.ap-x::after,.ap-head .ap-star::after,.wk-r .ft a::after{content:"";position:absolute;inset:-14px -8px}
+.ap-x::after,.ap-head .ap-star::after{inset:-4px}
+.wk-it button{font:inherit;color:inherit;background:none;border:0;padding:4px 0;cursor:pointer;text-decoration:underline;text-decoration-color:var(--ds-line);text-underline-offset:3px}

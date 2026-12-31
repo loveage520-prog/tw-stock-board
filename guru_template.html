@@ -41,6 +41,9 @@
 .gu-empty{padding:26px 10px;text-align:center;color:var(--muted)}
 .gu-more{width:100%;min-height:42px;margin-top:10px;border-radius:10px;border:1px dashed var(--line);background:none;color:var(--accent);font-weight:700;cursor:pointer}
 @media(max-width:700px){#gu .gu-nm,#gu .gu-nm+div{min-width:112px}.gu-det{position:sticky;left:0;width:calc(100vw - 82px)}.gu-ck{grid-template-columns:1fr}}
+.gu-say{margin:0 0 12px;font-size:15px;font-weight:700;line-height:1.6}.gu-say .gu-m{display:block;font-size:13px;font-weight:400}
+#gu .gu-so{min-height:40px}
+@media(max-width:700px){#guRows th:first-child,#guRows tr.r td:first-child{position:sticky;left:0;z-index:1;background:var(--card);box-shadow:1px 0 0 var(--line)}}
 </style>
 <main id="gu">
   <h1>五大師篩網</h1>
@@ -58,11 +61,11 @@ var BASE = "https://raw.githubusercontent.com/loveage520-prog/tw-stock-board/gur
 var INLINE = /*__GURU_DATA__*/null;
 var G = [["buffett", "巴菲特", "好公司＋合理價"], ["schloss", "許洛斯", "便宜買資產"], ["templeton", "坦伯頓", "極度悲觀時買"], ["lynch", "彼得林區", "先分類再選股"], ["hohn", "霍恩", "壁壘與定價權"]];
 var ST = {hit: "符合", manual: "待你判斷", wait: "等價格", pending: "缺資料"};
-var ST_TIP = {hit: "條件全部符合", manual: "財報條件全部符合，還要人工確認壁壘", wait: "品質全部符合，只差價格", pending: "沒有不符合的項目，但有資料查不到"};
+var ST_TIP = {hit: "條件全部符合", manual: "財報條件全部符合，還要人工確認壁壘", wait: "公司條件都合格，只是現在還太貴", pending: "沒有不合格的項目，但有資料查不到，還不能下結論"};
 var $ = function(s){ return document.querySelector(s); };
 var esc = function(v){ return String(v == null ? "" : v).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
 var ls = {get: function(k){ try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function(k, v){ try { localStorage.setItem(k, v); } catch (e) {} }};
-var IDX = [], DATA = {}, g = ls.get("gu-g") || "buffett", m = ls.get("gu-m") || "TW", st = "", lv = "", q = "", open = "", lim = 20, so = "", sd = 1;
+var LIVE = {}, LD = "", IDX = [], DATA = {}, g = ls.get("gu-g") || "buffett", m = ls.get("gu-m") || "TW", st = "", lv = "", q = "", open = "", lim = 20, so = "", sd = 1;
 if (!G.some(function(x){ return x[0] === g; })) g = "buffett";
 var RATIO = /本益比|PEG|估值|淨值|平均盈餘/;
 function val(k, v){
@@ -77,6 +80,13 @@ function cap(v){ if (v == null) return "—"; return m === "TW" ? Math.round(v /
 function get(f){
   if (INLINE) return Promise.resolve(INLINE[f]);
   return window["fe" + "tch"](BASE + f + "?t=" + Math.floor(Date.now() / 300000)).then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); });
+}
+/* 台股價格換成網站最新收盤價（篩選每週才跑一次），目標價有沒有到也用最新價判斷 */
+function now(r){ var v = m === "TW" ? LIVE[r.c] : null; return v == null ? r.px : v; }
+function goal(r){
+  if (r.st === "pending" || r.tgt == null) return "—";
+  var ok = now(r) <= r.tgt;
+  return r.st === "wait" ? (ok ? '<b class="gu-ok">已到 ' + px(r.tgt) + "</b>" : px(r.tgt)) : ok ? "已到" : '<span class="gu-na">超過 ' + px(r.tgt) + "</span>";
 }
 function meta(gg, mm){ return IDX.filter(function(x){ return x.guru === gg && x.market === mm; })[0]; }
 function tabs(){
@@ -98,7 +108,7 @@ function show(){
 }
 function mk(){ return ["TW", "US"].map(function(x){ return '<button class="gu-chip" data-m="' + x + '" aria-pressed="' + (x === m) + '">' + (x === "TW" ? "台股" : "美股") + "</button>"; }).join(""); }
 /* 排序：點欄名切換；沒有數字的一律排最後 */
-function sv(r){ return so === "px" ? r.px : so === "tgt" ? (r.tgt ? r.px / r.tgt : null) : so === "mcap" ? r.mcap : so === "c" ? r.c : so === "st" ? Object.keys(ST).indexOf(r.st) : r.show[so]; }
+function sv(r){ return so === "px" ? now(r) : so === "tgt" ? (r.tgt ? now(r) / r.tgt : null) : so === "mcap" ? r.mcap : so === "c" ? r.c : so === "st" ? Object.keys(ST).indexOf(r.st) : r.show[so]; }
 function pick(D){
   var a = D.rows.filter(function(r){ return (!st || r.st === st) && (!lv || r.lv === lv) && (!q || (r.c + r.n + r.ind + r.lv).toLowerCase().indexOf(q.trim().toLowerCase()) >= 0); });
   if (!so) return a;
@@ -123,6 +133,7 @@ function body(D, msg, retry){
     + Object.keys(ST).filter(function(k){ return D.count[k]; }).map(function(k){ return '<button class="gu-chip" data-s="' + k + '" title="' + ST_TIP[k] + '" aria-pressed="' + (st === k) + '">' + ST[k] + "<i>" + D.count[k] + "</i></button>"; }).join("")
     + '<input class="gu-q" id="guQ" type="search" placeholder="搜尋代號、名稱、產業" aria-label="搜尋" value="' + esc(q) + '"></div>';
   if (lvs.length) h += '<div class="gu-bar" style="margin-top:0">' + lvs.map(function(x){ var n = D.rows.filter(function(r){ return r.lv === x; }).length; return n ? '<button class="gu-chip" data-l="' + x + '" aria-pressed="' + (lv === x) + '">' + x + "<i>" + n + "</i></button>" : ""; }).join("") + "</div>";
+  h += '<p class="gu-say">' + (D.count.hit ? D.count.hit + " 檔全部條件都過。" : "目前沒有一檔全部過關。") + (D.count.wait ? D.count.wait + " 檔公司合格，但股價還太高。" : "") + (D.count.manual ? D.count.manual + " 檔要你自己判斷競爭優勢。" : "") + (D.count.pending ? D.count.pending + " 檔缺資料，還不能下結論。" : "") + (m === "TW" && LD ? '<span class="gu-m">股價是 ' + LD + " 的收盤價；條件是週六用當時股價算的。</span>" : "") + "</p>";
   h += '<div id="guRows">' + table(D) + "</div>";
   h += '<details><summary>買進前要自己回答的問題</summary><ol class="gu-list">' + D.ask.map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("") + "</ol></details>"
     + "<details><summary>每一關刷掉多少家（檢查 " + D.tested + ' 家）</summary><div class="gu-scroll td-all"><table><thead><tr><th>條件</th><th class="n">符合</th><th class="n">不符合</th><th class="n">缺資料</th></tr></thead><tbody>'
@@ -138,11 +149,11 @@ function table(D){
     h += '<div class="gu-scroll td-all"><table><thead><tr>' + th("c", "股票") + th("st", "結果") + th("px", "股價", 1) + th("tgt", "目標買價", 1) + cols.map(function(c){ return th(c, c, 1); }).join("") + th("mcap", "市值", 1) + '<th>趨勢</th></tr></thead><tbody>';
     rows.slice(0, lim).forEach(function(r){
       var o = open === r.c;
-      h += '<tr class="r" data-c="' + esc(r.c) + '"><td><button class="gu-nm" aria-expanded="' + o + '">' + esc(r.c) + " " + esc(r.n) + '</button><div class="gu-m gu-s" style="white-space:normal;max-width:230px">' + esc(r.ind) + "・" + esc(r.lv) + '</div></td><td><span class="gu-pill ' + r.st + '">' + ST[r.st] + '</span></td><td class="n">' + px(r.px) + '</td><td class="n">' + (r.st === "wait" ? px(r.tgt) : r.st === "pending" || r.tgt == null ? "—" : "已到") + "</td>"
+      h += '<tr class="r" data-c="' + esc(r.c) + '"><td><button class="gu-nm" aria-expanded="' + o + '">' + esc(r.c) + " " + esc(r.n) + '</button><div class="gu-m gu-s" style="white-space:normal;max-width:230px">' + esc(r.ind) + "・" + esc(r.lv) + '</div></td><td><span class="gu-pill ' + r.st + '">' + ST[r.st] + '</span></td><td class="n">' + px(now(r)) + '</td><td class="n">' + goal(r) + "</td>"
         + cols.map(function(c){ return '<td class="n">' + val(c, r.show[c]) + "</td>"; }).join("") + '<td class="n">' + cap(r.mcap) + "</td><td>" + esc(r.tr || "—") + "</td></tr>";
       if (o) h += '<tr><td colspan="' + (cols.length + 6) + '"><div class="gu-det"><div class="gu-ck">' + r.ck.map(function(c){ return "<div>" + (c.ok === true ? '<span class="gu-ok" title="符合">✓</span>' : c.ok === false ? '<span class="gu-no" title="不符合">✗</span>' : '<span class="gu-na" title="資料不足">?</span>') + "<span><b>" + esc(c.k) + "</b>　" + esc(c.v) + '<br><span class="gu-m">' + esc(c.need) + "</span></span></div>"; }).join("") + "</div>"
         + r.flag.map(function(f){ return '<p class="gu-flag">' + esc(f) + "</p>"; }).join("")
-        + (m === "TW" && window.AP_NOW ? '<button class="gu-chip" data-k="' + esc(r.c) + '" data-kn="' + esc(r.n) + '">看 K 線與個股卡</button>' : "") + "</div></td></tr>";
+        + (window.AP_NOW ? '<button class="gu-chip" data-k="' + (m === "TW" ? "" : "US:") + esc(r.c) + '" data-kn="' + esc(r.n) + '">看 K 線與個股卡</button>' : "") + "</div></td></tr>";
     });
     h += "</tbody></table></div>" + (rows.length > lim ? '<button class="gu-more" id="guMore">再看 ' + Math.min(40, rows.length - lim) + " 檔（共 " + rows.length + " 檔）</button>" : "");
   }
@@ -165,6 +176,12 @@ document.addEventListener("click", function(e){
   var k = ["o", "c", "s", "l"].filter(function(x){ return t.dataset[x] != null; })[0], el = k && [].slice.call(document.querySelectorAll("#gu [data-" + k + "]")).filter(function(x){ return x.dataset[k] === t.dataset[k]; })[0];
   if (el) (k === "c" ? el.querySelector(".gu-nm") : el).focus({preventScroll: true});
 });
+window["fe" + "tch"]("ws/live.json", {cache: "no-cache"}).then(function(r){ return r.json(); }).then(function(j){
+  if (!Array.isArray(j.r)) return; j.r.forEach(function(x){ LIVE[x[0]] = x[4]; }); LD = String(j.d).slice(5).replace("-", "/"); if (IDX.length) show(); }).catch(function(){});
+/* 看完個股按返回：條件、展開的那一檔都還在 */
+var SK = "gu-view";
+try { var sv0 = JSON.parse(sessionStorage.getItem(SK) || "null"); if (sv0 && sv0.g === g && sv0.m === m) { st = sv0.st; lv = sv0.lv; q = sv0.q; open = sv0.open; lim = sv0.lim; so = sv0.so; sd = sv0.sd; } } catch (e) {}
+addEventListener("pagehide", function(){ try { sessionStorage.setItem(SK, JSON.stringify({g: g, m: m, st: st, lv: lv, q: q, open: open, lim: lim, so: so, sd: sd})); } catch (e) {} });
 function init(){ get("index.json").then(function(j){
   if (!Array.isArray(j)) throw new Error("格式不對");
   IDX = j; var a = j.filter(function(x){ return x.market === "TW"; })[0], b = j.filter(function(x){ return x.market === "US"; })[0];

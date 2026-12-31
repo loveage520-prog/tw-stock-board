@@ -6,7 +6,7 @@
 :root{
   --ds-ink:#2A2340;--ds-ink-2:#3A3157;--ds-ink-3:#4A4070;--ds-gold:#D9A441;--ds-cream:#F4E9DA;--ds-cream-mute:#B9AFCB;
   --ds-bg:#F4F3F7;--ds-card:#FFFFFF;--ds-fg:#1E1B2B;--ds-muted:#6A6680;--ds-line:#E4E1EC;--ds-soft:#EFEDF4;
-  --ds-up:#D7263D;--ds-up-bg:#FBE8EA;--ds-down:#11946B;--ds-down-bg:#E3F4EE;--ds-accent:#5B4BB7;--ds-acc-bg:#ECE9F8;--ds-warn:#B7791F;
+  --ds-up:#D7263D;--ds-up-bg:#FBE8EA;--ds-down:#0B7A56;--ds-down-bg:#E3F4EE;--ds-accent:#5B4BB7;--ds-acc-bg:#ECE9F8;--ds-warn:#B7791F;
   --ds-font:"Barlow Semi Condensed","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
   --ds-top-h:96px;--ds-tab-h:0px;--ds-sel-bg:var(--ds-ink);--ds-sel-fg:var(--ds-cream)
 }

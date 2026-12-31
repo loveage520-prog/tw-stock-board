@@ -55,6 +55,7 @@
   #tr .tr-sim th,#tr .tr-sim td{padding:8px 3px;font-size:13px}#tr .tr-sim .hid{display:none}
   .tr-fun div,.tr-fac .r{grid-template-columns:118px minmax(0,1fr) 34px}.tr-fac .r{grid-template-columns:118px minmax(0,1fr)}
 }
+.tr-old{margin:10px 0;padding:10px 12px;border-radius:10px;border:1px solid var(--ds-warn);color:var(--ds-warn);font-size:14px;line-height:1.55}
 </style>
 <main id="tr">
   <h1 id="trH">趨勢篩選</h1>
@@ -87,12 +88,16 @@ function shares(r){
 function name(r){ return "<b>" + esc(r.n) + '</b><span class="cd">' + esc(r.c) + (r.m === "上櫃" ? "・櫃" : "") + '</span> <span class="spc"></span>'; }
 function price(r){ return '<td class="n px">' + px(r.p) + "<small>" + sg(r.ch, P(r.ch, 2)) + "</small></td>"; }
 
+/* 名單是哪一天的、和最新收盤差幾天：差一天以上就明講 */
+var LIVE = null;
+function old(){ return LIVE && LIVE.d > D.d ? '<p class="tr-old">這份名單是 ' + day(D.d) + " 的，最新收盤已經到 " + day(LIVE.d) + "。下面的價格是當天的，請先點股票看最新價。</p>" : ""; }
 function gate(){
   var m = D.mkt, on = m.ix != null && m.ma20 != null && m.ix > m.ma20, S = D.bt && D.bt.sim, t = "";
-  if (m.ix == null || m.ma20 == null) return "";
-  if (S) t = "回測中，月線上進場平均每筆 " + Q(S[1][1].avg, 2) + "，月線下 " + Q(S[2][1].avg, 2) + "。";
-  return '<div class="tr-gate ' + (on ? "on" : "off") + '"><i></i><div><b>加權指數 ' + N(m.ix) + "，在月線 " + N(m.ma20) + (on ? " 之上" : " 之下，名單先觀察") + '</b><span class="tr-s tr-m">' + t
-    + "當天上漲 " + N(m.up) + " 家、下跌 " + N(m.dn) + " 家；開高 2.5% 以上的 " + N(m.gu) + " 檔有 " + N(m.guf) + " 檔收在開盤價之下。</span></div></div>";
+  if (m.ix == null || m.ma20 == null) return old();
+  var me = S && S[0][1];
+  if (me) t = "回測結果不穩定：前半段平均每筆 " + Q(me.a.avg) + "，後半段 " + Q(me.b.avg) + "。適合用來縮小觀察範圍，不要當買進名單。 ";
+  return old() + '<div class="tr-gate ' + (on ? "on" : "off") + '"><i></i><div><b>加權指數 ' + N(m.ix) + "，在月線 " + N(m.ma20) + (on ? " 之上" : " 之下，名單先觀察") + '</b><span class="tr-s tr-m">' + t
+    + "當天開高 2.5% 以上的 " + N(m.gu) + " 檔有 " + N(m.guf) + " 檔收在開盤價之下。</span></div></div>";
 }
 function steady(){
   var h = '<section class="tr-card"><h2>穩健候選</h2><p class="tr-s tr-m" style="margin:0">成交夠大、波動偏低、沒有連續漲跌停，而且法人持續在買。點股票看 K 線。</p>'
@@ -154,6 +159,7 @@ document.addEventListener("change", function(e){
   if (e.target.id === "trRisk") { risk = Math.min(10, Math.max(0.1, +e.target.value || 1)); store.set("tr-risk", risk); draw(); }
 });
 if (location.hash === "#short") tab = "w"; else if (location.hash === "#proof") tab = "b";
+window["fe" + "tch"]("ws/live.json", {cache: "no-cache"}).then(function(r){ return r.json(); }).then(function(j){ LIVE = j.mode === "收盤" ? j : null; if (D) draw(); }).catch(function(){});
 window["fe" + "tch"]("ws/trend.json", {cache: "no-cache"})
   .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
   .then(function(j){ D = j; $("#trH").textContent = j.rows.length + " 檔通過穩健趨勢篩選"; $("#trSub").textContent = "資料日期 " + day(j.d) + "，每個交易日約 18:30 更新，掃描上市櫃 " + N(j.pool.all) + " 檔"; draw(); })

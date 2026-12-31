@@ -9,7 +9,7 @@
   var cache = {}, st = null;
 
   var css = "\
-.kc-ov{position:fixed;inset:0;z-index:1000;background:rgba(10,12,16,.55);display:flex;align-items:flex-end;justify-content:center}\
+.kc-ov{position:fixed;inset:0;z-index:2050;background:rgba(10,12,16,.55);display:flex;align-items:flex-end;justify-content:center}\
 @media (min-width:760px){.kc-ov{align-items:center}}\
 .kc{--kc-bg:#fff;--kc-fg:#1c2230;--kc-mu:#6b7280;--kc-ln:#e3e6eb;--kc-sf:#f1f3f6;--kc-up:#d6453d;--kc-dn:#1f8a55;\
 background:var(--kc-bg);color:var(--kc-fg);width:100%;max-width:880px;max-height:94vh;overflow:auto;border-radius:16px 16px 0 0;\
@@ -229,10 +229,15 @@ font:14px/1.5 var(--ds-font,'Noto Sans TC'),system-ui,sans-serif;box-shadow:0 -6
     window.removeEventListener("resize", onResize); document.removeEventListener("keydown", onKey);
   }
   function onResize() { if (st && st.data) draw(); }
-  function onKey(e) { if (e.key === "Escape") close(); }
+  function onKey(e) { if (e.key === "Escape") { e.stopImmediatePropagation(); userClose(); } }
 
+  // 手機返回鍵：只關線圖，不離開頁面
+  var pushed = false;
+  function userClose() { if (pushed) { try { history.back(); return; } catch (e) { pushed = false; } } close(); }
+  addEventListener("popstate", function () { if (st) { pushed = false; close(); } });
   function open(code, name, live) {
     close();
+    if (!pushed) { try { history.pushState(Object.assign({}, history.state, {kc: 1}), ""); pushed = true; } catch (e) { /* 略過 */ } }
     var range = 120, sub = "KD";
     try { range = Number(localStorage.getItem("kcRange")) || 120; sub = localStorage.getItem("kcSub") || "KD"; } catch (e) {}
     var ov = el("div", {"class": "kc-ov", role: "dialog", "aria-modal": "true", "aria-label": (name || code) + " 技術線圖"});
@@ -243,7 +248,7 @@ font:14px/1.5 var(--ds-font,'Noto Sans TC'),system-ui,sans-serif;box-shadow:0 -6
     st = {code: code, name: name, live: live, ov: ov, box: box, range: range, sub: sub, prevOv: document.documentElement.style.overflow};
     document.documentElement.style.overflow = "hidden";
     ov.addEventListener("click", function (e) {
-      if (e.target === ov || e.target.closest(".kc-x")) return close();
+      if (e.target === ov || e.target.closest(".kc-x")) return userClose();
       var b = e.target.closest("[data-kr],[data-ks]");
       if (!b || !st.data) return;
       if (b.dataset.kr) { st.range = Number(b.dataset.kr); try { localStorage.setItem("kcRange", st.range); } catch (x) {} }
@@ -281,5 +286,5 @@ font:14px/1.5 var(--ds-font,'Noto Sans TC'),system-ui,sans-serif;box-shadow:0 -6
     if (t.dataset.kp) live = {p: +t.dataset.kp, o: +(t.dataset.ko || 0), h: +(t.dataset.kh || 0), l: +(t.dataset.kl || 0), v: +(t.dataset.kv || 0), m: t.dataset.km, d: t.dataset.kd || null};
     open(t.dataset.k, t.dataset.kn, live);
   });
-  window.KChart = {open: open, close: close};
+  window.KChart = {open: open, close: userClose};
 })();

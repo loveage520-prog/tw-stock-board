@@ -189,7 +189,7 @@ ICONS = {  # 導覽圖示（線條）
 }
 # (代號, 網址, 頁名, 底部分頁名)；底部分頁只放前三個＋「更多」（產業鏈、AI 營收收在更多裡）
 PAGES = [("pulse", URL_PULSE, "今日盤中", "今日"), ("flow", URL_FLOW, "市場資金流向", "市場"), ("watch", "watch.html", "自選股", "自選"),
-         ("chain", "chain.html", "產業鏈地圖", "產業鏈"), ("ai", "ai.html", "AI 營收", "AI營收"),
+         ("chain", "chain.html", "產業鏈地圖", "產業鏈"), ("ai", "ai.html", "AI 營收", "AI 營收"),
          ("trend", "trend.html", "趨勢篩選", "趨勢篩選"), ("xiaoge", "xiaoge.html", "小哥招式篩網", "小哥篩網"), ("guru", "guru.html", "五大師篩網", "五大師"), ("week", "week.html", "下周大事懶人包", "下周大事")]
 TAB_KEYS = ("pulse", "flow", "watch")
 
@@ -278,8 +278,8 @@ def mk_nav(page: str, seg: bool = True) -> str:
     title = next((t for k, _, t, _ in PAGES if k == page), "")
     plain = lambda k: ' data-plain="1"' if k in ("chain", "ai", "watch", "trend", "xiaoge", "guru", "week") else ""  # noqa: E731
     cur = lambda k: ' aria-current="page"' if k == page else ""  # noqa: E731  （f-string 裡不放反斜線，相容 Python 3.10）
-    top = "".join(f'<a class="{"on" if k == page else ""}" data-base="{u}" href="{u}"{plain(k)}{cur(k)} title="{t}">{ICONS[k]}<span>{t}</span></a>'
-                  for k, u, t, _ in PAGES)
+    top = "".join(f'<a class="{"on" if k == page else ""}" data-base="{u}" href="{u}"{plain(k)}{cur(k)} title="{t}">{ICONS[k]}<span>{sh}</span></a>'
+                  for k, u, t, sh in PAGES)
     tab = "".join(f'<a class="{"on" if k == page else ""}" data-base="{u}" href="{u}"{plain(k)}{cur(k)}>{ICONS[k]}<span>{sh}</span></a>'
                   for k, u, _, sh in PAGES if k in TAB_KEYS)
     srch = f'<button type="button" data-search aria-label="搜尋股票">{ICONS["search"]}<span>搜尋</span></button>'

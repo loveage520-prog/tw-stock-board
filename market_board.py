@@ -300,21 +300,26 @@ def scan_close(uni: dict, d: date) -> dict:
     rows, official = parse_twse(js, uni)
     log.info("上市 %d 檔（證交所官方）", len(rows))
     otc = None
-    try:
-        otc = tpex_daily(d, uni)
-        if otc:
-            log.info("上櫃 %d 檔（櫃買中心）", len(otc))
-    except Exception as e:  # noqa: BLE001
-        log.info("櫃買中心資料抓取失敗：%s", e)
+    for i in range(3):  # 櫃買中心偶爾回 5xx，隔一下再試
+        try:
+            otc = tpex_daily(d, uni)
+            if otc:
+                log.info("上櫃 %d 檔（櫃買中心）", len(otc))
+            break
+        except Exception as e:  # noqa: BLE001
+            log.info("櫃買中心資料抓取失敗（第 %d 次）：%s", i + 1, e)
+            if i < 2:
+                time.sleep(15)
     note = "上市為證交所官方成交金額"
     if not otc:  # 改用今天 13:31 盤中收盤掃描的上櫃資料
         f = OUT_DIR / f"board_{d:%Y%m%d}.json"
         if f.exists():
             prev = json.loads(f.read_text("utf-8"))
-            otc = [r for r in prev.get("rows", []) if r["m"] == "上櫃"] if prev.get("mode") == "盤中" else []
+            # 同一天的都能用：盤中最後一次掃描，或稍早那次收盤結果（以前只認盤中，第二次執行時上櫃會整批消失）
+            otc = [r for r in prev.get("rows", []) if r["m"] == "上櫃"]
             if otc:
-                log.info("上櫃改用盤中收盤掃描資料 %d 檔", len(otc))
-                note += "；上櫃為收盤掃描估算值"
+                log.info("上櫃改用今天稍早的資料 %d 檔（%s %s）", len(otc), prev.get("mode"), prev.get("at"))
+                note += "、上櫃為櫃買中心官方成交金額" if "上櫃為櫃買中心" in prev.get("amount_note", "") else "；上櫃為收盤掃描估算值"
     else:
         note += "、上櫃為櫃買中心官方成交金額"
     return build(rows + (otc or []), d, "收盤", datetime.now().strftime("%H:%M"), amount_note=note, official=official)

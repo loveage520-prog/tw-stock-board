@@ -56,11 +56,13 @@ TAIL = """<script>window.AP_NOW=1</script>
 <script src="kchart.js"></script>
 <script src="stock.js"></script>
 <script src="app.js"></script>
-<script src="site.js"></script>
+__HELP__<script src="site.js"></script>
 <div id="ap-end" hidden></div>
 </body>
 </html>
 """
+# 說明檔還沒取回時（執行中的工作正在換新版）先不引用，網頁照常產生
+TAIL = TAIL.replace("__HELP__", '<script src="help.js"></script>\n' if (BASE / "help.js").exists() else "")
 
 
 def theme_css(html: str) -> str:
@@ -176,6 +178,8 @@ shutil.copyfile(BASE / "cloud" / "ws.css", SITE / "ws.css")
 shutil.copyfile(BASE / "stock.js", SITE / "stock.js")
 shutil.copyfile(BASE / "site.js", SITE / "site.js")
 shutil.copyfile(BASE / "app.js", SITE / "app.js")
+if (BASE / "help.js").exists():
+    shutil.copyfile(BASE / "help.js", SITE / "help.js")
 shutil.copyfile(BASE / "cloud" / "app.css", SITE / "app.css")
 # 產業鏈地圖（靜態內容，資料在 chain_data.json）
 sys.path.insert(0, str(BASE))
@@ -242,7 +246,7 @@ for _f in SITE.glob("*.html"):
 
 # 程式與樣式的網址加上內容指紋（app.css?v=…）：改版後手機一定抓新檔，不會被 10 分鐘快取卡在舊版
 import hashlib  # noqa: E402
-_as = [f for f in ("ds.css", "ws.css", "app.css", "kchart.js", "stock.js", "app.js", "site.js", "markets_data.js") if (SITE / f).exists()]
+_as = [f for f in ("ds.css", "ws.css", "app.css", "kchart.js", "stock.js", "app.js", "help.js", "site.js", "markets_data.js") if (SITE / f).exists()]
 _av = {f: hashlib.md5((SITE / f).read_bytes()).hexdigest()[:8] for f in _as}
 CODE = hashlib.md5("".join(v for f, v in _av.items() if f != "markets_data.js").encode()).hexdigest()[:8]
 for _f in SITE.glob("*.html"):

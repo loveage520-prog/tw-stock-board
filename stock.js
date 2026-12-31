@@ -406,7 +406,8 @@
 
   /* ================= 分頁切換與事件 ================= */
   var rendered = {};
-  function setHash(h) { try { history.replaceState(null, "", "#" + h); } catch (e) { /* 忽略 */ } }
+  // 切分頁、選股票都留下紀錄：按返回會回到上一個畫面，不會直接離開網站
+  function setHash(h) { if (location.hash === "#" + h) return; try { history[location.hash ? "pushState" : "replaceState"](null, "", "#" + h); } catch (e) { /* 忽略 */ } }
   function show(v, keepHash) {
     S.view = v;
     document.querySelectorAll(".tw-vin button").forEach(function (b) { var on = b.dataset.twv === v; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
@@ -437,6 +438,7 @@
       else if (h === "" || h === "tw" || h === "pulse") show("pulse", true);
     };
     route();
+    addEventListener("popstate", function () { if (!document.querySelector(".kc-ov, .ap-wrap.on")) route(); });
     addEventListener("hashchange", route);  // 上一頁／書籤／連結改了 # 也會切到對的分頁
     document.addEventListener("click", function (e) {
       var t = e.target.closest("[data-twv],[data-sc],[data-og],[data-mode],[data-tab],[data-rng],[data-metric],[data-perng],[data-pemode],[data-kfull]");
