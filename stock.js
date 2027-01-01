@@ -24,6 +24,8 @@
   // 台股升降單位：漲跌金額用它取整，避免由四捨五入後的漲跌幅倒推出 -9.99 這種數字
   function tick(p) { return p < 10 ? 0.01 : p < 50 ? 0.05 : p < 100 ? 0.1 : p < 500 ? 0.5 : p < 1000 ? 1 : 5; }
   function chgAmt(p, ch) { if (p == null || ch == null) return null; var t = tick(p), d = p - p / (1 + ch); return Math.round(d / t) * t; }
+  // 報價時間：盤中寫幾點幾分，收盤後寫哪一天（程式整理資料的時間對使用者沒有意義）
+  function liveT() { var L = D.live; return !L ? "尚無" : L.mode === "收盤" ? L.d.slice(5).replace("-", "/") + " 收盤" : L.mode + " " + L.t; }
   function band(p) { if (p == null) return ["v0", "無法計算"]; for (var i = 0; i < BANDS.length; i++) if (p < BANDS[i][0]) return [BANDS[i][1], BANDS[i][2]]; return ["v5", "昂貴"]; }
   function badge(p, short) { var b = band(p); return '<span class="vb ' + b[0] + '"><b>' + b[1] + "</b>" + (p == null || short ? "" : "<i>" + (p > 0 ? "+" : "") + p.toFixed(2) + "</i>") + "</span>"; }
   function med(a) { a = a.filter(function (x) { return x != null; }).sort(function (x, y) { return x - y; }); if (!a.length) return null; var m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; }
@@ -56,7 +58,7 @@
       GRP = Object.keys(D.groups.custom || {}).map(function (k) { return mk(k, D.groups.custom[k]); });
       EXT = Object.keys(D.groups.more || {}).map(function (k) { return mk(k, D.groups.more[k]); });  // 只供查成分股，不列進位階比較
       var ind = {};
-      Object.keys(Q).forEach(function (c) { var i = Q[c].i || "其他"; (ind[i] = ind[i] || []).push(c); });
+      Object.keys(Q).forEach(function (c) { if (Q[c].m === "ETF") return; var i = Q[c].i || "其他"; (ind[i] = ind[i] || []).push(c); });
       IND = Object.keys(ind).map(function (k) { return mk(k, ind[k]); }).sort(function (a, b) { return b.a - a.a; });
     });
   }
@@ -274,7 +276,7 @@
       '<div class="seg" role="group">' + [["grp", "自訂族群"], ["ind", "產業"], ["amt", "成交值"]].map(function (x) { return '<button data-mode="' + x[0] + '" class="' + (S.mode === x[0] ? "on" : "") + '">' + x[1] + "</button>"; }).join("") + "</div></div>" +
       '<div class="lst">' + ixRow("TAIEX", "加權指數") + ixRow("OTC", "櫃買指數") + '<div id="wsL">' + leftList() + "</div></div></aside>" +
       '<section class="card wsm" id="wsM" aria-live="polite"></section><aside class="card wsr" id="wsR"></aside></div>' +
-      '<p class="note">報價每 5 分鐘更新（' + esc(D.live ? D.live.mode + " " + D.live.t : "尚無") + "）；五檔是更新當下的快照。本益比位階每天盤後更新。新聞來源：鉅亨網。</p></div>";
+      '<p class="note">報價每 5 分鐘更新（' + esc(D.live ? liveT() : "尚無") + "）；五檔是更新當下的快照。本益比位階每天盤後更新。新聞來源：鉅亨網。</p></div>";
     var inp = $("#wsQ", root);
     inp.addEventListener("input", function () { S.q = inp.value; $("#wsL", root).innerHTML = leftList(); });
     renderDetail();
@@ -387,7 +389,7 @@
       var q = Q[c] || {}, pe = PE[c] || [], ref = q.p != null && q.ch != null ? q.p / (1 + q.ch) : null, nd = pd(q.p || 0), bk = D.live && D.live.book && D.live.book[c];
       var usePb = pe.length && pe[0] == null && pe[5] != null;
       g = '<div class="sec"><h3>' + (usePb ? "淨值比位階" : "本益比位階") + " <small>5 年" + (usePb ? "（虧損改看淨值比）" : "") + "</small></h3>" + gauge(usePb ? pe[5] : pe[3], null, usePb ? "pb" : "pe") + '<div class="s">' + (pe.length ? (usePb ? "淨值比 " + fmt(pe[1], 2) : "本益比 " + fmt(pe[0], 2) + " 倍") : "沒有本益比資料") + "</div></div></div>" +
-        '<div class="sec"><h3>即時 <small>' + esc(D.live ? D.live.mode + " " + D.live.t : "") + '</small></h3><div class="kv">' +
+        '<div class="sec"><h3>即時 <small>' + esc(D.live ? liveT() : "") + '</small></h3><div class="kv">' +
         [["開盤", q.o], ["最高", q.h], ["最低", q.l], ["昨收", ref]].map(function (x) { return "<div><span>" + x[0] + '</span><b class="' + (x[1] != null && ref ? cls(x[1] / ref - 1) : "") + '">' + fmt(x[1], nd) + "</b></div>"; }).join("") +
         "<div><span>成交量</span><b>" + fmt(q.v, 0) + " 張</b></div><div><span>成交值</span><b>" + (q.a != null ? fmt(q.a, 2) + " 億" : "—") + "</b></div></div></div>";
       if (bk && bk[0].length + bk[2].length) {
@@ -466,7 +468,7 @@
   }
   // 給 app.js（個股卡片、搜尋、自選股）用的共用介面
   window.WS = {ixLive: ixLive, 
-    ready: ensure, D: D, q: function (c) { return Q[c]; }, pe: function (c) { return PE[c]; }, all: function () { return Object.assign({}, PE, Q); },
+    ready: ensure, D: D, liveT: liveT, q: function (c) { return Q[c]; }, pe: function (c) { return PE[c]; }, all: function () { return Object.assign({}, PE, Q); },
     groups: function () { return {grp: GRP.concat(EXT), ind: IND}; }, nameOf: nameOf, posOf: posOf, band: band, badge: badge, gauge: gauge,
     river: river, legend: legend, kdraw: kdraw, revChart: revChart, lineChart: lineChart, load: load, fmt: fmt, pct: pct, pd: pd,
     cls: cls, esc: esc, chgAmt: chgAmt, open: function (c) { location.href = "pulse.html#stock-" + c; }

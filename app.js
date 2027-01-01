@@ -110,11 +110,12 @@
       var q = S.q(code) || {}, pe = S.pe(code) || [], nm = name || S.nameOf(code), ix = (S.D.idx || {})[code];
       $(".ap-ht b", body).textContent = mk === "ix" ? (code === "TAIEX" ? "加權指數" : "櫃買指數") : nm;
       var price = mk === "tw" ? q.p : mk === "ix" && ix ? ix[0] : null, ch = mk === "tw" ? q.ch : mk === "ix" && ix ? ix[1] : null;
-      var tabs = mk === "tw" ? [["k", "走勢"], ["pe", "位階"], ["rev", "營收"], ["news", "新聞"]] : mk === "ix" ? [["k", "走勢"], ["pe", "位階"], ["news", "新聞"]] : [["k", "走勢"]];
-      var stats = mk === "tw" ? '<div class="ap-stats"><div><span data-term="本益比">本益比</span><b>' + (pe[0] != null ? S.fmt(pe[0], 1) : pe.length ? "虧損" : "—") + "</b></div><div><span data-term=\"淨值比\">淨值比</span><b>" + S.fmt(pe[1], 2) +
+      var etf = q.m === "ETF";
+      var tabs = etf ? [["k", "走勢"], ["news", "新聞"]] : mk === "tw" ? [["k", "走勢"], ["pe", "位階"], ["rev", "營收"], ["news", "新聞"]] : mk === "ix" ? [["k", "走勢"], ["pe", "位階"], ["news", "新聞"]] : [["k", "走勢"]];
+      var stats = etf ? '<div class="ap-stats ap-s2"><div><span data-term="ETF">類型</span><b>ETF</b></div><div><span>成交值</span><b>' + (q.a != null ? S.fmt(q.a, 1) + " 億" : "—") + "</b></div><div><span>今日最高</span><b>" + S.fmt(q.h, 2) + "</b></div><div><span>今日最低</span><b>" + S.fmt(q.l, 2) + "</b></div></div>" : mk === "tw" ? '<div class="ap-stats"><div><span data-term="本益比">本益比</span><b>' + (pe[0] != null ? S.fmt(pe[0], 1) : pe.length ? "虧損" : "—") + "</b></div><div><span data-term=\"淨值比\">淨值比</span><b>" + S.fmt(pe[1], 2) +
         "</b></div><div><span data-term=\"殖利率\">殖利率</span><b>" + (pe[2] != null ? S.fmt(pe[2], 2) + "%" : "—") + "</b></div><div><span>成交值</span><b>" + (q.a != null ? S.fmt(q.a, 1) + " 億" : "—") + "</b></div></div>" + valScale(pe[3]) : "";
       box.innerHTML = '<div class="ap-price"><span class="p ' + S.cls(ch) + '" id="apP">' + (price != null ? S.fmt(price, S.pd(price)) : "—") + '</span><span class="c ' + S.cls(ch) + '">' +
-        (ch != null ? (mk === "tw" ? S.fmt(S.chgAmt(price, ch), price >= 1000 ? 0 : 2) + "　" : "") + S.pct(ch) : "") + '</span><span class="t">' + esc(mk === "tw" && S.D.live ? S.D.live.mode + " " + S.D.live.t : ix ? ix[2] : "") + "</span></div>" +
+        (ch != null ? (mk === "tw" ? S.fmt(S.chgAmt(price, ch), price >= 1000 ? 0 : 2) + "　" : "") + S.pct(ch) : "") + '</span><span class="t">' + esc(mk === "tw" && S.D.live ? S.liveT() : ix ? ix[2] : "") + "</span></div>" +
         '<div class="ap-spark" id="apSpark">' + '<div class="ap-skel s1"><i></i></div></div>' + stats +
         '<div class="ap-tabs" role="tablist">' + tabs.map(function (t, i) { return '<button role="tab" data-atab="' + t[0] + '" class="' + (i ? "" : "on") + '" aria-selected="' + !i + '">' + t[1] + "</button>"; }).join("") + "</div>" +
         '<div class="ap-pane" id="apPane"></div>' +
@@ -229,7 +230,7 @@
     var S = W(), all = S.all(), out = "";
     if (!q) {
       var wl = watch.list(), rec = store.get("tw_recent", []).filter(function (c) { return SAFE.test(c) && wl.indexOf(c) < 0; }).slice(0, 6);
-      var hot = Object.keys(all).filter(function (c) { return S.q(c); }).sort(function (a, b) { return S.q(b).a - S.q(a).a; }).slice(0, 8);
+      var hot = Object.keys(all).filter(function (c) { return S.q(c) && S.q(c).m !== "ETF"; }).sort(function (a, b) { return S.q(b).a - S.q(a).a; }).slice(0, 8);
       if (wl.length) out += "<h4>自選</h4>" + wl.slice(0, 12).map(function (c) { return row(c, S.nameOf(c)); }).join("");
       if (rec.length) out += "<h4>最近看過</h4>" + rec.map(function (c) { return row(c, S.nameOf(c)); }).join("");
       out += "<h4>今日成交最熱</h4>" + hot.map(function (c) { return row(c, S.nameOf(c)); }).join("");
@@ -240,7 +241,6 @@
       .sort(function (a, b) { return (a.indexOf(Q) === 0 ? 0 : 1) - (b.indexOf(Q) === 0 ? 0 : 1) || ((S.q(b) || {}).a || 0) - ((S.q(a) || {}).a || 0); }).slice(0, 30);
     if (st.length) out += "<h4>台股</h4>" + st.map(function (c) { return row(c, S.nameOf(c)); }).join("");
     if (/^[A-Z][A-Z.]{0,5}$/.test(Q)) out += '<div id="apUs" data-q="' + Q + '">' + (US_OK[Q] ? "<h4>美股</h4>" + row("US:" + Q, US_OK[Q]) : "") + "</div>";
-    if (/^00\d{2,4}[A-Z]?$/.test(Q)) return '<p class="ap-empty">目前還沒有收錄 ETF（例如 0050），只有上市、上櫃的公司股票。</p>';
     var g = S.groups(), gs = g.grp.concat(g.ind).filter(function (x) { return x.name.toUpperCase().indexOf(Q) >= 0; }).slice(0, 8);
     if (gs.length) out += "<h4>族群・產業</h4>" + gs.map(function (x) { return '<div class="ap-row" data-grp="' + esc(x.name) + '" role="button" tabindex="0"><div class="nm"><b>' + esc(x.name) + "</b><span>" + x.codes.length + ' 檔</span></div><div class="px"><span class="' + S.cls(x.ch) + '">' + S.pct(x.ch) + "</span></div></div>"; }).join("");
     var pg = PAGES.filter(function (p) { return (p[0] + " " + (p[2] || "")).toUpperCase().indexOf(Q) >= 0; });
@@ -291,7 +291,7 @@
           return '<div class="wl-row" data-open="' + esc(c) + '" data-kn="' + esc(nm) + '" role="button" tabindex="0"><div class="wl-in"><div class="nm"><b>' + esc(nm) + "</b><span>" + esc(c.replace(/^US:/, "美股 ")) +
             (p != null ? ' ・ <i class="vt-' + S.band(p)[0] + '">' + S.band(p)[1] + "</i>" : "") + '</span></div><div class="sp" data-sp="' + esc(c) + '"></div><div class="px' + fl + '"><b>' + (q.p != null ? S.fmt(q.p, S.pd(q.p)) : "—") +
             '</b><span class="pill ' + S.cls(q.ch) + '">' + (q.ch != null ? S.pct(q.ch) : "—") + '</span></div><button class="wl-del" data-wdel="' + esc(c) + '" aria-label="移除 ' + esc(nm) + '">移除</button></div></div>';
-        }).join("") + "</div>" + (S.D.live ? '<p class="ap-note">報價 ' + esc(S.D.live.mode + " " + S.D.live.t) + "，自選清單只存在這台裝置的瀏覽器。</p>" : "");
+        }).join("") + "</div>" + (S.D.live ? '<p class="ap-note">報價 ' + esc(S.liveT()) + "，自選清單只存在這台裝置的瀏覽器。</p>" : "");
       store.set("tw_watch_prev", now);
       $$("[data-sp]", root).forEach(function (el) {
         S.load(el.dataset.sp).then(function (j) {
@@ -330,7 +330,7 @@
     var verdict = $(".verdict", main), tiles = $(".tiles", main), hdr = $(":scope > header", main);
     ready().then(function () {
       var S = W(), ix = (S.D.idx || {}), t = ix.TAIEX || [], o = ix.OTC || [];
-      var L = S.D.live ? S.D.live.r : [], up = L.filter(function (r) { return r[5] > 0; }).length, dn = L.filter(function (r) { return r[5] < 0; }).length;
+      var L = S.D.live ? S.D.live.r.filter(function (r) { return r[2] !== "ETF"; }) : [], up = L.filter(function (r) { return r[5] > 0; }).length, dn = L.filter(function (r) { return r[5] < 0; }).length;
       var lu = num($("#mb-tiles .mb-tile.up")), ld = num($("#mb-tiles .mb-tile.dn"));
       var vl = verdict ? $(".l", verdict).firstChild : null, vText = vl ? vl.textContent.replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu, "").trim() : "";
       var vd = verdict && $(".d", verdict) ? $(".d", verdict).textContent : "";

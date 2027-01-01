@@ -213,8 +213,10 @@ def jk_kline(yf) -> int:
 def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
     import yfinance as yf
-    from market_board import load_universe
+    from market_board import load_etf, load_universe
     uni = load_universe()
+    for c, v in load_etf().items():
+        uni.setdefault(c, v)
     for c, (n, m) in EXTRA.items():
         uni.setdefault(c, {"n": n, "m": m, "i": "ETF"})
     OUT.mkdir(parents=True, exist_ok=True)

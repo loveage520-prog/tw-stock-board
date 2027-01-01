@@ -48,6 +48,10 @@ body{background:var(--bg);color:var(--fg);font:15px/1.55 "Noto Sans TC","Microso
 .af-tabs{display:flex;gap:4px;margin:12px 0 6px}
 #af .af-tabs button{padding:5px 12px;border-radius:8px;border:1px solid var(--line);background:none;cursor:pointer;font-size:13px}
 #af .af-tabs button.on{background:var(--soft);font-weight:700}
+.af-in{padding:0 16px 20px}.af-in .af-det{border:0;padding:0;margin:0;background:none}
+#af .af-in .af-k,#af.af-in .af-k{grid-template-columns:repeat(3,1fr)}#af.af-in .af-ch{grid-template-columns:1fr}
+@media(max-width:760px){#af.af-in .af-k{grid-template-columns:repeat(2,1fr)}}
+.af-act{display:flex;gap:8px;margin:0 0 12px}.af-act button{flex:1;min-height:44px;font:inherit;font-size:15px;font-weight:600;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:inherit;cursor:pointer}
 .af-note{font-size:12px;color:var(--muted);line-height:1.7;margin-top:14px}
 </style>
 <div id="af">
@@ -56,7 +60,6 @@ body{background:var(--bg);color:var(--fg);font:15px/1.55 "Noto Sans TC","Microso
   <div class="af-gs" id="af-gs"></div>
   <div class="af-bar" id="af-bar"><input id="af-q" type="search" placeholder="搜尋公司或代號" aria-label="搜尋公司"></div>
   <div class="af-tw"><table><thead id="af-th"></thead><tbody id="af-tb"></tbody></table></div>
-  <div class="af-det" id="af-det"></div>
   <div class="af-note">資料來源：公開資訊觀測站（經 FinMind 整理）。月營收每月 10 日前公布；季報 Q1 5/15、Q2 8/14、Q3 11/14、Q4 隔年 3/31 前公布，有些公司會提早。金額單位：億元（新台幣）；EPS 單位：元。累計年增＝今年 1 月到最新月份合計，和去年同期比較。近四季 EPS＝最近 4 季 EPS 加總。每天盤後自動檢查並更新。僅供參考，不構成投資建議。</div>
 </div>
 <script>
@@ -100,7 +103,7 @@ const COS = A.cos.map(c => {
 const lmAll = COS.map(c => c.lm).filter(Boolean).sort().pop(), lqAll = COS.map(c => c.lq).filter(Boolean).sort().pop();
 $("af-sub").textContent = `${COS.length} 家 AI 相關公司｜最新月營收 ${lmAll || "—"}、最新季報 ${lqAll || "—"}｜更新 ${A.time}`;
 
-let grp = "全部", sortK = "mrev", asc = false, sel = COS[0] && COS[0].c, q = "", dtab = "chart";
+let grp = "全部", sortK = "mrev", asc = false, sel = "", q = "", dtab = "chart";
 try { sel = sessionStorage.getItem("afSel") || sel; } catch(e) {}
 
 // 族群卡：最新月份合計營收年增
@@ -181,8 +184,15 @@ function lines3(labels, series){
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="利潤率趨勢">${g}</svg>`;
 }
 
+// 點公司＝從底部滑出明細（和其他頁的個股卡一樣）；關掉或按返回就回到原本的清單位置
+function openDet(){
+  const P = window.APP, c = COS.find(x => x.c === sel); if (!P || !c) return;
+  P.openSheet(P.head(esc(c.n), c.c + "・" + esc(c.g)) + '<div id="af" class="af-in"><div class="af-det" id="af-det"></div></div>');
+  detail();
+  $("af-det").addEventListener("click", e => { const b = e.target.closest("[data-d]"); if (b) { dtab = b.dataset.d; detail(); } });
+}
 function detail(){
-  const c = COS.find(x => x.c === sel) || COS[0]; if (!c) return;
+  const c = COS.find(x => x.c === sel); if (!c || !$("af-det")) return;
   const m24 = c.months.slice(-24), qs = c.qs.slice(-8);
   const kv = [["最新月營收", `${f1(yi(c.mrev))} 億`, `${c.lm || ""}　年增 <b class="${cl(c.yoy)}">${pc(c.yoy)}</b>`],
               ["今年累計", `${f1(yi(c.ytdv))} 億`, `年增 <b class="${cl(c.ytd)}">${pc(c.ytd)}</b>`],
@@ -216,16 +226,15 @@ function detail(){
     const rows = c.months.slice(-24).reverse().map(k => `<tr><td>${k}</td><td>${f1(yi(c.M[k]), 2)}</td><td class="${cl(gr(c.M[k], c.M[prevYM(k, 1)]))}">${pc(gr(c.M[k], c.M[prevYM(k, 1)]))}</td><td>${f1(yi(c.M[prevYM(k, 12)]), 2)}</td><td class="${cl(gr(c.M[k], c.M[prevYM(k, 12)]))}"><b>${pc(gr(c.M[k], c.M[prevYM(k, 12)]))}</b></td></tr>`).join("");
     body = `<div class="af-tw" style="max-height:none"><table><thead><tr><th>月份</th><th>營收(億)</th><th>月增</th><th>去年同月(億)</th><th>年增</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }
-  $("af-det").innerHTML = `<h2>${esc(c.n)} <small>${c.c}・${esc(c.g)}</small><button data-k="${c.c}" data-kn="${esc(c.n)}">📈 日K線圖</button></h2>` +
+  $("af-det").innerHTML = `<div class="af-act"><button data-open="${c.c}">股價與本益比</button><button data-kfull="${c.c}" data-kname="${esc(c.n)}">日 K 線圖</button></div>` +
     `<div class="af-k">${kv.map(([t, v, s]) => `<div><div class="t">${t}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("")}</div>` +
     `<div class="af-tabs">${[["chart", "圖表"], ["q", "季報明細"], ["m", "月營收明細"]].map(([k, t]) => `<button data-d="${k}" class="${dtab === k ? "on" : ""}">${t}</button>`).join("")}</div>` + body;
 }
 
-function render(){ groups(); table(); detail(); }
+function render(){ groups(); table(); }
 $("af-gs").addEventListener("click", e => { const b = e.target.closest("[data-g]"); if (b) { grp = b.dataset.g; render(); } });
 $("af-th").addEventListener("click", e => { const t = e.target.closest("[data-s]"); if (!t) return; if (sortK === t.dataset.s) asc = !asc; else { sortK = t.dataset.s; asc = COLS.find(x => x[0] === sortK)[3] === "str"; } table(); });
-$("af-tb").addEventListener("click", e => { const r = e.target.closest("[data-c]"); if (!r) return; sel = r.dataset.c; try { sessionStorage.setItem("afSel", sel); } catch(x) {} table(); detail(); $("af-det").scrollIntoView({behavior: "smooth", block: "start"}); });
-$("af-det").addEventListener("click", e => { const b = e.target.closest("[data-d]"); if (b) { dtab = b.dataset.d; detail(); } });
+$("af-tb").addEventListener("click", e => { const r = e.target.closest("[data-c]"); if (!r) return; sel = r.dataset.c; try { sessionStorage.setItem("afSel", sel); } catch(x) {} table(); openDet(); });
 $("af-q").addEventListener("input", e => { q = e.target.value.trim(); table(); });
 render();
 })();

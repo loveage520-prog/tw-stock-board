@@ -105,6 +105,37 @@ def load_universe() -> dict[str, dict]:
     return out
 
 
+OTC_ETF = ("00679B", "00687B", "00720B", "00725B", "00751B", "00772B", "00773B", "00795B", "00933B", "00937B")  # 成交較大的上櫃債券 ETF
+ETF_ROWS: list[dict] = []  # 只給個股頁／搜尋／自選用；不算進漲跌家數、成交前 100、漲跌停
+
+
+def load_etf(min_amt: float = 3e6) -> dict[str, dict]:
+    """ETF 清單：最近一個交易日成交 300 萬元以上的上市 ETF，加上常見的上櫃債券 ETF"""
+    files = sorted(FLOW.glob("stock_info_*.json"))
+    if not files:
+        return {}
+    d = json.loads(files[-1].read_text("utf-8"))
+    cols = {k: (list(v.values()) if isinstance(v, dict) else v) for k, v in d.items()}
+    info = {str(c): (n, ty) for c, n, ty in zip(cols["stock_id"], cols["stock_name"], cols["type"]) if str(c).startswith("00")}
+    out = {c: {"n": info[c][0], "m": "上櫃", "i": "ETF"} for c in OTC_ETF if c in info}
+    mi = sorted(f for f in FLOW.glob("twse_MI_*.json") if f.stat().st_size > 1000)
+    for t in (json.loads(mi[-1].read_text("utf-8")).get("tables", []) if mi else []):
+        fs = t.get("fields") or []
+        if "每日收盤行情" in (t.get("title") or "") and "證券代號" in fs:
+            ic, iname, ia = fs.index("證券代號"), fs.index("證券名稱"), fs.index("成交金額")
+            for r in t["data"]:
+                c, a = r[ic].strip(), fnum(r[ia])
+                if c.startswith("00") and ok(a) and a >= min_amt:
+                    out[c] = {"n": r[iname].strip(), "m": "上市", "i": "ETF"}
+    return out
+
+
+def split_etf(rows: list[dict], etf: dict) -> list[dict]:
+    """把 ETF 從全市場名單拿出來另外放，回傳只剩公司股票的名單"""
+    ETF_ROWS[:] = [{**r, "m": "ETF"} for r in rows if r["c"] in etf]
+    return [r for r in rows if r["c"] not in etf]
+
+
 # -----------------------------------------------------------------------------
 # 盤中：證交所基本市況報導（mis.twse.com.tw）
 # -----------------------------------------------------------------------------
@@ -146,6 +177,8 @@ BOOK: dict[str, list] = {}  # 最佳五檔：{代號: [賣價5, 賣量5, 買價5
 
 def scan_intraday(uni: dict[str, dict]) -> dict:
     mis = Mis()
+    etf = load_etf()
+    uni = {**uni, **etf}
     chans = [f"{'tse' if v['m'] == '上市' else 'otc'}_{c}.tw" for c, v in uni.items()]
     t0 = time.time()
     rows, data_date = [], ""
@@ -192,7 +225,8 @@ def scan_intraday(uni: dict[str, dict]) -> dict:
             pass
         rows.append(row(c, uni[c], z, ref, amt, v, at_up, at_dn, lock_up, lock_dn, touched_up, touched_dn, mkt))
         rows[-1].update({"o": o if pos(o) else None, "h": h if pos(h) else None, "l": l if pos(l) else None})  # 技術線圖補今天 K 棒用
-    log.info("全市場掃描 %d 檔，耗時 %.0f 秒", len(rows), time.time() - t0)
+    rows = split_etf(rows, etf)
+    log.info("全市場掃描 %d 檔、ETF %d 檔，耗時 %.0f 秒", len(rows), len(ETF_ROWS), time.time() - t0)
     if not data_date:
         raise RuntimeError("證交所沒有回傳資料（可能被暫時封鎖或網路問題）")
     d = datetime.strptime(data_date, "%Y%m%d").date()
@@ -297,6 +331,8 @@ def scan_close(uni: dict, d: date) -> dict:
     js = twse_mi(d)
     if not js:
         raise RuntimeError(f"證交所 {d} 沒有收盤行情（休市或尚未公布）")
+    etf = load_etf()
+    uni = {**uni, **etf}
     rows, official = parse_twse(js, uni)
     log.info("上市 %d 檔（證交所官方）", len(rows))
     otc = None
@@ -322,7 +358,9 @@ def scan_close(uni: dict, d: date) -> dict:
                 note += "、上櫃為櫃買中心官方成交金額" if "上櫃為櫃買中心" in prev.get("amount_note", "") else "；上櫃為收盤掃描估算值"
     else:
         note += "、上櫃為櫃買中心官方成交金額"
-    return build(rows + (otc or []), d, "收盤", datetime.now().strftime("%H:%M"), amount_note=note, official=official)
+    rows = split_etf(rows + (otc or []), etf)
+    log.info("公司股票 %d 檔、ETF %d 檔", len(rows), len(ETF_ROWS))
+    return build(rows, d, "收盤", datetime.now().strftime("%H:%M"), amount_note=note, official=official)
 
 
 # -----------------------------------------------------------------------------
@@ -377,8 +415,15 @@ def save(res: dict) -> None:
     for old in sorted(OUT_DIR.glob("board_*.json"))[:-20]:
         old.unlink(missing_ok=True)
     # 個股頁用：全市場即時報價（每 5 分鐘）＋最佳五檔
+    try:  # 這次沒抓到的 ETF（重新產生網頁、或櫃買中心故障）沿用同一天已有的報價
+        old = json.loads((OUT_DIR / "live.json").read_text("utf-8"))
+        have = {r["c"] for r in ETF_ROWS}
+        if old.get("d") == res["date"]:
+            ETF_ROWS.extend(dict(zip(old["cols"], r)) for r in old["r"] if r[2] == "ETF" and r[0] not in have)
+    except (OSError, ValueError, KeyError):
+        pass
     live = {"t": res["at"], "d": res["date"], "mode": res["mode"], "cols": ["c", "n", "m", "i", "p", "ch", "o", "h", "l", "v", "a"],
-            "r": [[r["c"], r["n"], r["m"], r["i"], r["p"], r["ch"], r.get("o"), r.get("h"), r.get("l"), r["v"], r["a"]] for r in res.get("rows", [])],
+            "r": [[r["c"], r["n"], r["m"], r["i"], r["p"], r["ch"], r.get("o"), r.get("h"), r.get("l"), r["v"], r["a"]] for r in res.get("rows", []) + ETF_ROWS],
             "book": BOOK if res["mode"] != "收盤" else {}}
     (OUT_DIR / "live.json").write_text(json.dumps(live, ensure_ascii=False, separators=(",", ":")), "utf-8")
     page = {k: v for k, v in res.items() if k != "rows"}

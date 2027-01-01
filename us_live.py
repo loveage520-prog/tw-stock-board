@@ -146,6 +146,13 @@ def build(state: str) -> dict:
     fut = [i for i in (item(s, n) for s, n in (("ES=F", "S&P 期貨"), ("NQ=F", "那斯達克期貨"))) if i]
     mac = [i for i in (item(s, n, {"u": u}) for s, n, u in MACRO) if i]
     usd = (q.get("TWD=X") or {}).get("p")
+    own = {}  # 台股收盤用自己的證交所資料：Yahoo 常慢一天，會把 ADR 溢價算錯
+    try:
+        lv = json.loads((DATA / "board" / "live.json").read_text("utf-8"))
+        if (pd.Timestamp.now(tz="Asia/Taipei").tz_localize(None) - pd.Timestamp(lv["d"])).days <= 10:
+            own = {f"{x[0]}.TW": {"p": x[4], "ch": x[5]} for x in lv["r"] if x[0] in ("2330", "2303", "3711")}
+    except (OSError, ValueError, KeyError):
+        pass
     chain = []
     for s, n in TWCHAIN:
         it = item(s, n)
@@ -153,8 +160,8 @@ def build(state: str) -> dict:
             continue
         x = q[s]
         it["dv"] = r(x["p"] * x["v"] / 1e8, 1) if x["live"] else None
-        if s in TW_PAIR and usd and q.get(TW_PAIR[s][0]):
-            tw = q[TW_PAIR[s][0]]
+        if s in TW_PAIR and usd and (own.get(TW_PAIR[s][0]) or q.get(TW_PAIR[s][0])):
+            tw = own.get(TW_PAIR[s][0]) or q[TW_PAIR[s][0]]
             it["prem"] = r(x["p"] * usd / (tw["p"] * TW_PAIR[s][1]) - 1, 4)  # ADR 溢價＝ADR 換算台幣 ÷ 台股收盤
             it["twp"] = r(tw["p"], 1)
             it["twch"] = r(tw["ch"], 4)
