@@ -147,6 +147,12 @@ WS.mkdir(exist_ok=True)
 for src_, dst in (("pulse_data/board/live.json", "live.json"), ("pulse_data/pe/web.json", "pe.json"), ("pulse_data/snews/idx.json", "news.json"), ("pulse_data/spark/spark.json", "spark.json"), ("pulse_data/week/week.json", "week.json"), ("pulse_data/trend/latest.json", "trend.json")):
     if (BASE / src_).exists():
         shutil.copyfile(BASE / src_, WS / dst)
+try:  # 美股約 550 檔報價：個股卡、搜尋、自選共用（ws/us.json）
+    _u = json.loads((BASE / "pulse_data/us/latest.json").read_text("utf-8"))
+    if _u.get("all"):
+        (WS / "us.json").write_text(json.dumps({"d": _u["date"], "st": _u["state"], "tw": _u["tw"], "c": _u["acol"], "r": _u["all"], "th": _u["themes"]}, ensure_ascii=False, separators=(",", ":")), "utf-8")
+except (OSError, ValueError, KeyError) as e:
+    print("美股報價檔略過：", e)
 try:
     import yaml
     cfg = yaml.safe_load((BASE / "pulse_config.yaml").read_text("utf-8")) or {}

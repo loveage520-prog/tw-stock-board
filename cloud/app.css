@@ -518,3 +518,60 @@ tr[data-grp]:hover{background:var(--ds-soft)}
 .ap-rt :is(th,td){padding:10px 4px;text-align:right;border-bottom:1px solid var(--ds-line)}
 .ap-rt :is(th,td):first-child{text-align:left}
 .ap-warn{margin:0 0 10px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--ds-gold) 16%,transparent);color:var(--ds-fg);font-size:14px;line-height:1.5}
+
+/* ---------- 美股頁：今日、產業題材、排行 ---------- */
+#ub .up,.us-gp .up,.us-rl .up{color:var(--ds-up)}#ub .dn,.us-gp .dn,.us-rl .dn{color:var(--ds-down)}
+.td-br .fl{background:var(--ds-line)}
+#ub .td-br i.up,.us-gp .td-br i.up{background:var(--ds-up)}#ub .td-br i.dn,.us-gp .td-br i.dn{background:var(--ds-down)}
+.us-ix,.us-seg{display:flex;gap:6px;flex-wrap:wrap}
+.us-seg{margin:2px 0 10px}
+:root:root:root :is(#ub,.ap-wrap) :is(.us-ix,.us-seg) button{min-height:38px;padding:0 14px;border-radius:19px;border:1px solid var(--ds-line);background:none;color:var(--ds-muted);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+:root:root:root :is(#ub,.ap-wrap) :is(.us-ix,.us-seg) button.on{background:var(--ds-soft);color:var(--ds-fg);border-color:transparent;font-weight:700}
+.us-nb{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;border:0;background:none;padding:6px 0 0;cursor:pointer;text-align:left}
+.us-full{grid-column:1/-1}
+.us-tw{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0}
+.us-tw button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:8px 12px;border:0;border-radius:12px;background:var(--ds-soft);cursor:pointer;min-height:54px}
+.us-tw span{font-size:13px;color:var(--ds-muted)}.us-tw b{font-size:20px;font-weight:800}
+#ub .us-all{border:0;background:none;padding:10px 0 2px;min-height:40px;text-align:left;color:var(--ds-accent);font-weight:700;font-size:14px;cursor:pointer}
+.us-kvs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 22px}
+.us-kv{display:grid;grid-template-columns:minmax(0,1fr) auto 66px;gap:8px;align-items:center;min-height:44px;padding:0;border:0;border-bottom:1px solid var(--ds-line);background:none;text-align:left;cursor:pointer;font-variant-numeric:tabular-nums}
+.us-kv span{font-size:14px;color:var(--ds-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.us-kv b{font-size:15px}.us-kv i{font-style:normal;font-weight:700;font-size:14px;text-align:right}
+.us-er{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 0}
+.us-er button{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:96px;max-width:150px;padding:8px 12px;border:0;border-radius:12px;background:var(--ds-soft);cursor:pointer}
+.us-er span,.us-er i{font-size:12px;color:var(--ds-muted);font-style:normal;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.us-er b{font-size:15px}
+.us-gl,.us-rl{border:1px solid var(--ds-line);border-radius:16px;background:var(--ds-card);overflow:hidden}
+.ap-wrap .us-rl{border:0;border-radius:0;background:none}
+.us-gh,.us-g{display:grid;grid-template-columns:1.3fr 1.5fr 1fr 1fr 1fr 1fr 20px;gap:14px;align-items:center;width:100%;padding:0 16px}
+.us-gh{min-height:38px;font-size:12px;color:var(--ds-muted);font-weight:600}.us-gh span:nth-child(6){text-align:right}
+.us-g{min-height:56px;border:0;border-top:1px solid var(--ds-line);background:none;text-align:left;cursor:pointer;font-variant-numeric:tabular-nums;font-size:14px}
+.us-g .a b{font-size:16px}.us-g small{font-size:12px;color:var(--ds-muted);margin-left:6px}.us-g .b small{margin:0}.us-g .td-br{height:8px;margin:0 0 3px}
+.us-g i{font-style:normal;font-weight:700}.us-g .f{font-size:18px;font-weight:800;text-align:right}
+.us-g svg{width:18px;height:18px;fill:none;stroke:var(--ds-muted);stroke-width:2}
+.us-g:hover,.us-r:hover,.us-g:active,.us-r:active{background:var(--ds-soft)}
+.us-r{display:grid;grid-template-columns:28px minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;width:100%;min-height:58px;padding:0 14px 0 8px;border:0;border-bottom:1px solid var(--ds-line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;font-variant-numeric:tabular-nums}
+.ap-wrap .us-r{padding:0 2px 0 0}
+.us-r:last-child{border-bottom:0}
+.us-r .i{font-size:12px;color:var(--ds-muted);text-align:right}
+.us-r .nm,.us-r .m,.us-r .r{display:flex;flex-direction:column;min-width:0;line-height:1.35}
+.us-r .m,.us-r .r{align-items:flex-end}
+.us-r b{font-size:16px;font-weight:700}.us-r .m b{font-weight:500;font-size:15px}
+.us-r small{font-size:12px;color:var(--ds-muted);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.us-r small.hot{color:var(--ds-gold);font-weight:700}
+.us-gp .td-br{margin-top:12px}
+.us-more{width:100%;margin-top:12px}
+.ap-back{width:40px;height:40px;margin:-6px 4px -6px -10px;border:0;border-radius:50%;background:none;cursor:pointer;display:inline-grid;place-items:center;align-self:center}
+.ap-back svg{width:22px;height:22px;fill:none;stroke:var(--ds-fg);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ap-vbar.us52{background:var(--ds-line)}.ap-vbar.us52 i{background:var(--ds-accent)}
+@media (max-width:760px){
+  .us-kvs{grid-template-columns:1fr}
+  .us-gh{display:none}
+  .us-g{grid-template-columns:minmax(0,1fr) auto 18px;grid-template-areas:"a f x" "b b x" "c d x";gap:5px 10px;padding:12px 10px 12px 14px}
+  .us-g:first-of-type{border-top:0}
+  .us-g .a{grid-area:a}.us-g .f{grid-area:f}.us-g .b{grid-area:b;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}.us-g .b .td-br{margin:0}
+  .us-g .c{grid-area:c;font-size:13px;color:var(--ds-muted)}.us-g .d{grid-area:d;font-size:13px;color:var(--ds-muted);text-align:right}.us-g .d::before{content:"最強 "}.us-g .e{display:none}.us-g svg{grid-area:x}
+}
+.us-gp{padding:0 16px 20px}
+:root:root:root #ub td.rk{display:table-cell;border:0;border-bottom:1px solid var(--ds-line);border-radius:0;background:none;box-shadow:none}
+@media (min-width:1000px){#ub .us-rl{columns:2;column-gap:0;column-rule:1px solid var(--ds-line)}#ub .us-r{break-inside:avoid}}
+.us-gp :is(.ap-list,.ap-note){padding-left:0;padding-right:0;margin-left:0;margin-right:0}
+.td-br i[style="flex:0"]{display:none}

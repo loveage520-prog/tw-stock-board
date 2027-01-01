@@ -32,7 +32,14 @@
   function avg(a) { a = a.filter(function (x) { return x != null; }); return a.length ? a.reduce(function (s, x) { return s + x; }, 0) / a.length : null; }
   function svg(tag, at, parent) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); if (parent) parent.appendChild(e); return e; }
   function posOf(c, m, r) { var x = PE[c]; if (!x) return null; return m === "pb" ? (r === 3 ? x[6] : x[5]) : (r === 3 ? x[4] : x[3]); }
-  function nameOf(c) { return (Q[c] && Q[c].n) || (PE[c] && PE[c][7]) || (c === "TAIEX" ? "加權指數" : c === "OTC" ? "櫃買指數" : c.replace(/^(US|JP|KR):/, "")); }
+  var US = {};  // 美股報價（鍵值 US:NVDA）；不混進 Q，台股的家數、平均才不會算進美股
+  // 美股產業或題材的成分股（依成交值排序）
+  function usGroup(name) {
+    var t = ((D.us || {}).th || []).filter(function (x) { return x[1] === name; })[0];
+    return (t ? t[2].map(function (s) { return "US:" + s; }) : Object.keys(US).filter(function (c) { return US[c].i === name; }))
+      .filter(function (c) { return US[c]; }).sort(function (a, b) { return US[b].a - US[a].a; });
+  }
+  function nameOf(c) { return (Q[c] && Q[c].n) || (US[c] && US[c].n) || (PE[c] && PE[c][7]) || (c === "TAIEX" ? "加權指數" : c === "OTC" ? "櫃買指數" : c.replace(/^(US|JP|KR):/, "")); }
   function fname(c) { // 跟 kchart.js 同一套檔名：US:NVDA → us_NVDA、JP:8035 → jp_8035
     if (/^US:/.test(c)) return "us_" + c.slice(3).replace("^", "_").replace("/", "-");
     if (/^(JP|KR):/.test(c)) return c.slice(0, 2).toLowerCase() + "_" + c.slice(3);
@@ -45,8 +52,9 @@
   /* ---------------- 資料 ---------------- */
   function boot() {
     var opt = function (p) { return get(p).catch(function () { return null; }); };
-    return Promise.all([opt("ws/live.json"), opt("ws/pe.json"), opt("ws/news.json"), opt("ws/groups.json"), opt("ws/idx.json")]).then(function (r) {
-      D.live = r[0]; D.pe = r[1]; D.news = r[2]; D.groups = r[3] || {}; D.idx = r[4] || {};
+    return Promise.all([opt("ws/live.json"), opt("ws/pe.json"), opt("ws/news.json"), opt("ws/groups.json"), opt("ws/idx.json"), opt("ws/us.json")]).then(function (r) {
+      D.live = r[0]; D.pe = r[1]; D.news = r[2]; D.groups = r[3] || {}; D.idx = r[4] || {}; D.us = r[5];
+      if (D.us) D.us.r.forEach(function (x) { US["US:" + x[0]] = {c: "US:" + x[0], n: x[1], m: "US", i: x[2], p: x[3], ch: x[4], a: x[5], vr: x[6], r5: x[7], r20: x[8], o: x[9], h: x[10], l: x[11], day: D.us.d, us: 1}; });
       if (D.live && D.live.mode === "盤中" && D.live.t >= "13:30") D.live.mode = "收盤";
       if (D.live) D.live.r.forEach(function (x) { Q[x[0]] = {c: x[0], n: x[1], m: x[2], i: x[3], p: x[4], ch: x[5], o: x[6], h: x[7], l: x[8], v: x[9], a: x[10]}; });
       if (D.pe) PE = D.pe.s;
@@ -135,7 +143,9 @@
     box.innerHTML = "";
     var d = j.d.slice(), o = j.o.slice(), h = j.h.slice(), l = j.l.slice(), c = j.c_.slice(), v = j.v.slice();
     var added = false, today = new Intl.DateTimeFormat("en-CA", {timeZone: "Asia/Taipei", year: "numeric", month: "2-digit", day: "2-digit"}).format(new Date());
-    if (live && live.p && ((live.day || (D.live && D.live.d)) === today) && d[d.length - 1] < today && Math.abs(live.p / c[c.length - 1] - 1) < 0.25) {
+    if (live && live.us) {  // 美股：報價日期比日 K 新才補一根（美東日期，不能拿台灣今天比）
+      if (live.p && live.day > d[d.length - 1]) { d.push(live.day); c.push(live.p); o.push(live.o || live.p); h.push(Math.max(live.h || live.p, live.p)); l.push(Math.min(live.l || live.p, live.p)); v.push(live.a ? live.a * 1e8 / live.p / 1e4 : 0); added = true; }
+    } else if (live && live.p && ((live.day || (D.live && D.live.d)) === today) && d[d.length - 1] < today && Math.abs(live.p / c[c.length - 1] - 1) < 0.25) {
       d.push(today); c.push(live.p); o.push(live.o || live.p); h.push(Math.max(live.h || live.p, live.p)); l.push(Math.min(live.l || live.p, live.p)); v.push(live.v || 0); added = true;
     }
     var sma = function (n) { var r = [], s = 0; for (var i = 0; i < c.length; i++) { s += c[i]; if (i >= n) s -= c[i - n]; r.push(i >= n - 1 ? s / n : null); } return r; };
@@ -482,7 +492,7 @@
   }
   // 給 app.js（個股卡片、搜尋、自選股）用的共用介面
   window.WS = {ixLive: ixLive, 
-    ready: ensure, D: D, liveT: liveT, q: function (c) { return Q[c]; }, pe: function (c) { return PE[c]; }, all: function () { return Object.assign({}, PE, Q); },
+    ready: ensure, D: D, liveT: liveT, q: function (c) { return Q[c] || US[c]; }, us: function () { return US; }, usGroup: usGroup, pe: function (c) { return PE[c]; }, all: function () { return Object.assign({}, PE, Q); },
     groups: function () { return {grp: GRP.concat(EXT), ind: IND}; }, nameOf: nameOf, posOf: posOf, band: band, badge: badge, gauge: gauge,
     river: river, legend: legend, kdraw: kdraw, revChart: revChart, lineChart: lineChart, load: load, fmt: fmt, pct: pct, pd: pd,
     cls: cls, esc: esc, chgAmt: chgAmt, open: function (c) { location.href = "pulse.html#stock-" + c; }

@@ -43,6 +43,18 @@ TWCHAIN = [("TSM", "台積電 ADR"), ("UMC", "聯電 ADR"), ("ASX", "日月光 A
            ("MU", "美光"), ("AAPL", "蘋果"), ("MSFT", "微軟"), ("GOOGL", "Google"), ("AMZN", "亞馬遜"), ("META", "Meta"),
            ("TSLA", "特斯拉"), ("ASML", "艾司摩爾"), ("ARM", "安謀"), ("QCOM", "高通"), ("INTC", "英特爾"), ("SMCI", "美超微"),
            ("DELL", "戴爾"), ("ORCL", "甲骨文"), ("MRVL", "邁威爾"), ("ANET", "Arista"), ("VRT", "Vertiv"), ("CRWV", "CoreWeave")]
+# 常見公司的中文名（台灣媒體慣用譯名），其餘用英文原名
+ZH = dict([x for x in TWCHAIN if "ADR" not in x[1]] + [("TSM", "台積電 ADR"), ("UMC", "聯電 ADR"), ("ASX", "日月光 ADR"),
+     ("NFLX", "網飛"), ("PLTR", "Palantir"), ("ADBE", "奧多比"), ("CRM", "賽富時"), ("IBM", "IBM"), ("CSCO", "思科"), ("TXN", "德州儀器"), ("AMAT", "應用材料"),
+     ("LRCX", "科林研發"), ("KLAC", "科磊"), ("ADI", "亞德諾"), ("HPQ", "惠普"), ("HPE", "慧與科技"), ("WDC", "威騰電子"), ("STX", "希捷"), ("SNDK", "晟碟"), ("GLW", "康寧"),
+     ("JPM", "摩根大通"), ("BAC", "美國銀行"), ("WFC", "富國銀行"), ("C", "花旗"), ("GS", "高盛"), ("MS", "摩根士丹利"), ("BLK", "貝萊德"), ("AXP", "美國運通"),
+     ("BRK-B", "波克夏"), ("V", "Visa"), ("MA", "萬事達卡"), ("PYPL", "PayPal"), ("LLY", "禮來"), ("UNH", "聯合健康"), ("JNJ", "嬌生"), ("PFE", "輝瑞"), ("MRK", "默沙東"),
+     ("ABBV", "艾伯維"), ("ABT", "亞培"), ("AMGN", "安進"), ("GILD", "吉利德"), ("MRNA", "莫德納"), ("BMY", "必治妥施貴寶"), ("TMO", "賽默飛"),
+     ("WMT", "沃爾瑪"), ("COST", "好市多"), ("KO", "可口可樂"), ("PEP", "百事"), ("PG", "寶僑"), ("MCD", "麥當勞"), ("SBUX", "星巴克"), ("NKE", "耐吉"), ("HD", "家得寶"),
+     ("LOW", "勞氏"), ("TGT", "塔吉特"), ("DIS", "迪士尼"), ("UBER", "優步"), ("ABNB", "Airbnb"), ("BKNG", "Booking"), ("GM", "通用汽車"), ("F", "福特"),
+     ("XOM", "埃克森美孚"), ("CVX", "雪佛龍"), ("COP", "康菲石油"), ("OXY", "西方石油"), ("BA", "波音"), ("CAT", "開拓重工"), ("GE", "奇異航太"), ("GEV", "奇異維諾瓦"),
+     ("HON", "漢威聯合"), ("LMT", "洛克希德馬丁"), ("RTX", "雷神技術"), ("DE", "迪爾"), ("UPS", "UPS"), ("FDX", "聯邦快遞"), ("MMM", "3M"), ("T", "AT&T"), ("VZ", "威訊"),
+     ("TMUS", "T-Mobile"), ("CMCSA", "康卡斯特"), ("NEM", "紐蒙特"), ("FCX", "自由港"), ("LIN", "林德"), ("FSLR", "第一太陽能"), ("BABA", "阿里巴巴"), ("PDD", "拼多多")])
 TW_PAIR = {"TSM": ("2330.TW", 5), "UMC": ("2303.TW", 5), "ASX": ("3711.TW", 2)}  # ADR 1 股＝幾股台股
 
 
@@ -107,7 +119,9 @@ def quote(df: pd.DataFrame, today) -> dict | None:
     dv = df["Close"] * df["Volume"]
     return {"p": p, "pc": pc, "ch": p / pc - 1 if pc else None, "v": float(df["Volume"].iloc[-1] or 0), "live": last_d == today,
             "d": str(last_d), "h": float(df["High"].iloc[-1]), "l": float(df["Low"].iloc[-1]), "o": float(df["Open"].iloc[-1]),
-            "avgdv": float(dv.iloc[-21:-1].mean()) if len(dv) > 5 else None}
+            "avgdv": float(dv.iloc[-21:-1].mean()) if len(dv) > 5 else None,
+            "r5": p / float(df["Close"].iloc[-6]) - 1 if len(df) > 5 else None,
+            "r20": p / float(df["Close"].iloc[-21]) - 1 if len(df) > 20 else None}
 
 
 def build(state: str) -> dict:
@@ -120,7 +134,7 @@ def build(state: str) -> dict:
     etfs = ["SPY"] + [e[0] for e in ETFS]
     syms = list(dict.fromkeys([s for s, _ in INDICES] + [s for s, *_ in MACRO] + stocks + etfs
                               + [p[0] for p in TW_PAIR.values()] + ["ES=F", "NQ=F"]))
-    daily = download(syms, period="1mo", interval="1d")
+    daily = download(syms, period="2mo", interval="1d")  # 兩個月：近 20 日漲跌、20 日均量才算得準
     if "^GSPC" in daily:  # 用指數最後一個交易日當「今天」（盤前、週末時就是上一個交易日）
         today = daily["^GSPC"].index[-1].date()
     q = {s: quote(daily.get(s), today) for s in syms}
@@ -176,6 +190,15 @@ def build(state: str) -> dict:
         rows.append({"s": s, "n": m.get("n", s), "sec": m.get("sec") or "其他", "p": r(x["p"], 2), "ch": r(x["ch"], 4),
                      "dv": r(x["p"] * x["v"] / 1e8, 2)})
     rows.sort(key=lambda x: -(x["dv"] or 0))
+    # 全部約 550 檔（網頁的產業、題材、排行、搜尋都用這份）；用陣列省流量，欄位順序寫在 acol
+    fr = vol_frac(t, state)
+    acol = ["s", "n", "sec", "p", "ch", "dv", "vr", "r5", "r20", "o", "h", "l"]
+    allr = []
+    for x in rows:
+        y = q[x["s"]]
+        vr = y["p"] * y["v"] / (y["avgdv"] * fr) if y.get("avgdv") else None
+        allr.append([x["s"], ZH.get(x["s"], x["n"]), x["sec"], x["p"], x["ch"], x["dv"], r(vr, 2), r(y["r5"], 4), r(y["r20"], 4), r(y["o"], 2), r(y["h"], 2), r(y["l"], 2)])
+    themes = [[e[0], e[1], [s for s in e[3] if (q.get(s) or {}).get("live")]] for e in ETFS if e[2] == "主題"]
     rows = rows[:100]
     for i, x in enumerate(rows, 1):
         x["rk"] = i
@@ -194,7 +217,7 @@ def build(state: str) -> dict:
            "open_tw": f"{o.astimezone(TW):%H:%M}", "close_tw": f"{c.astimezone(TW):%H:%M}",
            "idx": idx, "fut": fut, "mac": mac, "chain": chain, "top": rows, "sectors": sectors,
            "up": sum((x["ch"] or 0) > 0 for x in rows), "dn": sum((x["ch"] or 0) < 0 for x in rows),
-           "flow": flow, "pulse": pulse}
+           "flow": flow, "pulse": pulse, "acol": acol, "all": allr, "themes": themes, "soon": earnings_soon()}
     history(res)
     return res
 
@@ -267,7 +290,7 @@ def money_flow(q: dict, meta: dict, stocks: list, t: datetime, state: str):
         why.append(("資金偏向成長科技股" if spread > 0.005 else "資金偏向防禦型股票" if spread < -0.005 else "成長股和防禦股差不多")
                    + f"（成長－防禦 {spread * 100:+.2f}%）")
     if spy_vr:
-        why.append(f"大盤量能 {spy_vr:.1f} 倍（和近 20 日同時段相比）" + ("，量大" if spy_vr >= 1.3 else "，量縮" if spy_vr <= 0.8 else ""))
+        why.append(f"S&P 500 ETF（SPY）成交 {spy_vr:.1f} 倍（和近 20 日同時段相比）" + ("，量大" if spy_vr >= 1.3 else "，量縮" if spy_vr <= 0.8 else ""))
     inflow = sorted([e for e in etfs if e["k"] != "風格"], key=lambda e: -(e["mf"] or 0))
     pulse = {"label": label, "score": r(score, 2), "br": r(br, 3), "up": up, "n": n, "spread": r(spread, 4), "spy_vr": r(spy_vr, 2),
              "why": why, "lead": [e["n"] for e in inflow[:3] if (e["mf"] or 0) > 0],
@@ -339,6 +362,17 @@ def earnings_today() -> list[dict]:
     return [x for x in rows if x.get("d") in keep][:12]
 
 
+def earnings_soon(days: int = 14) -> list[dict]:
+    """接下來兩周的重要財報（台灣供應鏈優先保留）"""
+    try:
+        rows = (json.loads((DATA / "extra" / "latest.json").read_text("utf-8")).get("earn") or {}).get("rows") or []
+    except (OSError, ValueError):
+        return []
+    t0 = now_et().date()
+    rows = [x for x in rows if str(t0) <= (x.get("d") or "") <= str(t0 + timedelta(days=days))]
+    return sorted([{"s": x["s"], "n": ZH.get(x["s"], x["n"]), "d": x["d"], "tw": x.get("tw")} for x in rows], key=lambda x: (x["d"], not x["tw"]))[:12]
+
+
 def summarize(res: dict) -> list[str]:
     """收盤重點（純規則整理，數字都來自上面抓到的資料）"""
     pct = lambda v: "—" if v is None else f"{v * 100:+.2f}%"  # noqa: E731
@@ -393,7 +427,7 @@ def save(res: dict) -> None:
     if res["state"] == "收盤":
         res["summary"] = summarize(res)
         res["earn"] = earnings_today()
-        (OUT / f"close_{res['date'].replace('-', '')}.json").write_text(json.dumps(res, ensure_ascii=False), "utf-8")
+        (OUT / f"close_{res['date'].replace('-', '')}.json").write_text(json.dumps({k: v for k, v in res.items() if k not in ("all", "acol", "themes")}, ensure_ascii=False), "utf-8")  # 每天一檔，不存全部個股
     else:  # 盤中沿用最近一次收盤重點，讓網頁一直有東西看
         last = sorted(OUT.glob("close_*.json"))
         if last:

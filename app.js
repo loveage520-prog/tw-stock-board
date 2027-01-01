@@ -106,18 +106,21 @@
     if (!SAFE.test(code)) return;
     var mk = marketOf(code);
     openSheet(head(esc(name || code), esc(code.replace(/^(US|JP|KR):/, "")), starBtn(code)) + '<div class="ap-stock">' + skel + "</div>");
+    body.scrollTop = 0; body.parentNode.scrollTop = 0;
+    if (backTo) $(".ap-ht", body).insertAdjacentHTML("afterbegin", '<button type="button" class="ap-back" data-back aria-label="返回清單"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>');
     ready().then(function () {
       var S = W(), box = $(".ap-stock", body);
       if (!box || !sheetOpen) return;
       var q = S.q(code) || {}, pe = S.pe(code) || [], nm = name || S.nameOf(code), ix = (S.D.idx || {})[code];
       $(".ap-ht b", body).textContent = mk === "ix" ? (code === "TAIEX" ? "加權指數" : "櫃買指數") : nm;
       var price = mk === "tw" ? q.p : mk === "ix" && ix ? ix[0] : null, ch = mk === "tw" ? q.ch : mk === "ix" && ix ? ix[1] : null;
-      var etf = q.m === "ETF";
-      var tabs = etf ? [["k", "走勢"], ["news", "新聞"]] : mk === "tw" ? [["k", "走勢"], ["pe", "位階"], ["rev", "營收"], ["news", "新聞"]] : mk === "ix" ? [["k", "走勢"], ["pe", "位階"], ["news", "新聞"]] : [["k", "走勢"]];
-      var stats = etf ? '<div class="ap-stats ap-s2"><div><span data-term="ETF">類型</span><b>ETF</b></div><div><span>成交值</span><b>' + (q.a != null ? S.fmt(q.a, 1) + " 億" : "—") + "</b></div><div><span>今日最高</span><b>" + S.fmt(q.h, 2) + "</b></div><div><span>今日最低</span><b>" + S.fmt(q.l, 2) + "</b></div></div>" : mk === "tw" ? '<div class="ap-stats"><div><span data-term="本益比">本益比</span><b>' + (pe[0] != null ? S.fmt(pe[0], 1) : pe.length ? "虧損" : "—") + "</b></div><div><span data-term=\"淨值比\">淨值比</span><b>" + S.fmt(pe[1], 2) +
+      var etf = q.m === "ETF", us = mk === "us" && q.p != null;
+      if (us) { price = q.p; ch = q.ch; }
+      var tabs = etf ? [["k", "走勢"], ["news", "新聞"]] : mk === "tw" ? [["k", "走勢"], ["pe", "位階"], ["rev", "營收"], ["news", "新聞"]] : mk === "ix" ? [["k", "走勢"], ["pe", "位階"], ["news", "新聞"]] : us ? [["k", "走勢"], ["peer", "同產業"]] : [["k", "走勢"]];
+      var stats = us ? '<div class="ap-stats"><div><span>成交值</span><b>' + S.fmt(q.a, q.a < 10 ? 1 : 0) + ' 億</b></div><div><span data-term="量比">量比</span><b>' + (q.vr == null ? "—" : q.vr.toFixed(1) + " 倍") + "</b></div><div><span>近 5 日</span><b class=\"" + S.cls(q.r5) + '">' + S.pct(q.r5, 1) + '</b></div><div><span>近 20 日</span><b class="' + S.cls(q.r20) + '">' + S.pct(q.r20, 1) + '</b></div></div><div class="ap-val" id="ap52"><div class="ap-vtop"><span>52 週位置</span><b>…</b></div></div>' : etf ? '<div class="ap-stats ap-s2"><div><span data-term="ETF">類型</span><b>ETF</b></div><div><span>成交值</span><b>' + (q.a != null ? S.fmt(q.a, 1) + " 億" : "—") + "</b></div><div><span>今日最高</span><b>" + S.fmt(q.h, 2) + "</b></div><div><span>今日最低</span><b>" + S.fmt(q.l, 2) + "</b></div></div>" : mk === "tw" ? '<div class="ap-stats"><div><span data-term="本益比">本益比</span><b>' + (pe[0] != null ? S.fmt(pe[0], 1) : pe.length ? "虧損" : "—") + "</b></div><div><span data-term=\"淨值比\">淨值比</span><b>" + S.fmt(pe[1], 2) +
         "</b></div><div><span data-term=\"殖利率\">殖利率</span><b>" + (pe[2] != null ? S.fmt(pe[2], 2) + "%" : "—") + "</b></div><div><span>成交值</span><b>" + (q.a != null ? S.fmt(q.a, 1) + " 億" : "—") + "</b></div></div>" + valScale(pe[3], pe[0]) : "";
       box.innerHTML = '<div class="ap-price"><span class="p ' + S.cls(ch) + '" id="apP">' + (price != null ? S.fmt(price, S.pd(price)) : "—") + '</span><span class="c ' + S.cls(ch) + '">' +
-        (ch != null ? (mk === "tw" ? S.fmt(S.chgAmt(price, ch), price >= 1000 ? 0 : 2) + "　" : "") + S.pct(ch) : "") + '</span><span class="t">' + esc(mk === "tw" && S.D.live ? S.liveT() : ix ? ix[2] : "") + "</span></div>" +
+        (ch != null ? (mk === "tw" ? S.fmt(S.chgAmt(price, ch), price >= 1000 ? 0 : 2) + "　" : us ? S.fmt(price - price / (1 + ch), 2) + "　" : "") + S.pct(ch) : "") + '</span><span class="t">' + esc(us ? usT_() : mk === "tw" && S.D.live ? S.liveT() : ix ? ix[2] : "") + "</span></div>" +
         stats +
         '<div class="ap-tabs" role="tablist">' + tabs.map(function (t, i) { return '<button role="tab" data-atab="' + t[0] + '" class="' + (i ? "" : "on") + '" aria-selected="' + !i + '">' + t[1] + "</button>"; }).join("") + "</div>" +
         (etf ? '<p class="ap-note">ETF 是一籃子股票，沒有自己的月營收和本益比位階</p>' : "") +
@@ -144,14 +147,46 @@
     W().load(code).then(function (j) {
       var mk = marketOf(code), S = W(), p = $("#apP"), hb = $(".ap-ht b", body);
       if (j.n && hb && (mk === "us" || mk === "jp" || mk === "kr") && hb.textContent === code.replace(/^(US|JP|KR):/, "")) hb.textContent = j.n;
+      if (mk === "us" && S.q(code)) { range52(j, S.q(code)); return; }
       if (mk !== "tw" && mk !== "ix" && p) { // 美日韓：用最後兩根日 K 顯示收盤與漲跌
         var a = j.c_[j.c_.length - 1], b = j.c_[j.c_.length - 2], chg = a / b - 1;
         p.textContent = S.fmt(a, S.pd(a)); p.className = "p " + S.cls(chg);
         p.nextElementSibling.textContent = S.pct(chg); p.nextElementSibling.className = "c " + S.cls(chg);
         p.parentNode.querySelector(".t").textContent = "收盤 " + j.d[j.d.length - 1];
       }
-    }).catch(function () {});
+    }).catch(function () { var r = $("#ap52"); if (r) r.remove(); });
   }
+  function usT_() { var u = W().D.us; return !u ? "" : u.st === "盤中" ? "延遲約 15 分・" + u.tw.slice(-5) : u.d.slice(5).replace("-", "/") + " 收盤"; }
+  // 52 週位置：一年日 K 的最高、最低（含今天），標出現在在哪裡
+  function range52(j, q) {
+    var el = $("#ap52"), S = W(); if (!el) return;
+    var hi = Math.max.apply(null, j.h.slice(-252).concat([q.h || q.p])), lo = Math.min.apply(null, j.l.slice(-252).concat([q.l || q.p])), x = hi > lo ? (q.p - lo) / (hi - lo) * 100 : 50;
+    el.innerHTML = '<div class="ap-vtop"><span>一年內的位置' + (j.d.length < 240 ? "（上市未滿一年）" : "（52 週）") + "</span><b>距高點 " + S.pct(q.p / hi - 1, 1) + '</b></div><div class="ap-vbar us52"><i style="left:' + Math.max(0, Math.min(100, x)).toFixed(1) + '%"></i></div><div class="ap-vlab"><span>最低 ' + S.fmt(lo, 2) + "</span><span>最高 " + S.fmt(hi, 2) + "</span></div>";
+  }
+  function usRow(c, i) {
+    var S = W(), x = S.q(c);
+    return '<button type="button" class="us-r" data-open="' + esc(c) + '" data-kn="' + esc(x.n) + '"><span class="i">' + (i + 1) + '</span><span class="nm"><b>' + esc(c.slice(3)) + "</b><small>" + esc(x.n) + '</small></span><span class="m"><b>' + S.fmt(x.p, 2) + '</b><small class="' + (x.vr >= 1.5 ? "hot" : "") + '">' + (x.vr == null ? "" : "量 " + x.vr.toFixed(1) + " 倍") + '</small></span><span class="r"><b class="' + S.cls(x.ch) + '">' + S.pct(x.ch) + "</b><small>" + S.fmt(x.a, x.a < 10 ? 1 : 0) + " 億</small></span></button>";
+  }
+  // 美股產業／題材：滑出全部個股，可換排序
+  var USORT = {dv: ["成交值", function (a, b) { return b.a - a.a; }], up: ["漲幅", function (a, b) { return b.ch - a.ch; }], dn: ["跌幅", function (a, b) { return a.ch - b.ch; }], vr: ["量比", function (a, b) { return (b.vr || 0) - (a.vr || 0); }]};
+  function openUsGroup(name, sort) {
+    ready().then(function () {
+      var S = W(), l = S.usGroup(name).map(function (c) { return S.q(c); });
+      if (!l.length) { toast("目前沒有這個產業的資料"); return; }
+      sort = USORT[sort] ? sort : "dv";
+      var up = l.filter(function (x) { return x.ch > 0; }).length, dn = l.filter(function (x) { return x.ch < 0; }).length, dv = l.reduce(function (s, x) { return s + x.a; }, 0);
+      var chs = l.map(function (x) { return x.ch; }).sort(function (a, b) { return a - b; }), h = chs.length >> 1, md = chs.length % 2 ? chs[h] : (chs[h - 1] + chs[h]) / 2;
+      var wa = dv ? l.reduce(function (s, x) { return s + x.ch * x.a; }, 0) / dv : null;
+      l.sort(USORT[sort][1]);
+      openSheet(head(esc(name), l.length + " 檔・" + esc(usT_())) + '<div class="us-gp" data-usname="' + esc(name) + '"><div class="ap-stats ap-s3"><div><span>漲跌（中位數）</span><b class="' + S.cls(md) + '">' + S.pct(md) + '</b></div><div><span>成交值加權</span><b class="' + S.cls(wa) + '">' + S.pct(wa) + "</b></div><div><span>總成交值</span><b>" + S.fmt(dv, 0) + ' 億</b></div></div><div class="td-br"><i class="up" style="flex:' + up + '"></i><i class="dn" style="flex:' + dn + '"></i></div><p class="ap-note"><b class="up">漲 ' + up + '</b>　<b class="dn">跌 ' + dn + "</b>" +
+        (md != null && wa != null && Math.abs(wa - md) >= 0.01 ? "　" + (wa > md ? "大型股比多數股票強" : "大型股比多數股票弱") : "") + "　金額單位：億美元</p>" +
+        '<div class="us-seg" role="group" aria-label="排序">' + Object.keys(USORT).map(function (k) { return '<button type="button" data-ussort="' + k + '" class="' + (k === sort ? "on" : "") + '" aria-pressed="' + (k === sort) + '">' + USORT[k][0] + "</button>"; }).join("") + '</div><div class="ap-list us-rl">' + l.map(function (x, i) { return usRow(x.c, i); }).join("") + "</div></div>");
+    });
+  }
+  // 從清單點進個股：記住清單，卡片左上角可以返回
+  var backTo = null;
+  function rememberList() { var l = $(".ap-list", body); if (l) backTo = {html: body.innerHTML, top: body.scrollTop, top2: body.parentNode.scrollTop}; else if (!$(".ap-stock", body)) backTo = null; }
+  function goBack() { var b = backTo; backTo = null; if (!b) return; openSheet(b.html); body.scrollTop = b.top; body.parentNode.scrollTop = b.top2; }
   function pane(code, t) {
     var P = $("#apPane"), S = W(), mk = marketOf(code);
     if (!P) return;
@@ -162,6 +197,9 @@
       var live = S.q(code), ix = (S.D.idx || {})[code];
       S.load(code).then(function (j) { if ($("#apK")) S.kdraw($("#apK"), j, live || S.ixLive(code), $("#apKl"), kr); })
         .catch(function () { P.innerHTML = '<p class="ap-empty">這檔還沒有日 K 資料</p>'; });
+    } else if (t === "peer") {
+      var me = S.q(code) || {}, pl = S.usGroup(me.i), pr = pl.filter(function (c) { return c !== code; }).slice(0, 8);
+      P.innerHTML = pr.length ? '<p class="ap-note">' + esc(me.i) + "・成交值最大的 " + pr.length + ' 檔</p><div class="us-rl">' + pr.map(usRow).join("") + '</div><button type="button" class="ap-btn us-more" data-usgrp="' + esc(me.i) + '">看' + esc(me.i) + "全部 " + pl.length + " 檔</button>" : '<p class="ap-empty">沒有同產業資料</p>';
     } else if (t === "pe") {
       if (mk === "ix") {
         var m = S.D.pe && code === "TAIEX" ? S.D.pe.mkt : null;
@@ -251,9 +289,14 @@
     var st = Object.keys(all).filter(function (c) { return c.indexOf(Q) === 0 || S.nameOf(c).toUpperCase().indexOf(Q) >= 0; })
       .sort(function (a, b) { return (a.indexOf(Q) === 0 ? 0 : 1) - (b.indexOf(Q) === 0 ? 0 : 1) || ((S.q(b) || {}).a || 0) - ((S.q(a) || {}).a || 0); }).slice(0, 30);
     if (st.length) out += "<h4>台股</h4>" + st.map(function (c) { return row(c, S.nameOf(c)); }).join("");
-    if (/^[A-Z][A-Z.]{0,5}$/.test(Q)) out += '<div id="apUs" data-q="' + Q + '">' + (US_OK[Q] ? "<h4>美股</h4>" + row("US:" + Q, US_OK[Q]) : "") + "</div>";
+    var UA = S.us(), ul = Object.keys(UA).filter(function (c) { return c.slice(3).indexOf(Q) === 0 || UA[c].n.toUpperCase().indexOf(Q) >= 0; })
+      .sort(function (a, b) { return (b.slice(3) === Q) - (a.slice(3) === Q) || UA[b].a - UA[a].a; }).slice(0, 12);
+    if (ul.length) out += "<h4>美股</h4>" + ul.map(function (c) { return row(c, UA[c].n); }).join("");
+    else if (/^[A-Z][A-Z.]{0,5}$/.test(Q)) out += '<div id="apUs" data-q="' + Q + '">' + (US_OK[Q] ? "<h4>美股</h4>" + row("US:" + Q, US_OK[Q]) : "") + "</div>";
     var g = S.groups(), gs = g.grp.concat(g.ind).filter(function (x) { return x.name.toUpperCase().indexOf(Q) >= 0; }).slice(0, 8);
     if (gs.length) out += "<h4>族群・產業</h4>" + gs.map(function (x) { return '<div class="ap-row" data-grp="' + esc(x.name) + '" role="button" tabindex="0"><div class="nm"><b>' + esc(x.name) + "</b><span>" + x.codes.length + ' 檔</span></div><div class="px"><span class="' + S.cls(x.ch) + '">' + S.pct(x.ch) + "</span></div></div>"; }).join("");
+    var ug = Object.keys(UA).reduce(function (s, c) { if (s.indexOf(UA[c].i) < 0) s.push(UA[c].i); return s; }, []).concat(((S.D.us || {}).th || []).map(function (x) { return x[1]; })).filter(function (n) { return n.toUpperCase().indexOf(Q) >= 0; }).slice(0, 6);
+    if (ug.length) out += "<h4>美股產業・題材</h4>" + ug.map(function (n) { return '<div class="ap-row" data-usgrp="' + esc(n) + '" role="button" tabindex="0"><div class="nm"><b>' + esc(n) + "</b><span>美股 " + S.usGroup(n).length + " 檔</span></div></div>"; }).join("");
     var pg = PAGES.filter(function (p) { return (p[0] + " " + (p[2] || "")).toUpperCase().indexOf(Q) >= 0; });
     if (pg.length) out += "<h4>頁面</h4>" + pg.map(function (p) { return '<a class="ap-row" href="' + p[1] + '"><div class="nm"><b>' + p[0] + "</b></div></a>"; }).join("");
     return out || '<p class="ap-empty">找不到「' + esc(q) + "」</p>";
@@ -307,7 +350,7 @@
       $$("[data-sp]", root).forEach(function (el) {
         S.load(el.dataset.sp).then(function (j) {
           var c = j.c_.slice(-40), q = S.q(el.dataset.sp);
-          if (q && q.p && D0(j) && Math.abs(q.p / c[c.length - 1] - 1) < 0.25) c.push(q.p);
+          if (q && q.p && D0(j, q) && Math.abs(q.p / c[c.length - 1] - 1) < 0.25) c.push(q.p);
           el.innerHTML = sparkSvg(c, 90, 30);
           var row = el.closest(".wl-row"), px = $(".px b", row);
           if (!q && px && px.textContent === "—") { // 美股、指數：用日 K 收盤
@@ -319,7 +362,7 @@
       swipe(root);
     });
   }
-  function D0(j) { return j && j.d && W().D.live && j.d[j.d.length - 1] < W().D.live.d; }
+  function D0(j, q) { if (q && q.us) return j && j.d && j.d[j.d.length - 1] < q.day; return j && j.d && W().D.live && j.d[j.d.length - 1] < W().D.live.d; }
   function swipe(root) {
     $$(".wl-row", root).forEach(function (r) {
       var inn = $(".wl-in", r), x0 = null, dx = 0, moved = false;
@@ -353,7 +396,7 @@
       var hot = gr.filter(function (g) { return g.ch > 0 && g.m >= 1; }).slice(0, 3), cold = gr.filter(function (g) { return g.ch <= -1 && g.m >= 1.2; }).slice(0, 3);
       var gn = {}; S.groups().grp.forEach(function (x) { gn[x.name] = x.codes.length; });
       var big = hot.filter(function (g) { return !gn[g.n] || gn[g.n] >= 3; });  // 只有 1～2 檔的族群不代表「錢的方向」
-      var wl = watch.list().filter(function (c) { return S.q(c); }), wu = wl.filter(function (c) { return S.q(c).ch > 0; }).length, wd = wl.filter(function (c) { return S.q(c).ch < 0; }).length;
+      var wl = watch.list().filter(function (c) { return S.q(c) && !/^US:/.test(c); }), wu = wl.filter(function (c) { return S.q(c).ch > 0; }).length, wd = wl.filter(function (c) { return S.q(c).ch < 0; }).length;
       var word = t[1] == null ? "" : (t[1] >= 0.01 ? "大漲" : t[1] > 0.002 ? "上漲" : t[1] > 0 ? "小漲" : t[1] > -0.002 ? "小跌" : t[1] > -0.01 ? "下跌" : t[1] > -0.02 ? "大跌" : "重挫") + " " + Math.abs(t[1] * 100).toFixed(2) + "%";
       if (t[1] <= -0.02 && /觀望|整理/.test(vText)) { vText = "大盤重挫"; vd = "指數跌超過 2%，成交量" + (parseFloat(pace) >= 1 ? "放大" : "沒有同步放大"); }
       var line = ["大盤" + word, vText === "大盤重挫" ? "" : vText, big.length ? "成交最熱 " + big.slice(0, 2).map(function (g) { return g.n; }).join("、") : cold.length ? "多數族群資金撤出" : ""].filter(Boolean).join(" ・ ");
@@ -754,6 +797,11 @@
     if (li && SAFE.test(li.dataset.c)) { e.preventDefault(); e.stopImmediatePropagation(); if (!li.dataset.swiped) { remember(li.dataset.c); openStock(li.dataset.c); } return; }
     var gp = t.closest("[data-grp]");
     if (gp) { openGroup(gp.dataset.grp); return; }
+    var ug = t.closest("[data-usgrp]");
+    if (ug) { backTo = null; openUsGroup(ug.dataset.usgrp); return; }
+    var us = t.closest("[data-ussort]");
+    if (us) { openUsGroup(us.closest("[data-usname]").dataset.usname, us.dataset.ussort); return; }
+    if (t.closest("[data-back]")) { goBack(); return; }
     var at = t.closest("[data-atab]");
     if (at) { var bx = $(".ap-stock", body); if (bx) pane(bx.dataset.code, at.dataset.atab); return; }
     var kf = t.closest("[data-kfull]");
@@ -761,7 +809,7 @@
     var op = t.closest("[data-open]");
     if (op) {
       if (op.dataset.swiped) { delete op.dataset.swiped; return; }
-      e.preventDefault(); remember(op.dataset.open); openStock(op.dataset.open, op.dataset.kn); return;
+      e.preventDefault(); if (op.closest(".ap-wrap")) rememberList(); else backTo = null; remember(op.dataset.open); openStock(op.dataset.open, op.dataset.kn); return;
     }
     var sc = t.closest("#wsPE [data-sc]");  // 本益比排行：也用個股卡片
     if (sc && SAFE.test(sc.dataset.sc)) { e.preventDefault(); e.stopImmediatePropagation(); remember(sc.dataset.sc); openStock(sc.dataset.sc); return; }
