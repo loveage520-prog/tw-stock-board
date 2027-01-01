@@ -95,8 +95,10 @@
   /* ================= 個股卡片 ================= */
   var skel = '<div class="ap-skel"><i></i><i></i><i style="width:60%"></i></div>';
   function marketOf(c) { return c === "TAIEX" || c === "OTC" ? "ix" : c.indexOf(":") > 0 ? c.split(":")[0].toLowerCase() : "tw"; }
-  function valScale(p) { // 位階：一條低調的刻度，只在標記點用顏色
+  var ODD = 100;  // 本益比超過這個倍數＝近四季幾乎沒獲利，位階不具參考性
+  function valScale(p, v) { // 位階：一條低調的刻度，只在標記點用顏色
     if (p == null) return '<div class="ap-val na">本益比位階：無法計算（虧損或資料不足）</div>';
+    if (v > ODD) return '<div class="ap-val na">近四季獲利很低，本益比 ' + W().fmt(v, 0) + ' 倍已失真，建議改看淨值比</div>';
     var b = W().band(p), x = Math.max(0, Math.min(100, (p + 3) / 6 * 100));
     return '<div class="ap-val"><div class="ap-vtop"><span data-term="位階">本益比位階（5 年）</span><b class="vt-' + b[0] + '">' + b[1] + " " + (p > 0 ? "+" : "") + p.toFixed(2) + '</b></div><div class="ap-vbar"><i style="left:' + x.toFixed(1) + '%" class="vt-' + b[0] + '"></i></div><div class="ap-vlab"><span>便宜</span><span>合理</span><span>昂貴</span></div></div>';
   }
@@ -113,11 +115,12 @@
       var etf = q.m === "ETF";
       var tabs = etf ? [["k", "走勢"], ["news", "新聞"]] : mk === "tw" ? [["k", "走勢"], ["pe", "位階"], ["rev", "營收"], ["news", "新聞"]] : mk === "ix" ? [["k", "走勢"], ["pe", "位階"], ["news", "新聞"]] : [["k", "走勢"]];
       var stats = etf ? '<div class="ap-stats ap-s2"><div><span data-term="ETF">類型</span><b>ETF</b></div><div><span>成交值</span><b>' + (q.a != null ? S.fmt(q.a, 1) + " 億" : "—") + "</b></div><div><span>今日最高</span><b>" + S.fmt(q.h, 2) + "</b></div><div><span>今日最低</span><b>" + S.fmt(q.l, 2) + "</b></div></div>" : mk === "tw" ? '<div class="ap-stats"><div><span data-term="本益比">本益比</span><b>' + (pe[0] != null ? S.fmt(pe[0], 1) : pe.length ? "虧損" : "—") + "</b></div><div><span data-term=\"淨值比\">淨值比</span><b>" + S.fmt(pe[1], 2) +
-        "</b></div><div><span data-term=\"殖利率\">殖利率</span><b>" + (pe[2] != null ? S.fmt(pe[2], 2) + "%" : "—") + "</b></div><div><span>成交值</span><b>" + (q.a != null ? S.fmt(q.a, 1) + " 億" : "—") + "</b></div></div>" + valScale(pe[3]) : "";
+        "</b></div><div><span data-term=\"殖利率\">殖利率</span><b>" + (pe[2] != null ? S.fmt(pe[2], 2) + "%" : "—") + "</b></div><div><span>成交值</span><b>" + (q.a != null ? S.fmt(q.a, 1) + " 億" : "—") + "</b></div></div>" + valScale(pe[3], pe[0]) : "";
       box.innerHTML = '<div class="ap-price"><span class="p ' + S.cls(ch) + '" id="apP">' + (price != null ? S.fmt(price, S.pd(price)) : "—") + '</span><span class="c ' + S.cls(ch) + '">' +
         (ch != null ? (mk === "tw" ? S.fmt(S.chgAmt(price, ch), price >= 1000 ? 0 : 2) + "　" : "") + S.pct(ch) : "") + '</span><span class="t">' + esc(mk === "tw" && S.D.live ? S.liveT() : ix ? ix[2] : "") + "</span></div>" +
-        '<div class="ap-spark" id="apSpark">' + '<div class="ap-skel s1"><i></i></div></div>' + stats +
+        stats +
         '<div class="ap-tabs" role="tablist">' + tabs.map(function (t, i) { return '<button role="tab" data-atab="' + t[0] + '" class="' + (i ? "" : "on") + '" aria-selected="' + !i + '">' + t[1] + "</button>"; }).join("") + "</div>" +
+        (etf ? '<p class="ap-note">ETF 是一籃子股票，沒有自己的月營收和本益比位階</p>' : "") +
         '<div class="ap-pane" id="apPane"></div>' +
         '<div class="ap-acts"><button class="ap-btn pri" data-kfull="' + esc(code) + '" data-kname="' + esc(nm) + '">完整技術線圖</button>' +
         (mk === "tw" || mk === "ix" ? '<a class="ap-btn" href="pulse.html#stock-' + esc(code) + '">個股看盤頁</a>' : "") +
@@ -139,9 +142,6 @@
   }
   function spark(code) {
     W().load(code).then(function (j) {
-      var el = $("#apSpark"); if (!el) return;
-      var c = j.c_.slice(-60), u = c[c.length - 1] >= c[0];
-      el.innerHTML = sparkSvg(c, 320, 54) + '<span class="ap-sl">近 3 個月 <b class="' + (u ? "up" : "dn") + '">' + (c[c.length - 1] / c[0] * 100 - 100).toFixed(1) + "%</b></span>";
       var mk = marketOf(code), S = W(), p = $("#apP"), hb = $(".ap-ht b", body);
       if (j.n && hb && (mk === "us" || mk === "jp" || mk === "kr") && hb.textContent === code.replace(/^(US|JP|KR):/, "")) hb.textContent = j.n;
       if (mk !== "tw" && mk !== "ix" && p) { // 美日韓：用最後兩根日 K 顯示收盤與漲跌
@@ -150,7 +150,7 @@
         p.nextElementSibling.textContent = S.pct(chg); p.nextElementSibling.className = "c " + S.cls(chg);
         p.parentNode.querySelector(".t").textContent = "收盤 " + j.d[j.d.length - 1];
       }
-    }).catch(function () { var el = $("#apSpark"); if (el) el.innerHTML = '<span class="ap-sl">沒有日 K 資料</span>'; });
+    }).catch(function () {});
   }
   function pane(code, t) {
     var P = $("#apPane"), S = W(), mk = marketOf(code);
@@ -175,7 +175,8 @@
         if (!$("#apPane")) return;
         var py = Number(store.get("tw_peyr", 2)) || 2, k = Math.min(f.d.length, py === 2 ? 104 : 9999), s2 = f.pe.slice(-k).filter(function (x) { return x != null && x > 0; });
         var mx = s2.length ? Math.max.apply(null, s2) : null, mn = s2.length ? Math.min.apply(null, s2) : null, nw = f.pe[f.pe.length - 1], yr = py === 2 ? "近 2 年" : "近 5 年";
-        P.innerHTML = segOf("peyr", [[2, "2 年"], [5, "5 年"]], py) + (s2.length ? '<div class="ap-stats ap-s3"><div><span>現在</span><b>' + (nw > 0 ? S.fmt(nw, 1) : "虧損") + "</b></div><div><span>" + yr + "最高</span><b>" + S.fmt(mx, 1) + "</b></div><div><span>" + yr + "最低</span><b>" + S.fmt(mn, 1) + "</b></div></div>" : "") + '<div class="rv-tip" id="apTip">在圖上移動可查看每一週</div><div id="apRv"></div>' + S.legend() + '<p class="ap-note">本益比用近四季 EPS；五色帶＝5 年平均 ±0.5、±1.5 個標準差。</p>';
+        var fd = f.d[f.d.length - 1], ld = (S.D.live || {}).d, old = ld && (Date.parse(ld) - Date.parse(fd.slice(0, 4) + "-" + fd.slice(4, 6) + "-" + fd.slice(6))) / 864e5 > 10;
+        P.innerHTML = segOf("peyr", [[2, "2 年"], [5, "5 年"]], py) + (old ? '<p class="ap-warn">這檔的本益比只更新到 ' + fd.slice(0, 4) + "/" + fd.slice(4, 6) + "/" + fd.slice(6) + "，不是最新</p>" : "") + (!(nw > 0) ? '<p class="ap-warn">近四季虧損，無法用本益比判斷，建議改看淨值比</p>' : nw > ODD ? '<p class="ap-warn">近四季獲利很低，本益比失真，建議改看淨值比</p>' : "") + (s2.length ? '<div class="ap-stats ap-s3"><div><span>現在</span><b>' + (nw > 0 ? S.fmt(nw, 1) : "虧損") + "</b></div><div><span>" + yr + "最高</span><b>" + S.fmt(mx, 1) + "</b></div><div><span>" + yr + "最低</span><b>" + S.fmt(mn, 1) + "</b></div></div>" : "") + '<div class="rv-tip" id="apTip">在圖上移動可查看每一週</div><div id="apRv"></div>' + S.legend() + '<p class="ap-note">本益比用近四季 EPS；五色帶不管選 2 年或 5 年，都用近 5 年平均 ±0.5、±1.5 個標準差。' + (mx > 300 ? "超過 300 倍的部分畫在圖的最上緣。" : "") + "</p>";
         S.river($("#apRv"), f.d.slice(-k), f.pe.slice(-k), f.st.pe5, "pe", $("#apTip"));
       }).catch(function () { P.innerHTML = '<p class="ap-empty">還沒有本益比資料</p>'; });
     } else if (t === "rev") {
@@ -188,7 +189,7 @@
         P.innerHTML = '<p class="ap-note">' + L[0].replace("-", " 年 ") + " 月營收 <b>" + S.fmt(L[1] / 1e5, 2) + ' 億</b>，年增 <b class="' + S.cls(L[2]) + '">' + (L[2] == null ? "—" : (L[2] > 0 ? "+" : "") + L[2].toFixed(1) + "%") + '</b></p><div id="apRc"></div><p class="ap-note">長條＝月營收，金線＝年增率（跟去年同月比）</p>' +
           '<table class="ap-rt"><thead><tr><th>月份</th><th>營收（億）</th><th>月增</th><th>年增</th></tr></thead><tbody>' + rv.slice(-24).reverse().map(function (x) {
             var p = rv[rv.indexOf(x) - 1], mm = p && p[1] ? (x[1] / p[1] - 1) * 100 : null, c1 = function (z) { return '<td class="' + S.cls(z) + '">' + (z == null ? "—" : (z > 0 ? "+" : "") + z.toFixed(1) + "%") + "</td>"; };
-            return "<tr><td>" + x[0].replace("-", "/") + "</td><td>" + S.fmt(x[1] / 1e5, 2) + "</td>" + c1(mm) + c1(x[2]) + "</tr>"; }).join("") + "</tbody></table>";
+            return "<tr><td>" + x[0].replace("-", "/") + "</td><td>" + S.fmt(x[1] / 1e5, x[1] < 1e5 ? 3 : 2) + "</td>" + c1(mm) + c1(x[2]) + "</tr>"; }).join("") + "</tbody></table>";
         S.revChart($("#apRc"), rv);
       }).catch(function () { P.innerHTML = '<p class="ap-empty">沒有月營收資料</p>'; });
     } else if (t === "news") {

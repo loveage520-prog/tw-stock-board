@@ -517,3 +517,4 @@ tr[data-grp]:hover{background:var(--ds-soft)}
 .ap-rt th{font-size:13px;color:var(--ds-muted);font-weight:600}
 .ap-rt :is(th,td){padding:10px 4px;text-align:right;border-bottom:1px solid var(--ds-line)}
 .ap-rt :is(th,td):first-child{text-align:left}
+.ap-warn{margin:0 0 10px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--ds-gold) 16%,transparent);color:var(--ds-fg);font-size:14px;line-height:1.5}

@@ -109,7 +109,7 @@
     var last = "";
     dates.forEach(function (d, i) { var y = d.slice(0, 4); if (y !== last && i > 0) { svg("line", {x1: X(i), x2: X(i), y1: PT, y2: PT + h, stroke: "var(--ds-line)"}, g); var t = svg("text", {x: X(i) + 3, y: H - 6}, g); t.textContent = y; } last = y; });
     var path = "", pen = false;
-    vals.forEach(function (v, i) { if (v == null || v <= 0 || v > 300) { pen = false; return; } path += (pen ? "L" : "M") + X(i).toFixed(1) + "," + Y(v).toFixed(1); pen = true; });
+    vals.forEach(function (v, i) { if (v == null || v <= 0) { pen = false; return; } path += (pen ? "L" : "M") + X(i).toFixed(1) + "," + Y(v).toFixed(1); pen = true; });
     svg("path", {d: path, fill: "none", stroke: "var(--ds-fg)", "stroke-width": 1.8, "stroke-linejoin": "round"}, g);
     var li = vals.length - 1; while (li > 0 && vals[li] == null) li--;
     if (vals[li] != null) svg("circle", {cx: X(li), cy: Y(vals[li]), r: 4.5, fill: "var(--ds-gold)", stroke: "var(--ds-card)", "stroke-width": 2}, g);
@@ -130,7 +130,7 @@
   function ixLive(c) { var x = (D.idx || {})[c]; return x ? {p: x[0], ch: x[1], day: x[3], o: x[4], h: x[5], l: x[6]} : null; }
 
   /* ---------------- 日 K ---------------- */
-  // span＝顯示幾個交易日；超過一年改成每週一根，手機上才看得清楚（均線仍用日線算）
+  // span＝顯示幾個交易日；超過一年改成每週一根，手機上才看得清楚，均線也改用週線算
   function kdraw(box, j, live, leg, span) {
     box.innerHTML = "";
     var d = j.d.slice(), o = j.o.slice(), h = j.h.slice(), l = j.l.slice(), c = j.c_.slice(), v = j.v.slice();
@@ -143,15 +143,17 @@
     span = span || 120;
     var wk = span > 250 && c.length > 250;
     if (wk) {
-      var dayN = c.length, from = Math.max(0, dayN - span), G = [], key = function (s) { var t = new Date(s + "T00:00:00Z"); return Math.floor((t / 864e5 + 3) / 7); };
+      var dayN = c.length, from = 0, shown, G = [], key = function (s) { var t = new Date(s + "T00:00:00Z"); return Math.floor((t / 864e5 + 3) / 7); };
       for (var q0 = from; q0 < dayN; q0++) { var kk = key(d[q0]), g0 = G[G.length - 1]; if (!g0 || g0.k !== kk) G.push({k: kk, a: q0, b: q0}); else g0.b = q0; }
       var pick = function (f) { return G.map(f); }, rng = function (arr, x, fn) { return fn.apply(null, arr.slice(x.a, x.b + 1)); };
       var d2 = pick(function (x) { return d[x.b]; }), o2 = pick(function (x) { return o[x.a]; }), c2 = pick(function (x) { return c[x.b]; }),
         h2 = pick(function (x) { return rng(h, x, Math.max); }), l2 = pick(function (x) { return rng(l, x, Math.min); }), v2 = pick(function (x) { return v.slice(x.a, x.b + 1).reduce(function (s, y) { return s + y; }, 0); });
-      MA = MA.map(function (m) { return [m[0], m[1], pick(function (x) { return m[2][x.b]; })]; }).slice(1);
+      shown = G.filter(function (x) { return x.b >= dayN - span; }).length;
+      var d1 = pick(function (x) { return d[x.a]; });
       d = d2; o = o2; c = c2; h = h2; l = l2; v = v2; added = false;
+      MA = [[5, "#D9A441"], [10, "#5B4BB7"], [20, "#3C9C94"]].map(function (m) { return [m[0], m[1], sma(m[0])]; });
     }
-    var N = c.length, K = Math.min(wk ? N : span, N), st = N - K;
+    var N = c.length, K = Math.min(wk ? shown : span, N), st = N - K;
     var W = Math.max(320, box.clientWidth || 600), H = Math.round(Math.min(360, Math.max(240, W * 0.5)));
     var PL = 4, PR = 52, PT = 8, H1 = Math.round(H * 0.72) - PT, GAP = 14, H2 = H - PT - H1 - GAP - 18, cw = (W - PL - PR) / K;
     var hi = -Infinity, lo = Infinity, vm = 0;
@@ -172,8 +174,8 @@
     var cur = svg("line", {y1: PT, y2: y2 + H2, stroke: "var(--ds-muted)", "stroke-dasharray": "3 3", opacity: 0}, g);
     var info = function (i) {
       var pc = added && i === N - 1 && live.ch != null ? live.ch : i > 0 ? c[i] / c[i - 1] - 1 : null, nd = pd(c[i]);
-      leg.innerHTML = '<span class="mu">' + d[i] + (wk ? " 當週" : "") + '</span><span>開 ' + fmt(o[i], nd) + '</span><span>高 ' + fmt(h[i], nd) + '</span><span>低 ' + fmt(l[i], nd) + '</span><span>收 <b class="' + cls(pc) + '">' + fmt(c[i], nd) + " " + pct(pc) + "</b></span>" + (v[i] ? "<span>量 " + fmt(v[i], 0) + (j.vu || "張") + "</span>" : "") +
-        MA.map(function (mm) { return '<span style="color:' + mm[1] + '">MA' + mm[0] + " " + fmt(mm[2][i], nd) + "</span>"; }).join("");
+      leg.innerHTML = '<span class="mu">' + (wk ? "週K " + d1[i].slice(2).replace(/-/g, "/") + "–" + d[i].slice(5).replace("-", "/") : d[i]) + '</span><span>開 ' + fmt(o[i], nd) + '</span><span>高 ' + fmt(h[i], nd) + '</span><span>低 ' + fmt(l[i], nd) + '</span><span>收 <b class="' + cls(pc) + '">' + fmt(c[i], nd) + " " + pct(pc) + "</b></span>" + (v[i] ? "<span>量 " + fmt(v[i], 0) + (j.vu || "張") + "</span>" : "") +
+        MA.map(function (mm) { return '<span style="color:' + mm[1] + '">' + (wk ? "週MA" : "MA") + mm[0] + " " + fmt(mm[2][i], nd) + "</span>"; }).join("");
     };
     var move = function (ev) { var r = g.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * W, i = st + Math.floor((x - PL) / cw); i = Math.max(st, Math.min(N - 1, i)); cur.setAttribute("x1", X(i)); cur.setAttribute("x2", X(i)); cur.setAttribute("opacity", 1); info(i); };
     g.addEventListener("pointermove", move); g.addEventListener("pointerdown", move);

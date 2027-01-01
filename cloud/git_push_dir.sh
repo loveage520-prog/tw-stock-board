@@ -33,6 +33,8 @@ if [ "$branch" = "kline" ]; then
     mkdir -p "$old/t"; git -C "$old" archive FETCH_HEAD | tar -x -C "$old/t"
     (cd "$old/t" && find . -type f) | while read -r f; do [ -e "$tmp/$f" ] || { mkdir -p "$tmp/$(dirname "$f")"; cp "$old/t/$f" "$tmp/$f"; }; done
   fi
+  was=$(find "$old/t/k" -name 'f_*.json' 2>/dev/null | wc -l); new=$(find "$src/k" -name 'f_*.json' | wc -l)
+  echo "位階／營收檔：雲端原有 $was 個，這次重算 $new 個"
   rm -rf "$old"
   m=$(find "$tmp/k" -name 'f_*.json' | wc -l)
   if [ "$m" -lt 1000 ]; then echo "⚠ 位階／營收檔只有 $m 個（應有約 2000 個），這次不推送 kline" >&2; exit 1; fi
