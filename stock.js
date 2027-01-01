@@ -130,7 +130,8 @@
   function ixLive(c) { var x = (D.idx || {})[c]; return x ? {p: x[0], ch: x[1], day: x[3], o: x[4], h: x[5], l: x[6]} : null; }
 
   /* ---------------- 日 K ---------------- */
-  function kdraw(box, j, live, leg) {
+  // span＝顯示幾個交易日；超過一年改成每週一根，手機上才看得清楚（均線仍用日線算）
+  function kdraw(box, j, live, leg, span) {
     box.innerHTML = "";
     var d = j.d.slice(), o = j.o.slice(), h = j.h.slice(), l = j.l.slice(), c = j.c_.slice(), v = j.v.slice();
     var added = false, today = new Intl.DateTimeFormat("en-CA", {timeZone: "Asia/Taipei", year: "numeric", month: "2-digit", day: "2-digit"}).format(new Date());
@@ -139,7 +140,18 @@
     }
     var sma = function (n) { var r = [], s = 0; for (var i = 0; i < c.length; i++) { s += c[i]; if (i >= n) s -= c[i - n]; r.push(i >= n - 1 ? s / n : null); } return r; };
     var MA = [[5, "#D9A441"], [20, "#5B4BB7"], [60, "#3C9C94"]].map(function (m) { return [m[0], m[1], sma(m[0])]; });
-    var N = c.length, K = Math.min(120, N), st = N - K;
+    span = span || 120;
+    var wk = span > 250 && c.length > 250;
+    if (wk) {
+      var dayN = c.length, from = Math.max(0, dayN - span), G = [], key = function (s) { var t = new Date(s + "T00:00:00Z"); return Math.floor((t / 864e5 + 3) / 7); };
+      for (var q0 = from; q0 < dayN; q0++) { var kk = key(d[q0]), g0 = G[G.length - 1]; if (!g0 || g0.k !== kk) G.push({k: kk, a: q0, b: q0}); else g0.b = q0; }
+      var pick = function (f) { return G.map(f); }, rng = function (arr, x, fn) { return fn.apply(null, arr.slice(x.a, x.b + 1)); };
+      var d2 = pick(function (x) { return d[x.b]; }), o2 = pick(function (x) { return o[x.a]; }), c2 = pick(function (x) { return c[x.b]; }),
+        h2 = pick(function (x) { return rng(h, x, Math.max); }), l2 = pick(function (x) { return rng(l, x, Math.min); }), v2 = pick(function (x) { return v.slice(x.a, x.b + 1).reduce(function (s, y) { return s + y; }, 0); });
+      MA = MA.map(function (m) { return [m[0], m[1], pick(function (x) { return m[2][x.b]; })]; }).slice(1);
+      d = d2; o = o2; c = c2; h = h2; l = l2; v = v2; added = false;
+    }
+    var N = c.length, K = Math.min(wk ? N : span, N), st = N - K;
     var W = Math.max(320, box.clientWidth || 600), H = Math.round(Math.min(360, Math.max(240, W * 0.5)));
     var PL = 4, PR = 52, PT = 8, H1 = Math.round(H * 0.72) - PT, GAP = 14, H2 = H - PT - H1 - GAP - 18, cw = (W - PL - PR) / K;
     var hi = -Infinity, lo = Infinity, vm = 0;
@@ -148,9 +160,9 @@
     var X = function (i) { return PL + (i - st + 0.5) * cw; }, Y = function (x) { return PT + (hi - x) / (hi - lo) * H1; }, y2 = PT + H1 + GAP, VY = function (x) { return y2 + H2 - (vm ? x / vm * H2 : 0); };
     var g = svg("svg", {viewBox: "0 0 " + W + " " + H, class: "kch", role: "img", "aria-label": "日K線圖"});
     for (var k = 0; k <= 4; k++) { var yv = lo + (hi - lo) * k / 4; svg("line", {x1: PL, x2: W - PR, y1: Y(yv), y2: Y(yv), stroke: "var(--ds-line)"}, g); var t = svg("text", {x: W - PR + 6, y: Y(yv) + 4}, g); t.textContent = fmt(yv, pd(yv)); }
-    var lastM = "";
+    var lastM = "", long = span > 130;
     for (i = st; i < N; i++) {
-      var m = d[i].slice(0, 7); if (m !== lastM && i > st + 2) { var tx = svg("text", {x: X(i), y: H - 4, "text-anchor": "middle"}, g); tx.textContent = d[i].slice(5, 7) + "月"; } lastM = m;
+      var m = d[i].slice(0, 7); if (m !== lastM && i > st + 2 && i < N - 1 && (!long || (Number(d[i].slice(5, 7)) % (span > 250 ? 6 : 3)) === 1)) { var tx = svg("text", {x: X(i), y: H - 4, "text-anchor": "middle"}, g); tx.textContent = long ? d[i].slice(2, 4) + "/" + d[i].slice(5, 7) : d[i].slice(5, 7) + "月"; } lastM = m;
       var upc = c[i] >= o[i], col = upc ? "var(--ds-up)" : "var(--ds-down)", bw = Math.max(1, cw * 0.66);
       svg("line", {x1: X(i), x2: X(i), y1: Y(h[i]), y2: Y(l[i]), stroke: col}, g);
       svg("rect", {x: X(i) - bw / 2, y: Y(Math.max(o[i], c[i])), width: bw, height: Math.max(1, Math.abs(Y(o[i]) - Y(c[i]))), fill: col}, g);
@@ -160,7 +172,7 @@
     var cur = svg("line", {y1: PT, y2: y2 + H2, stroke: "var(--ds-muted)", "stroke-dasharray": "3 3", opacity: 0}, g);
     var info = function (i) {
       var pc = added && i === N - 1 && live.ch != null ? live.ch : i > 0 ? c[i] / c[i - 1] - 1 : null, nd = pd(c[i]);
-      leg.innerHTML = '<span class="mu">' + d[i] + '</span><span>開 ' + fmt(o[i], nd) + '</span><span>高 ' + fmt(h[i], nd) + '</span><span>低 ' + fmt(l[i], nd) + '</span><span>收 <b class="' + cls(pc) + '">' + fmt(c[i], nd) + " " + pct(pc) + "</b></span>" + (v[i] ? "<span>量 " + fmt(v[i], 0) + (j.vu || "張") + "</span>" : "") +
+      leg.innerHTML = '<span class="mu">' + d[i] + (wk ? " 當週" : "") + '</span><span>開 ' + fmt(o[i], nd) + '</span><span>高 ' + fmt(h[i], nd) + '</span><span>低 ' + fmt(l[i], nd) + '</span><span>收 <b class="' + cls(pc) + '">' + fmt(c[i], nd) + " " + pct(pc) + "</b></span>" + (v[i] ? "<span>量 " + fmt(v[i], 0) + (j.vu || "張") + "</span>" : "") +
         MA.map(function (mm) { return '<span style="color:' + mm[1] + '">MA' + mm[0] + " " + fmt(mm[2][i], nd) + "</span>"; }).join("");
     };
     var move = function (ev) { var r = g.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * W, i = st + Math.floor((x - PL) / cw); i = Math.max(st, Math.min(N - 1, i)); cur.setAttribute("x1", X(i)); cur.setAttribute("x2", X(i)); cur.setAttribute("opacity", 1); info(i); };
@@ -182,7 +194,7 @@
     var t2 = svg("text", {x: PL - 6, y: 10, "text-anchor": "end"}, g); t2.textContent = "億元";
     rev.forEach(function (r, i) {
       svg("rect", {x: PL + i * bw + bw * 0.15, y: Y(r[1] / 1e5), width: bw * 0.7, height: PT + h - Y(r[1] / 1e5), fill: "var(--ds-accent)", opacity: i === n - 1 ? 0.95 : 0.55, rx: 2}, g);
-      if (r[0].slice(5) === "01" || i === 0) { var tx = svg("text", {x: PL + i * bw + bw / 2, y: H - 6, "text-anchor": "middle"}, g); tx.textContent = r[0].slice(2, 4) + "/" + r[0].slice(5); }
+      if (r[0].slice(5) === "01" || r[0].slice(5) === "07") { var tx = svg("text", {x: PL + i * bw + bw / 2, y: H - 6, "text-anchor": "middle"}, g); tx.textContent = r[0].slice(2, 4) + "/" + r[0].slice(5); }
     });
     var p = "", pen = false;
     rev.forEach(function (r, i) { if (r[2] == null) { pen = false; return; } p += (pen ? "L" : "M") + (PL + i * bw + bw / 2).toFixed(1) + "," + YY(r[2]).toFixed(1); pen = true; });

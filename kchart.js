@@ -274,7 +274,7 @@ font:14px/1.5 var(--ds-font,'Noto Sans TC'),system-ui,sans-serif;box-shadow:0 -6
   }
   function bar() {
     var b = st.box.querySelector(".kc-bar");
-    b.innerHTML = [[60, "3 個月"], [120, "6 個月"], [250, "1 年"]].map(function (r) { return '<button data-kr="' + r[0] + '" class="' + (st.range === r[0] ? "on" : "") + '">' + r[1] + '</button>'; }).join("") +
+    b.innerHTML = [[60, "3 個月"], [120, "6 個月"], [250, "1 年"], [490, "2 年"]].map(function (r) { return '<button data-kr="' + r[0] + '" class="' + (st.range === r[0] ? "on" : "") + '">' + r[1] + '</button>'; }).join("") +
       '<span class="sp"></span>' + ["KD", "MACD", "RSI"].map(function (k) { return '<button data-ks="' + k + '" class="' + (st.sub === k ? "on" : "") + '">' + k + '</button>'; }).join("");
   }
 

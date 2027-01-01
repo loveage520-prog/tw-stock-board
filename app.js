@@ -157,9 +157,10 @@
     if (!P) return;
     $$("[data-atab]", body).forEach(function (b) { var on = b.dataset.atab === t; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
     if (t === "k") {
-      P.innerHTML = '<div class="kleg ap-kleg" id="apKl"></div><div id="apK">' + skel + "</div>";
+      var kr = Number(store.get("tw_kspan", 120)) || 120, two = mk === "tw" || mk === "ix";
+      P.innerHTML = segOf("kspan", two ? [[60, "3 個月"], [120, "6 個月"], [245, "1 年"], [490, "2 年"]] : [[60, "3 個月"], [120, "6 個月"], [245, "1 年"]], !two && kr > 245 ? 245 : kr) + '<div class="kleg ap-kleg" id="apKl"></div><div id="apK">' + skel + "</div>";
       var live = S.q(code), ix = (S.D.idx || {})[code];
-      S.load(code).then(function (j) { if ($("#apK")) S.kdraw($("#apK"), j, live || S.ixLive(code), $("#apKl")); })
+      S.load(code).then(function (j) { if ($("#apK")) S.kdraw($("#apK"), j, live || S.ixLive(code), $("#apKl"), kr); })
         .catch(function () { P.innerHTML = '<p class="ap-empty">這檔還沒有日 K 資料</p>'; });
     } else if (t === "pe") {
       if (mk === "ix") {
@@ -172,8 +173,10 @@
       P.innerHTML = skel;
       S.load("f_" + code).then(function (f) {
         if (!$("#apPane")) return;
-        P.innerHTML = '<div class="rv-tip" id="apTip">在圖上移動可查看每一週</div><div id="apRv"></div>' + S.legend() + '<p class="ap-note">本益比用近四季 EPS；五色帶＝5 年平均 ±0.5、±1.5 個標準差。</p>';
-        S.river($("#apRv"), f.d, f.pe, f.st.pe5, "pe", $("#apTip"));
+        var py = Number(store.get("tw_peyr", 2)) || 2, k = Math.min(f.d.length, py === 2 ? 104 : 9999), s2 = f.pe.slice(-k).filter(function (x) { return x != null && x > 0; });
+        var mx = s2.length ? Math.max.apply(null, s2) : null, mn = s2.length ? Math.min.apply(null, s2) : null, nw = f.pe[f.pe.length - 1], yr = py === 2 ? "近 2 年" : "近 5 年";
+        P.innerHTML = segOf("peyr", [[2, "2 年"], [5, "5 年"]], py) + (s2.length ? '<div class="ap-stats ap-s3"><div><span>現在</span><b>' + (nw > 0 ? S.fmt(nw, 1) : "虧損") + "</b></div><div><span>" + yr + "最高</span><b>" + S.fmt(mx, 1) + "</b></div><div><span>" + yr + "最低</span><b>" + S.fmt(mn, 1) + "</b></div></div>" : "") + '<div class="rv-tip" id="apTip">在圖上移動可查看每一週</div><div id="apRv"></div>' + S.legend() + '<p class="ap-note">本益比用近四季 EPS；五色帶＝5 年平均 ±0.5、±1.5 個標準差。</p>';
+        S.river($("#apRv"), f.d.slice(-k), f.pe.slice(-k), f.st.pe5, "pe", $("#apTip"));
       }).catch(function () { P.innerHTML = '<p class="ap-empty">還沒有本益比資料</p>'; });
     } else if (t === "rev") {
       P.innerHTML = skel;
@@ -182,7 +185,10 @@
         var rv = f.rev || [];
         if (!rv.length) { P.innerHTML = '<p class="ap-empty">沒有月營收資料</p>'; return; }
         var L = rv[rv.length - 1];
-        P.innerHTML = '<p class="ap-note">' + L[0].replace("-", " 年 ") + " 月營收 <b>" + S.fmt(L[1] / 1e5, 2) + ' 億</b>，年增 <b class="' + S.cls(L[2]) + '">' + (L[2] == null ? "—" : (L[2] > 0 ? "+" : "") + L[2].toFixed(1) + "%") + '</b></p><div id="apRc"></div>';
+        P.innerHTML = '<p class="ap-note">' + L[0].replace("-", " 年 ") + " 月營收 <b>" + S.fmt(L[1] / 1e5, 2) + ' 億</b>，年增 <b class="' + S.cls(L[2]) + '">' + (L[2] == null ? "—" : (L[2] > 0 ? "+" : "") + L[2].toFixed(1) + "%") + '</b></p><div id="apRc"></div><p class="ap-note">長條＝月營收，金線＝年增率（跟去年同月比）</p>' +
+          '<table class="ap-rt"><thead><tr><th>月份</th><th>營收（億）</th><th>月增</th><th>年增</th></tr></thead><tbody>' + rv.slice(-24).reverse().map(function (x) {
+            var p = rv[rv.indexOf(x) - 1], mm = p && p[1] ? (x[1] / p[1] - 1) * 100 : null, c1 = function (z) { return '<td class="' + S.cls(z) + '">' + (z == null ? "—" : (z > 0 ? "+" : "") + z.toFixed(1) + "%") + "</td>"; };
+            return "<tr><td>" + x[0].replace("-", "/") + "</td><td>" + S.fmt(x[1] / 1e5, 2) + "</td>" + c1(mm) + c1(x[2]) + "</tr>"; }).join("") + "</tbody></table>";
         S.revChart($("#apRc"), rv);
       }).catch(function () { P.innerHTML = '<p class="ap-empty">沒有月營收資料</p>'; });
     } else if (t === "news") {
@@ -194,6 +200,10 @@
       }).join("");
       P.innerHTML = li ? '<ul class="ap-news">' + li + "</ul>" : '<p class="ap-empty">最近 10 天沒有標註這檔的新聞</p>';
     }
+  }
+
+  function segOf(key, opts, cur) {
+    return '<div class="ap-seg2" role="group" aria-label="期間">' + opts.map(function (o) { return '<button type="button" data-seg="' + key + '" data-v="' + o[0] + '" class="' + (o[0] === cur ? "on" : "") + '" aria-pressed="' + (o[0] === cur) + '">' + o[1] + "</button>"; }).join("") + "</div>";
   }
 
   /* ================= 全站搜尋 ================= */
@@ -734,6 +744,8 @@
     var del = t.closest("[data-wdel]");
     if (del) { e.preventDefault(); e.stopPropagation(); watch.remove(del.dataset.wdel); toast("已從自選移除"); return; }
     if (t.closest("[data-wedit]")) { var r = $("#watchApp"), ed = r.classList.toggle("editing"); t.closest("[data-wedit]").setAttribute("aria-pressed", ed); t.closest("[data-wedit]").textContent = ed ? "完成" : "編輯"; return; }
+    var sg = t.closest("[data-seg]");
+    if (sg) { store.set("tw_" + sg.dataset.seg, Number(sg.dataset.v)); var on = $("[data-atab].on", body); if (on) on.click(); return; }
     if (t.closest("[data-fresh]")) { location.replace(location.pathname + "?r=" + Date.now() + location.hash); return; }
     var ts = t.closest("[data-theme-set]");
     if (ts) { themeApply(ts.dataset.themeSet, false); $$("[data-theme-set]").forEach(function (b) { b.setAttribute("aria-pressed", b === ts); }); return; }

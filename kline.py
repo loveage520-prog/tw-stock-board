@@ -19,7 +19,7 @@ import math
 import sys
 import time
 import warnings
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
@@ -30,6 +30,7 @@ warnings.filterwarnings("ignore")
 EXTRA = {"0050": ("元大台灣50", "上市"), "0056": ("元大高股息", "上市"), "00878": ("國泰永續高股息", "上市"),
          "00919": ("群益台灣精選高息", "上市"), "00981A": ("主動統一台股增長", "上市"), "00980A": ("主動野村臺灣優選", "上市"),
          "00985A": ("主動野村台灣50", "上市")}
+SINCE = f"{datetime.now() - timedelta(days=830):%Y-%m-%d}"  # 台股抓兩年多：圖可看 2 年，開頭的 MA60 也算得出來
 MKT: dict[str, str] = {}
 INDEX = {"TAIEX": ("^TWII", "加權指數"), "OTC": ("^TWOII", "櫃買指數")}
 
@@ -228,7 +229,7 @@ def main():
         part = codes[i:i + 200]
         for attempt in range(2):
             try:
-                raw = yf.download([sym[c] for c in part], period="1y", interval="1d", group_by="ticker",
+                raw = yf.download([sym[c] for c in part], start=SINCE, interval="1d", group_by="ticker",
                                   progress=False, threads=True, auto_adjust=False)
                 break
             except Exception as e:  # noqa: BLE001
@@ -248,7 +249,7 @@ def main():
     if miss:
         alt = {c: f"{c}.{'TWO' if sym[c].endswith('.TW') else 'TW'}" for c in miss}
         try:
-            raw = yf.download(list(alt.values()), period="1y", interval="1d", group_by="ticker", progress=False, threads=True, auto_adjust=False)
+            raw = yf.download(list(alt.values()), start=SINCE, interval="1d", group_by="ticker", progress=False, threads=True, auto_adjust=False)
             fixed = 0
             for c in miss:
                 try:
@@ -264,7 +265,7 @@ def main():
             log.info("換市場重抓失敗：%s", e)
     for code, (s, n) in INDEX.items():
         try:
-            df = yf.download(s, period="1y", interval="1d", progress=False, auto_adjust=False)
+            df = yf.download(s, start=SINCE, interval="1d", progress=False, auto_adjust=False)
             df.columns = [c[0] if isinstance(c, tuple) else c for c in df.columns]
             if dump(code, n, df[["Open", "High", "Low", "Close", "Volume"]].astype(float), 1e8, vu=""):
                 ok += 1

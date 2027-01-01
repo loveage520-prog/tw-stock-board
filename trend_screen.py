@@ -67,7 +67,7 @@ def load_prices():
     ref = js(KDIR / "2330.json")
     if not ref:
         raise SystemExit("找不到日 K（kline_out/k），先執行 kline.py")
-    ix = pd.to_datetime(ref["d"])
+    ix = pd.to_datetime(ref["d"])[-245:]  # 日 K 檔改存兩年後，篩選與回測仍只用最近一年，結果才和以前一致
     p, names, mk = {k: {} for k in "ohlcv"}, {}, {}
     for f in KDIR.glob("*.json"):
         if not re.fullmatch(r"[1-9]\d{3}", f.stem):

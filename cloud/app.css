@@ -507,3 +507,13 @@ tr[data-grp]:hover{background:var(--ds-soft)}
 .td-l a::after,.ap-x::after,.ap-head .ap-star::after,.wk-r .ft a::after{content:"";position:absolute;inset:-14px -8px}
 .ap-x::after,.ap-head .ap-star::after{inset:-4px}
 .wk-it button{font:inherit;color:inherit;background:none;border:0;padding:4px 0;cursor:pointer;text-decoration:underline;text-decoration-color:var(--ds-line);text-underline-offset:3px}
+
+/* 個股卡：期間切換、兩年營收表 */
+.ap-seg2{display:flex;gap:6px;margin:2px 0 10px}
+.ap-seg2 button{min-height:36px;padding:0 13px;border-radius:18px;border:1px solid var(--ds-line);background:none;color:var(--ds-muted);font:inherit;font-size:14px;cursor:pointer}
+.ap-seg2 button.on{background:var(--ds-soft);color:var(--ds-fg);font-weight:700;border-color:transparent}
+.ap-stats.ap-s3{grid-template-columns:repeat(3,1fr);margin-bottom:10px}
+.ap-rt{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+.ap-rt th{font-size:13px;color:var(--ds-muted);font-weight:600}
+.ap-rt :is(th,td){padding:10px 4px;text-align:right;border-bottom:1px solid var(--ds-line)}
+.ap-rt :is(th,td):first-child{text-align:left}

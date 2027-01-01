@@ -25,6 +25,18 @@ case "$branch" in
 esac
 tmp="$(mktemp -d)"
 cp -a "$src"/. "$tmp"/
+# kline 分支有兩個產生者：kline.py（日 K）和 pe_hist.py（f_*.json：位階、月營收）。
+# 這次沒產生的檔案一律沿用雲端上的，避免只跑其中一個就把另一個洗掉（2027-01-01 發生過：個股的位階、營收全部不見）
+if [ "$branch" = "kline" ]; then
+  old="$(mktemp -d)"; git init -q "$old"
+  if git -C "$old" fetch -q --depth 1 "${PUSH_URL:-https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git}" kline; then
+    mkdir -p "$old/t"; git -C "$old" archive FETCH_HEAD | tar -x -C "$old/t"
+    (cd "$old/t" && find . -type f) | while read -r f; do [ -e "$tmp/$f" ] || { mkdir -p "$tmp/$(dirname "$f")"; cp "$old/t/$f" "$tmp/$f"; }; done
+  fi
+  rm -rf "$old"
+  m=$(find "$tmp/k" -name 'f_*.json' | wc -l)
+  if [ "$m" -lt 1000 ]; then echo "⚠ 位階／營收檔只有 $m 個（應有約 2000 個），這次不推送 kline" >&2; exit 1; fi
+fi
 cd "$tmp"
 git init -q
 git checkout -q -b "$branch"
