@@ -42,13 +42,13 @@ _LAST: dict | None = None
 
 
 def last_board() -> dict:
-    """盤中工作收盤時存的全市場報價 {d: 日期, q: {代號: [價, 開, 高, 低, 量(張)]}}；13:30 以後的才算收盤價"""
+    """盤中工作收盤時存的全市場報價 {d: 日期, q: {代號: [價, 開, 高, 低, 量(張)]}}；收盤後的才用"""
     global _LAST
     if _LAST is None:
         _LAST = {"d": None, "q": {}}
         try:
             j = json.loads((BASE / "pulse_data" / "board" / "live.json").read_text("utf-8"))
-            if j.get("t", "") >= "13:30":
+            if j.get("mode") == "收盤" or j.get("t", "") >= "13:30":  # 凌晨重跑時 t 是 02:00，但內容是收盤價
                 _LAST = {"d": j["d"], "q": {x[0]: [x[4], x[6], x[7], x[8], x[9]] for x in j["r"]}}
                 from publish_prep import index_now
                 for k, i in index_now().items():
