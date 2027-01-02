@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="code" content="d69927b5">
+<meta name="built" content="2027-01-02T08:45:16+08:00">
+<meta name="theme-color" content="#F4F3F7" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#141120" media="(prefers-color-scheme:dark)">
+<meta name="format-detection" content="telephone=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script>try{var t=JSON.parse(localStorage.getItem("tw_theme")||'""');if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="ds.css?v=c50276ff">
+<link rel="stylesheet" href="ws.css?v=8b11c032">
+<link rel="stylesheet" href="app.css?v=18285786">
+<link rel="expect" href="#ap-end" blocking="render">
+<title>五大師篩網</title>
+<link rel="icon" type="image/png" sizes="32x32" href="icons/flow2-32.png">
+<link rel="apple-touch-icon" href="icons/flow2-180.png">
+<style>[hidden]{display:none!important}body{margin:0}</style>
+</head>
+<body>
+<style>
+/* 美股畫面（盤後頁、盤中頁共用）；導覽列樣式在 ds.css */
+.mk-us{max-width:1440px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-right,0px)) 28px max(16px,env(safe-area-inset-left,0px))}
+.mk-us h1{font-size:clamp(20px,2.6vw,26px);font-weight:800;margin:0 0 10px}
+.mk-sub{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.mk-sub button{padding:8px 14px;border-radius:999px;border:1px solid var(--line,#e3e6eb);background:var(--card,#fff);color:var(--fg,#1c2230);font:inherit;font-weight:700;cursor:pointer}
+.mk-sub button.on{background:var(--fg,#1c2230);color:var(--card,#fff);border-color:var(--fg,#1c2230)}
+</style>
+<header class="ds-top"><div class="ds-bar"><a class="ds-brand" href="pulse.html"><img src="icons/flow2-32.png" alt=""><b>五大師篩網</b></a><span class="ds-sp"></span><button type="button" class="ds-sbtn" data-theme-btn aria-label="切換日間／夜間"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg></button><button type="button" class="ds-sbtn" data-search aria-label="搜尋（快捷鍵 /）"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button><nav class="ds-pages mk-pg" aria-label="頁面"><a class="" data-base="pulse.html" href="pulse.html" title="今日盤中"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg><span>今日</span></a><a class="" data-base="index.html" href="index.html" title="市場資金流向"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>市場</span></a><a class="" data-base="watch.html" href="watch.html" data-plain="1" title="自選股"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 16.9l-5.3 2.7 1-5.8-4.2-4.1 5.9-.9z"/></svg><span>自選</span></a><a class="" data-base="chain.html" href="chain.html" data-plain="1" title="產業鏈地圖"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M7 7.5l3.6 8.3M17 7.5l-3.6 8.3M7.5 6h9"/></svg><span>產業鏈</span></a><a class="" data-base="ai.html" href="ai.html" data-plain="1" title="AI 營收"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 16v-3M12 16V9M16 16v-5"/></svg><span>AI 營收</span></a><a class="" data-base="trend.html" href="trend.html" data-plain="1" title="趨勢篩選"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-9M15 6h6v6"/></svg><span>趨勢篩選</span></a><a class="" data-base="xiaoge.html" href="xiaoge.html" data-plain="1" title="小哥招式篩網"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18l-7 8.5V19l-4 1.5v-8z"/></svg><span>小哥篩網</span></a><a class="on" data-base="guru.html" href="guru.html" data-plain="1" aria-current="page" title="五大師篩網"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-5 9 5M5 9v9M10 9v9M14 9v9M19 9v9M3 20h18"/></svg><span>五大師</span></a><a class="" data-base="week.html" href="week.html" data-plain="1" title="下周大事懶人包"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17M8 14h3M8 17h6"/></svg><span>下周大事</span></a></nav></div><div class="ds-tick" aria-label="主要指數"><div class="ds-tin"><span class="ds-ti"><span class="n">加權</span><span class="p">38,835</span><span class="c dn">-0.62%</span></span><span class="ds-ti"><span class="n">櫃買</span><span class="p">302.22</span><span class="c up">+0.75%</span></span><span class="ds-ti"><span class="n">S&P 500</span><span class="p">7,265.61</span><span class="c dn">-0.90%</span></span><span class="ds-ti"><span class="n">那斯達克</span><span class="p">24,493.17</span><span class="c dn">-0.96%</span></span><span class="ds-ti"><span class="n">費半</span><span class="p">9,339.92</span><span class="c dn">-1.60%</span></span><span class="ds-ti"><span class="n">美元/台幣</span><span class="p">33.070</span><span class="c up">+0.18%</span></span><span class="ds-tnote">台股 12/31 13:36；美股 收盤 美東 01/01 19:44</span></div></div></header><nav class="ds-tabbar mk-pg" aria-label="頁面"><a class="" data-base="pulse.html" href="pulse.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg><span>今日</span></a><a class="" data-base="index.html" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>市場</span></a><button type="button" data-search aria-label="搜尋股票"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>搜尋</span></button><a class="" data-base="watch.html" href="watch.html" data-plain="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 16.9l-5.3 2.7 1-5.8-4.2-4.1 5.9-.9z"/></svg><span>自選</span></a><button type="button" data-more aria-label="更多頁面"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>更多</span></button></nav>
+<style>
+/* 五大師篩網：顏色用全站變數（ds.css 會接到日間／夜間主題） */
+#gu *{box-sizing:border-box;min-width:0}
+#gu{max-width:1240px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-right,0px)) 48px max(16px,env(safe-area-inset-left,0px))}
+#gu h1{font-size:clamp(20px,2.6vw,26px);font-weight:800;margin:4px 0 2px}
+#gu h2{font-size:20px;font-weight:800;margin:0}
+#gu button,#gu input{font:inherit;color:inherit}
+#gu :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.gu-m{color:var(--muted)}.gu-s{font-size:13px}
+.gu-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:14px 0}
+.gu-tab{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;text-align:left;cursor:pointer;min-height:64px}
+.gu-tab b{display:block;font-size:16px;font-weight:800}
+.gu-tab span{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+#gu .gu-tab[aria-selected=true]{background:var(--fg);color:var(--card);border-color:var(--fg)}
+#gu .gu-tab[aria-selected=true] span{color:inherit;opacity:.75}
+@media(max-width:700px){.gu-tabs{display:flex;overflow-x:auto;margin-right:-16px;padding-right:16px;scrollbar-width:none}.gu-tab{flex:0 0 142px}}
+.gu-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.gu-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.gu-chip{min-height:38px;padding:5px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:700;font-size:14px}
+#gu .gu-chip[aria-pressed=true]{background:var(--fg);color:var(--card);border-color:var(--fg)}
+.gu-chip i{font-style:normal;opacity:.65;margin-left:5px;font-variant-numeric:tabular-nums}
+.gu-sep{width:1px;height:24px;background:var(--line)}
+.gu-q{flex:1 1 180px;min-height:38px;padding:5px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:16px}
+.gu-scroll{overflow-x:auto}
+#gu table{width:100%;border-collapse:collapse;font-size:14px}
+#gu th,#gu td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;vertical-align:top}
+#gu th{font-size:12px;color:var(--muted);font-weight:700}
+#gu .n{text-align:right;font-variant-numeric:tabular-nums}
+#gu tr.r{cursor:pointer}#gu tr.r:hover{background:var(--soft)}
+.gu-nm{font-weight:700;background:none;border:0;padding:0;cursor:pointer;text-align:left;white-space:normal;max-width:230px}
+.gu-pill{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.gu-pill.hit{border-color:var(--accent);color:var(--accent)}.gu-pill.manual,.gu-pill.pending{border-color:var(--ds-warn,#B7791F);color:var(--ds-warn,#B7791F)}
+.gu-ck{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px 18px;margin:4px 0 8px;white-space:normal}
+.gu-ck div{display:grid;grid-template-columns:18px 1fr;font-size:13px}
+.gu-ok{color:var(--accent);font-weight:800}.gu-no{color:var(--muted);font-weight:800}.gu-na{color:var(--ds-warn,#B7791F);font-weight:800}
+.gu-flag{font-size:13px;margin:4px 0;color:var(--ds-warn,#B7791F);white-space:normal}
+#gu details{margin-top:12px}#gu summary{cursor:pointer;font-weight:700;min-height:32px}
+.gu-list{margin:6px 0 0;padding-left:20px;font-size:14px;line-height:1.7}
+.gu-warn{border:1px solid var(--ds-warn,#B7791F);color:var(--ds-warn,#B7791F);border-radius:10px;padding:8px 12px;margin:10px 0 0;font-size:14px}
+#gu .gu-so{background:none;border:0;padding:0;cursor:pointer;color:inherit;font-weight:700;min-height:24px;white-space:nowrap}
+.gu-empty{padding:26px 10px;text-align:center;color:var(--muted)}
+.gu-more{width:100%;min-height:42px;margin-top:10px;border-radius:10px;border:1px dashed var(--line);background:none;color:var(--accent);font-weight:700;cursor:pointer}
+@media(max-width:700px){#gu .gu-nm,#gu .gu-nm+div{min-width:112px}.gu-det{position:sticky;left:0;width:calc(100vw - 82px)}.gu-ck{grid-template-columns:1fr}}
+.gu-say{margin:0 0 12px;font-size:15px;font-weight:700;line-height:1.6}.gu-say .gu-m{display:block;font-size:13px;font-weight:400}
+#gu .gu-so{min-height:40px}
+@media(max-width:700px){#guRows th:first-child,#guRows tr.r td:first-child{position:sticky;left:0;z-index:1;background:var(--card);box-shadow:1px 0 0 var(--line)}}
+</style>
+<main id="gu">
+  <h1>五大師篩網</h1>
+  <div class="gu-m gu-s" id="guSub">載入中…</div>
+  <div id="guWarn"></div>
+  <div class="gu-tabs" id="guTabs" role="tablist" aria-label="選擇大師"></div>
+  <section class="gu-card" id="guBody" aria-live="polite"></section>
+  <p class="gu-m gu-s" style="line-height:1.7">五套規則各自獨立，不加總、不平均；同一檔被兩位選中也請分開看。門檻是依心法訂的假設，尚未回測，本頁不構成投資建議。趨勢欄（40 週均線）是另外附上的參考，不影響篩選結果。</p>
+</main>
+<script>
+(function(){
+"use strict";
+/* 結果由 GitHub Actions「五大師篩網」產生，存在 guru-data 分支；每位大師、每個市場各一個檔 */
+var BASE = "https://raw.githubusercontent.com/loveage520-prog/tw-stock-board/guru-data/out/";
+var INLINE = /*__GURU_DATA__*/null;
+var G = [["buffett", "巴菲特", "好公司＋合理價"], ["schloss", "許洛斯", "便宜買資產"], ["templeton", "坦伯頓", "極度悲觀時買"], ["lynch", "彼得林區", "先分類再選股"], ["hohn", "霍恩", "壁壘與定價權"]];
+var ST = {hit: "符合", manual: "待你判斷", wait: "等價格", pending: "缺資料"};
+var ST_TIP = {hit: "條件全部符合", manual: "財報條件全部符合，還要人工確認壁壘", wait: "公司條件都合格，只是現在還太貴", pending: "沒有不合格的項目，但有資料查不到，還不能下結論"};
+var $ = function(s){ return document.querySelector(s); };
+var esc = function(v){ return String(v == null ? "" : v).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
+var ls = {get: function(k){ try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function(k, v){ try { localStorage.setItem(k, v); } catch (e) {} }};
+var LIVE = {}, LD = "", IDX = [], DATA = {}, g = ls.get("gu-g") || "buffett", m = ls.get("gu-m") || "TW", st = "", lv = "", q = "", open = "", lim = 20, so = "", sd = 1;
+if (!G.some(function(x){ return x[0] === g; })) g = "buffett";
+var RATIO = /本益比|PEG|估值|淨值|平均盈餘/;
+function val(k, v){
+  if (v == null) return "—";
+  if (typeof v !== "number") return esc(v);
+  if (k === "總負債／權益") return (v * 100).toFixed(0) + "%";
+  if (k === "股價／估值") return (v * 100).toFixed(0) + "%";
+  return RATIO.test(k) ? v.toFixed(v < 10 ? 2 : 1) : (v * 100).toFixed(1) + "%";
+}
+var px = function(v){ return v == null ? "—" : Number(v).toLocaleString("zh-TW", {maximumFractionDigits: v < 100 ? 2 : 1}); };
+function cap(v){ if (v == null) return "—"; return m === "TW" ? Math.round(v / 1e5).toLocaleString("zh-TW") + " 億" : v >= 1e9 ? (v >= 1e12 ? "$" + (v / 1e12).toFixed(2) + "T" : "$" + (v / 1e9).toFixed(1) + "B") : "$" + (v / 1e6).toFixed(0) + "M"; }
+function get(f){
+  if (INLINE) return Promise.resolve(INLINE[f]);
+  return window["fe" + "tch"](BASE + f + "?t=" + Math.floor(Date.now() / 300000)).then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); });
+}
+/* 台股價格換成網站最新收盤價（篩選每週才跑一次），目標價有沒有到也用最新價判斷 */
+function now(r){ var v = m === "TW" ? LIVE[r.c] : null; return v == null ? r.px : v; }
+function goal(r){
+  if (r.st === "pending" || r.tgt == null) return "—";
+  var ok = now(r) <= r.tgt;
+  return r.st === "wait" ? (ok ? '<b class="gu-ok">已到 ' + px(r.tgt) + "</b>" : px(r.tgt)) : ok ? "已到" : '<span class="gu-na">超過 ' + px(r.tgt) + "</span>";
+}
+function meta(gg, mm){ return IDX.filter(function(x){ return x.guru === gg && x.market === mm; })[0]; }
+function tabs(){
+  $("#guTabs").innerHTML = G.map(function(x){
+    var a = meta(x[0], "TW"), b = meta(x[0], "US"), k = x[0] === "hohn" && !(a && a.count.hit) && !(b && b.count.hit) ? "manual" : "hit", f = function(z){ return z ? z.count[k] : "—"; };
+    return '<button class="gu-tab" role="tab" data-g="' + x[0] + '" aria-selected="' + (x[0] === g) + '"><b>' + x[1] + "</b><span>" + (k === "manual" ? "待判斷" : "符合") + " 台 " + f(a) + "・美 " + f(b) + "<br>" + x[2] + "</span></button>"; }).join("");
+}
+function show(){
+  tabs();
+  var key = g + "_" + m.toLowerCase() + ".json", D = DATA[key];
+  if (!meta(g, m)) { body(null, m === "US" ? "美股資料還沒抓到，抓到後會自動出現。" : "還沒有資料。"); return; }
+  if (!D) {
+    $("#guBody").innerHTML = '<p class="gu-empty">載入中…</p>';
+    get(key).then(function(j){ if (!j || !Array.isArray(j.rows)) throw new Error("格式不對"); DATA[key] = j; if (key === g + "_" + m.toLowerCase() + ".json") show(); })
+      .catch(function(){ if (key === g + "_" + m.toLowerCase() + ".json") body(null, "暫時讀不到資料。", true); });
+    return;
+  }
+  body(D);
+}
+function mk(){ return ["TW", "US"].map(function(x){ return '<button class="gu-chip" data-m="' + x + '" aria-pressed="' + (x === m) + '">' + (x === "TW" ? "台股" : "美股") + "</button>"; }).join(""); }
+/* 排序：點欄名切換；沒有數字的一律排最後 */
+function sv(r){ return so === "px" ? now(r) : so === "tgt" ? (r.tgt ? now(r) / r.tgt : null) : so === "mcap" ? r.mcap : so === "c" ? r.c : so === "st" ? Object.keys(ST).indexOf(r.st) : r.show[so]; }
+function pick(D){
+  var a = D.rows.filter(function(r){ return (!st || r.st === st) && (!lv || r.lv === lv) && (!q || (r.c + r.n + r.ind + r.lv).toLowerCase().indexOf(q.trim().toLowerCase()) >= 0); });
+  if (!so) return a;
+  return a.map(function(r, i){ return [sv(r), i, r]; }).sort(function(x, y){
+    var p = x[0], z = y[0]; if (p == null || z == null) return (p == null) - (z == null) || x[1] - y[1];
+    return (typeof p === "number" && typeof z === "number" ? p - z : String(p).localeCompare(String(z), "zh-TW", {numeric: true})) * sd || x[1] - y[1]; }).map(function(x){ return x[2]; });
+}
+function th(k, label, n){ return "<th" + (n ? ' class="n"' : "") + (so === k ? ' aria-sort="' + (sd > 0 ? "ascending" : "descending") + '"' : "") + '><button class="gu-so" data-o="' + esc(k) + '">' + esc(label) + (so === k ? (sd > 0 ? " ▲" : " ▼") : "") + "</button></th>"; }
+function csv(D){
+  var cols = D.rows.length ? Object.keys(D.rows[0].show) : [], c = function(v){ v = v == null ? "" : String(v); if (/^[=+@\-]/.test(v) && isNaN(v)) v = "'" + v; return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  var L = [["代號", "名稱", "產業", "分類", "結果", "股價", "目標買價"].concat(cols, ["市值", "趨勢", "沒過或缺資料的條件", "提醒"])];
+  pick(D).forEach(function(r){ L.push([r.c, r.n, r.ind, r.lv, ST[r.st], r.px, r.tgt == null ? "" : +r.tgt.toFixed(2)].concat(cols.map(function(k){ var v = r.show[k]; return typeof v === "number" ? +v.toFixed(4) : v; }),
+    [Math.round(r.mcap * (m === "TW" ? 1000 : 1)), r.tr, r.ck.filter(function(x){ return x.ok !== true && x.g !== "bonus"; }).map(function(x){ return x.k + "：" + x.v; }).join("；"), r.flag.join("；")])); });
+  var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + L.map(function(x){ return x.map(c).join(","); }).join("\r\n")], {type: "text/csv;charset=utf-8"}));
+  a.download = "五大師篩網_" + D.name + "_" + (m === "TW" ? "台股" : "美股") + "_" + D.built.slice(0, 10) + ".csv"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 5000);
+}
+function body(D, msg, retry){
+  if (!D) { $("#guBody").innerHTML = '<div class="gu-bar">' + mk() + '</div><p class="gu-empty">' + esc(msg) + "</p>" + (retry ? '<button class="gu-more" id="guRetry">再試一次</button>' : ""); return; }
+  var lvs = g === "lynch" ? ["快速成長", "穩定成長", "緩慢成長", "景氣循環", "轉機", "資產"] : [];
+  var h = "<h2>" + esc(D.name) + '</h2><p style="margin:4px 0 0">' + esc(D.note) + "</p>"
+    + '<div class="gu-bar">' + mk() + '<span class="gu-sep"></span><button class="gu-chip" data-s="" aria-pressed="' + (!st) + '">全部<i>' + D.rows.length + "</i></button>"
+    + Object.keys(ST).filter(function(k){ return D.count[k]; }).map(function(k){ return '<button class="gu-chip" data-s="' + k + '" title="' + ST_TIP[k] + '" aria-pressed="' + (st === k) + '">' + ST[k] + "<i>" + D.count[k] + "</i></button>"; }).join("")
+    + '<input class="gu-q" id="guQ" type="search" placeholder="搜尋代號、名稱、產業" aria-label="搜尋" value="' + esc(q) + '"></div>';
+  if (lvs.length) h += '<div class="gu-bar" style="margin-top:0">' + lvs.map(function(x){ var n = D.rows.filter(function(r){ return r.lv === x; }).length; return n ? '<button class="gu-chip" data-l="' + x + '" aria-pressed="' + (lv === x) + '">' + x + "<i>" + n + "</i></button>" : ""; }).join("") + "</div>";
+  h += '<p class="gu-say">' + (D.count.hit ? D.count.hit + " 檔全部條件都過。" : "目前沒有一檔全部過關。") + (D.count.wait ? D.count.wait + " 檔公司合格，但股價還太高。" : "") + (D.count.manual ? D.count.manual + " 檔要你自己判斷競爭優勢。" : "") + (D.count.pending ? D.count.pending + " 檔缺資料，還不能下結論。" : "") + (m === "TW" && LD ? '<span class="gu-m">股價是 ' + LD + " 的收盤價；條件是週六用當時股價算的。</span>" : "") + "</p>";
+  h += '<div id="guRows">' + table(D) + "</div>";
+  h += '<details><summary>買進前要自己回答的問題</summary><ol class="gu-list">' + D.ask.map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("") + "</ol></details>"
+    + "<details><summary>每一關刷掉多少家（檢查 " + D.tested + ' 家）</summary><div class="gu-scroll td-all"><table><thead><tr><th>條件</th><th class="n">符合</th><th class="n">不符合</th><th class="n">缺資料</th></tr></thead><tbody>'
+    + Object.keys(D.funnel).map(function(k){ var f = D.funnel[k]; return "<tr><td>" + esc(k) + '</td><td class="n">' + f[0] + '</td><td class="n">' + f[1] + '</td><td class="n">' + f[2] + "</td></tr>"; }).join("") + "</tbody></table></div></details>";
+  $("#guBody").innerHTML = h;
+  /* 打字時只換表格，不動搜尋框：注音、拼音選字才不會被打斷 */
+  var i = $("#guQ"); i.addEventListener("input", function(){ q = i.value; lim = 20; $("#guRows").innerHTML = table(D); });
+}
+function table(D){
+  var rows = pick(D), cols = D.rows.length ? Object.keys(D.rows[0].show) : [], h = "";
+  if (!rows.length) h += '<p class="gu-empty">' + (D.rows.length ? "沒有符合搜尋或分類的股票。" : "檢查了 " + D.tested + " 家，目前沒有一家符合。沒有合格標的時，不用勉強買。") + "</p>";
+  else {
+    h += '<div class="gu-scroll td-all"><table><thead><tr>' + th("c", "股票") + th("st", "結果") + th("px", "股價", 1) + th("tgt", "目標買價", 1) + cols.map(function(c){ return th(c, c, 1); }).join("") + th("mcap", "市值", 1) + '<th>趨勢</th></tr></thead><tbody>';
+    rows.slice(0, lim).forEach(function(r){
+      var o = open === r.c;
+      h += '<tr class="r" data-c="' + esc(r.c) + '"><td><button class="gu-nm" aria-expanded="' + o + '">' + esc(r.c) + " " + esc(r.n) + '</button><div class="gu-m gu-s" style="white-space:normal;max-width:230px">' + esc(r.ind) + "・" + esc(r.lv) + '</div></td><td><span class="gu-pill ' + r.st + '">' + ST[r.st] + '</span></td><td class="n">' + px(now(r)) + '</td><td class="n">' + goal(r) + "</td>"
+        + cols.map(function(c){ return '<td class="n">' + val(c, r.show[c]) + "</td>"; }).join("") + '<td class="n">' + cap(r.mcap) + "</td><td>" + esc(r.tr || "—") + "</td></tr>";
+      if (o) h += '<tr><td colspan="' + (cols.length + 6) + '"><div class="gu-det"><div class="gu-ck">' + r.ck.map(function(c){ return "<div>" + (c.ok === true ? '<span class="gu-ok" title="符合">✓</span>' : c.ok === false ? '<span class="gu-no" title="不符合">✗</span>' : '<span class="gu-na" title="資料不足">?</span>') + "<span><b>" + esc(c.k) + "</b>　" + esc(c.v) + '<br><span class="gu-m">' + esc(c.need) + "</span></span></div>"; }).join("") + "</div>"
+        + r.flag.map(function(f){ return '<p class="gu-flag">' + esc(f) + "</p>"; }).join("")
+        + (window.AP_NOW ? '<button class="gu-chip" data-k="' + (m === "TW" ? "" : "US:") + esc(r.c) + '" data-kn="' + esc(r.n) + '">看 K 線與個股卡</button>' : "") + "</div></td></tr>";
+    });
+    h += "</tbody></table></div>" + (rows.length > lim ? '<button class="gu-more" id="guMore">再看 ' + Math.min(40, rows.length - lim) + " 檔（共 " + rows.length + " 檔）</button>" : "");
+  }
+  return h + (rows.length ? '<button class="gu-chip" id="guCsv" style="margin-top:10px">下載這份清單（Excel 可開）</button>' : "");
+}
+document.addEventListener("click", function(e){
+  var t = e.target.closest(".gu-tab,.gu-chip,.gu-so,#guMore,#guRetry,#gu tr.r"); if (!t || t.dataset.k) return;
+  if (t.dataset.g) { g = t.dataset.g; ls.set("gu-g", g); st = lv = q = open = so = ""; sd = 1; lim = 20; show(); return; }
+  if (t.dataset.m) { m = t.dataset.m; ls.set("gu-m", m); st = lv = q = open = so = ""; sd = 1; lim = 20; show(); return; }
+  if (t.id === "guRetry") { if (IDX.length) show(); else init(); return; }
+  if (t.id === "guCsv") { csv(DATA[g + "_" + m.toLowerCase() + ".json"]); return; }
+  if (t.dataset.o) { if (so === t.dataset.o) { if (sd > 0) sd = -1; else { so = ""; sd = 1; } } else { so = t.dataset.o; sd = 1; } lim = 20; }
+  else if (t.id === "guMore") lim += 40;
+  else if (t.dataset.s != null) { st = t.dataset.s; lim = 20; }
+  else if (t.dataset.l) { lv = lv === t.dataset.l ? "" : t.dataset.l; lim = 20; }
+  else if (t.dataset.c) open = open === t.dataset.c ? "" : t.dataset.c;
+  /* 只動到表格的操作就只換表格；換完把鍵盤焦點放回原來的按鈕 */
+  var D = DATA[g + "_" + m.toLowerCase() + ".json"], part = (t.dataset.o || t.dataset.c || t.id === "guMore") && D && $("#guRows");
+  if (part) part.innerHTML = table(D); else show();
+  var k = ["o", "c", "s", "l"].filter(function(x){ return t.dataset[x] != null; })[0], el = k && [].slice.call(document.querySelectorAll("#gu [data-" + k + "]")).filter(function(x){ return x.dataset[k] === t.dataset[k]; })[0];
+  if (el) (k === "c" ? el.querySelector(".gu-nm") : el).focus({preventScroll: true});
+});
+window["fe" + "tch"]("ws/live.json", {cache: "no-cache"}).then(function(r){ return r.json(); }).then(function(j){
+  if (!Array.isArray(j.r)) return; j.r.forEach(function(x){ LIVE[x[0]] = x[4]; }); LD = String(j.d).slice(5).replace("-", "/"); if (IDX.length) show(); }).catch(function(){});
+/* 看完個股按返回：條件、展開的那一檔都還在 */
+var SK = "gu-view";
+try { var sv0 = JSON.parse(sessionStorage.getItem(SK) || "null"); if (sv0 && sv0.g === g && sv0.m === m) { st = sv0.st; lv = sv0.lv; q = sv0.q; open = sv0.open; lim = sv0.lim; so = sv0.so; sd = sv0.sd; } } catch (e) {}
+addEventListener("pagehide", function(){ try { sessionStorage.setItem(SK, JSON.stringify({g: g, m: m, st: st, lv: lv, q: q, open: open, lim: lim, so: so, sd: sd})); } catch (e) {} });
+function init(){ get("index.json").then(function(j){
+  if (!Array.isArray(j)) throw new Error("格式不對");
+  IDX = j; var a = j.filter(function(x){ return x.market === "TW"; })[0], b = j.filter(function(x){ return x.market === "US"; })[0];
+  var d = function(s){ s = String(s || ""); return s.length === 7 ? (+s.slice(0, 3) + 1911) + "/" + s.slice(3, 5) + "/" + s.slice(5) : s.replace(/^(\d{4})(\d\d)(\d\d)$/, "$1/$2/$3"); };
+  $("#guSub").textContent = (a ? "台股：" + a.asof + "，股價 " + d(a.price_date) : "台股：尚無資料") + "　｜　" + (b ? "美股：" + b.asof + "，股價 " + d(b.price_date) : "美股：尚無資料");
+  /* 每週六更新一次；超過 9 天沒更新，或股價日期太舊，就提醒 */
+  var old = j.filter(function(x){ return Date.now() - Date.parse(x.built.replace(" ", "T") + ":00+08:00") > 9 * 864e5; });
+  if (old.length) $("#guWarn").innerHTML = '<p class="gu-warn">' + (INLINE ? "這是 " + esc(old[0].built.slice(0, 10)) + " 存下來的版本，股價可能已經不同。" : "有 " + old.length + " 份結果超過 9 天沒更新（最舊 " + esc(old.map(function(x){ return x.built.slice(0, 10); }).sort()[0]) + "），股價和名單可能已經過時。") + "</p>";
+  show();
+}).catch(function(){ $("#guSub").textContent = "暫時讀不到篩選結果。"; body(null, "可能是網路不穩，或 GitHub 暫時沒回應。", true); }); }
+init();
+})();
+</script>
+<script>window.AP_NOW=1</script>
+<script src="kchart.js?v=79a80d56"></script>
+<script src="stock.js?v=b4df7850"></script>
+<script src="app.js?v=8bb5a912"></script>
+<script src="help.js?v=77b4ca47"></script>
+<script src="site.js?v=565660e9"></script>
+<div id="ap-end" hidden></div>
+</body>
+</html>
