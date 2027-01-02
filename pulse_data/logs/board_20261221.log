@@ -1,0 +1,231 @@
+09:13:26 股票清單：上市 1230、上櫃 934 檔
+09:15:08   第 7 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+09:15:46   第 8 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+09:16:24   第 9 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+09:16:47   第 10 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+09:18:01   第 14 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Max retries exceeded with url: /stock/api/getStockInfo.jsp?ex_ch=otc_5274.tw%7Cotc_5276.tw%7Ctse_5283.tw%7Ctse_5284.tw%7Ctse_5285.tw%7Ctse_5288.tw%7Cotc_5289.tw%7Cotc_5291.tw%7Ctse_5292.tw%7Cotc_6418.tw%7Ctse_6115.tw%7Cotc_6228.tw%7Cotc_6229.tw%7Ctse_6230.tw%7Cotc_6231.tw%7Cotc_6233.tw%7Cotc_6234.tw%7Ctse_6235.tw%7Cotc_6237.tw%7Ctse_6239.tw%7Cotc_6241.tw%7Cotc_6242.tw%7Ctse_6243.tw%7Cotc_6244.tw%7Cotc_6245.tw%7Ctse_6226.tw%7Ctse_6225.tw%7Ctse_6209.tw%7Cotc_6210.tw%7Cotc_6212.tw%7Ctse_6213.tw%7Ctse_6214.tw%7Ctse_6215.tw%7Cotc_6246.tw%7Ctse_6216.tw%7Cotc_6217.tw%7Cotc_6218.tw%7Cotc_6219.tw%7Cotc_6220.tw%7Cotc_6221.tw%7Cotc_6222.tw%7Cotc_6223.tw%7Ctse_6224.tw%7Cotc_6248.tw%7Ctse_6257.tw%7Ctse_6283.tw%7Cotc_6284.tw%7Ctse_6285.tw%7Cotc_6290.tw%7Cotc_6291.tw&json=1&delay=0&_=1797815863635 (Caused by NameResolutionError("HTTPSConnection(host='mis.twse.com.tw', port=443): Failed to resolve 'mis.twse.com.tw' ([Errno -5] No address associated with hostname)"))
+09:18:40   第 15 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+09:19:17   第 16 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+09:19:40   第 17 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Max retries exceeded with url: /stock/api/getStockInfo.jsp?ex_ch=otc_8048.tw%7Cotc_8049.tw%7Cotc_8050.tw%7Cotc_8054.tw%7Cotc_8059.tw%7Cotc_8064.tw%7Cotc_8069.tw%7Ctse_8070.tw%7Cotc_8038.tw%7Ctse_8033.tw%7Ctse_8011.tw%7Ctse_8016.tw%7Ctse_8021.tw%7Cotc_8024.tw%7Cotc_8027.tw%7Ctse_8028.tw%7Cotc_8034.tw%7Cotc_7805.tw%7Cotc_7806.tw%7Cotc_7810.tw%7Cotc_7811.tw%7Ctse_7812.tw%7Cotc_7814.tw%7Ctse_7818.tw%7Cotc_7819.tw%7Cotc_7820.tw%7Ctse_7821.tw%7Ctse_7822.tw%7Ctse_7823.tw%7Cotc_7825.tw%7Ctse_7803.tw%7Ctse_7827.tw%7Cotc_7777.tw%7Ctse_7780.tw%7Cotc_7782.tw%7Ctse_7786.tw%7Ctse_7788.tw%7Ctse_7791.tw%7Cotc_7792.tw%7Cotc_7794.tw%7Ctse_7795.tw%7Ctse_7799.tw%7Cotc_7828.tw%7Ctse_7867.tw%7Cotc_7869.tw%7Ctse_7835.tw%7Cotc_7839.tw%7Cotc_8071.tw%7Cotc_7842.tw%7Cotc_7848.tw&json=1&delay=0&_=1797815961665 (Caused by NameResolutionError("HTTPSConnection(host='mis.twse.com.tw', port=443): Failed to resolve 'mis.twse.com.tw' ([Errno -5] No address associated with hostname)"))
+09:22:34   第 37 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+09:23:30   第 39 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+09:24:02   第 40 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:24:39   第 41 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+09:25:06 全市場掃描 1145 檔，耗時 700 秒
+09:25:06 盤中 09:25｜漲停 10、跌停 0｜上漲 816／下跌 246｜前 100 名佔成交 91%｜→ market_board.html
+09:26:06   第 1 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+09:27:21   第 5 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+09:27:55   第 6 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:28:33   第 7 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+09:29:33   第 11 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:30:10   第 12 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+09:30:57   第 14 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:31:20   第 15 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:31:57   第 16 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+09:32:49   第 18 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+09:33:51   第 20 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+09:36:29   第 27 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+09:37:07   第 28 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+09:39:30 全市場掃描 1221 檔，耗時 848 秒
+09:39:30 盤中 09:39｜漲停 22、跌停 1｜上漲 846／下跌 274｜前 100 名佔成交 88%｜→ market_board.html
+09:40:19   第 2 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Max retries exceeded with url: /stock/api/getStockInfo.jsp?ex_ch=tse_6869.tw%7Ctse_6873.tw%7Cotc_6594.tw%7Ctse_2432.tw%7Cotc_1258.tw%7Ctse_2722.tw%7Cotc_8477.tw%7Cotc_2719.tw%7Ctse_2701.tw%7Cotc_4804.tw%7Cotc_5703.tw%7Cotc_6763.tw%7Cotc_8044.tw%7Cotc_5701.tw%7Ctse_2723.tw%7Cotc_6741.tw%7Cotc_5301.tw%7Cotc_2745.tw%7Cotc_8433.tw%7Ctse_2702.tw%7Ctse_2748.tw%7Cotc_2947.tw%7Cotc_2734.tw%7Cotc_5905.tw%7Cotc_2756.tw%7Ctse_2705.tw%7Cotc_9960.tw%7Cotc_3171.tw%7Cotc_5902.tw%7Ctse_2707.tw%7Ctse_2712.tw%7Ctse_8462.tw%7Cotc_5278.tw%7Cotc_6728.tw%7Cotc_5704.tw%7Cotc_2755.tw%7Ctse_9943.tw%7Cotc_5903.tw%7Ctse_2704.tw%7Cotc_5904.tw%7Ctse_2753.tw%7Cotc_8472.tw%7Cotc_2752.tw%7Cotc_2718.tw%7Ctse_5706.tw%7Cotc_2743.tw%7Cotc_2754.tw%7Cotc_5287.tw%7Cotc_2916.tw%7Ctse_2731.tw&json=1&delay=0&_=1797817201574 (Caused by NameResolutionError("HTTPSConnection(host='mis.twse.com.tw', port=443): Failed to resolve 'mis.twse.com.tw' ([Errno -5] No address associated with hostname)"))
+09:41:12   第 4 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+09:44:33   第 31 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+09:45:08   第 33 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Max retries exceeded with url: /stock/api/getStockInfo.jsp?ex_ch=otc_4129.tw%7Cotc_4131.tw%7Ctse_4133.tw%7Cotc_4116.tw%7Ctse_4137.tw%7Cotc_4138.tw%7Cotc_4139.tw%7Ctse_4142.tw%7Cotc_4147.tw%7Ctse_4148.tw%7Cotc_4153.tw%7Ctse_4155.tw%7Ctse_3617.tw%7Cotc_4113.tw%7Cotc_3709.tw%7Cotc_3710.tw%7Ctse_3711.tw%7Ctse_3712.tw%7Ctse_3714.tw%7Ctse_3715.tw%7Ctse_3716.tw%7Cotc_4114.tw%7Cotc_3718.tw%7Cotc_4102.tw%7Ctse_4104.tw%7Cotc_4105.tw%7Ctse_4106.tw%7Cotc_4107.tw%7Ctse_4108.tw%7Cotc_4109.tw%7Cotc_4111.tw%7Ctse_3717.tw%7Cotc_3615.tw%7Cotc_3611.tw%7Cotc_3491.tw%7Cotc_3492.tw%7Ctse_3494.tw%7Cotc_3498.tw%7Cotc_3499.tw%7Ctse_3501.tw%7Ctse_3504.tw%7Cotc_3508.tw%7Cotc_3511.tw%7Cotc_3490.tw%7Ctse_3515.tw%7Cotc_3516.tw%7Ctse_3518.tw%7Cotc_3520.tw%7Cotc_3523.tw%7Cotc_3526.tw&json=1&delay=0&_=1797817489414 (Caused by NameResolutionError("HTTPSConnection(host='mis.twse.com.tw', port=443): Failed to resolve 'mis.twse.com.tw' ([Errno -3] Temporary failure in name resolution)"))
+09:45:31   第 34 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:46:08   第 35 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+09:47:48 全市場掃描 1477 檔，耗時 484 秒
+09:47:48 盤中 09:47｜漲停 25、跌停 1｜上漲 1050／下跌 319｜前 100 名佔成交 82%｜→ market_board.html
+09:49:16   第 5 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+09:49:49   第 7 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+09:54:16 全市場掃描 1723 檔，耗時 372 秒
+09:54:16 盤中 09:54｜漲停 29、跌停 1｜上漲 1246／下跌 353｜前 100 名佔成交 81%｜→ market_board.html
+09:56:19   第 9 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Max retries exceeded with url: /stock/api/getStockInfo.jsp?ex_ch=tse_5236.tw%7Cotc_4130.tw%7Ctse_2867.tw%7Cotc_5371.tw%7Cotc_8183.tw%7Ctse_8908.tw%7Cotc_6118.tw%7Cotc_3224.tw%7Cotc_6474.tw%7Cotc_8067.tw%7Cotc_6154.tw%7Cotc_3360.tw%7Cotc_6265.tw%7Cotc_8068.tw%7Cotc_6270.tw%7Cotc_8032.tw%7Cotc_3232.tw%7Cotc_8084.tw%7Cotc_6227.tw%7Cotc_8096.tw%7Cotc_6113.tw%7Cotc_3444.tw%7Cotc_6637.tw%7Cotc_6640.tw%7Cotc_6613.tw%7Cotc_6603.tw%7Cotc_6615.tw%7Cotc_6596.tw%7Cotc_6441.tw%7Ctse_6605.tw%7Cotc_6425.tw%7Cotc_6609.tw%7Ctse_6442.tw%7Cotc_6419.tw%7Cotc_6604.tw%7Cotc_6597.tw%7Ctse_6614.tw%7Cotc_6620.tw%7Cotc_6612.tw%7Cotc_6432.tw%7Ctse_6598.tw%7Cotc_6435.tw%7Ctse_6606.tw%7Ctse_6625.tw%7Cotc_6617.tw%7Cotc_6498.tw%7Ctse_6525.tw%7Ctse_6526.tw%7Cotc_6527.tw%7Cotc_6530.tw&json=1&delay=0&_=1797818161441 (Caused by NameResolutionError("HTTPSConnection(host='mis.twse.com.tw', port=443): Failed to resolve 'mis.twse.com.tw' ([Errno -5] No address associated with hostname)"))
+09:59:46 全市場掃描 1729 檔，耗時 315 秒
+09:59:46 盤中 09:59｜漲停 34、跌停 0｜上漲 1256／下跌 347｜前 100 名佔成交 81%｜→ market_board.html
+10:00:15   第 1 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Max retries exceeded with url: /stock/api/getStockInfo.jsp?ex_ch=otc_3629.tw%7Cotc_3687.tw%7Cotc_5481.tw%7Cotc_5450.tw%7Cotc_6238.tw%7Cotc_6497.tw%7Cotc_5349.tw%7Cotc_8934.tw%7Cotc_5304.tw%7Ctse_6438.tw%7Ctse_6426.tw%7Ctse_3092.tw%7Ctse_1443.tw%7Ctse_2459.tw%7Ctse_2429.tw%7Ctse_1456.tw%7Ctse_6165.tw%7Ctse_2614.tw%7Ctse_3669.tw%7Ctse_3450.tw%7Ctse_2241.tw%7Ctse_8499.tw%7Ctse_1453.tw%7Cotc_6506.tw%7Cotc_3219.tw%7Cotc_8354.tw%7Cotc_5345.tw%7Cotc_8489.tw%7Cotc_3685.tw%7Cotc_3313.tw%7Cotc_6275.tw%7Cotc_5604.tw%7Cotc_4152.tw%7Cotc_2928.tw%7Cotc_3144.tw%7Cotc_4803.tw%7Cotc_8406.tw%7Cotc_4429.tw%7Ctse_2495.tw%7Ctse_2340.tw%7Ctse_6431.tw%7Cotc_3512.tw%7Cotc_5321.tw%7Cotc_5209.tw%7Cotc_8080.tw%7Cotc_5102.tw%7Ctse_3652.tw%7Cotc_5820.tw%7Cotc_3642.tw%7Cotc_6247.tw&json=1&delay=0&_=1797818412166 (Caused by NameResolutionError("HTTPSConnection(host='mis.twse.com.tw', port=443): Failed to resolve 'mis.twse.com.tw' ([Errno -5] No address associated with hostname)"))
+10:01:15   第 4 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:02:26   第 6 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:03:02   第 7 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:03:40   第 8 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:04:18   第 9 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:04:56   第 10 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:06:06   第 15 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:10:16 全市場掃描 1555 檔，耗時 615 秒
+10:10:16 盤中 10:10｜漲停 33、跌停 0｜上漲 1132／下跌 306｜前 100 名佔成交 84%｜→ market_board.html
+10:15:38 全市場掃描 1816 檔，耗時 307 秒
+10:15:38 盤中 10:15｜漲停 40、跌停 0｜上漲 1344／下跌 341｜前 100 名佔成交 81%｜→ market_board.html
+10:17:10   第 5 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Max retries exceeded with url: /stock/api/getStockInfo.jsp?ex_ch=tse_4736.tw%7Cotc_8418.tw%7Ctse_6446.tw%7Cotc_4712.tw%7Cotc_5383.tw%7Cotc_4419.tw%7Cotc_3465.tw%7Cotc_5432.tw%7Cotc_6198.tw%7Cotc_8091.tw%7Cotc_6865.tw%7Cotc_6514.tw%7Ctse_6757.tw%7Ctse_1606.tw%7Ctse_4733.tw%7Ctse_1523.tw%7Ctse_1311.tw%7Ctse_1230.tw%7Ctse_1716.tw%7Ctse_1601.tw%7Ctse_2479.tw%7Ctse_2494.tw%7Ctse_3638.tw%7Ctse_3534.tw%7Ctse_2452.tw%7Ctse_8008.tw%7Ctse_6004.tw%7Ctse_6012.tw%7Ctse_3271.tw%7Ctse_1520.tw%7Ctse_2447.tw%7Ctse_5854.tw%7Ctse_3063.tw%7Ctse_3061.tw%7Ctse_3614.tw%7Ctse_3150.tw%7Ctse_2469.tw%7Ctse_6854.tw%7Ctse_2446.tw%7Ctse_2526.tw%7Ctse_3584.tw%7Ctse_8078.tw%7Ctse_2463.tw%7Ctse_3573.tw%7Ctse_6534.tw%7Ctse_6119.tw%7Ctse_6794.tw%7Ctse_2411.tw%7Ctse_3214.tw%7Ctse_3142.tw&json=1&delay=0&_=1797819397094 (Caused by ConnectTimeoutError(<HTTPSConnection(host='mis.twse.com.tw', port=443) at 0x7fd29d9eeed0>, 'Connection to mis.twse.com.tw timed out. (connect timeout=15)'))
+10:18:34   第 11 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Max retries exceeded with url: /stock/api/getStockInfo.jsp?ex_ch=otc_6546.tw%7Cotc_6547.tw%7Cotc_6548.tw%7Ctse_6456.tw%7Ctse_6550.tw%7Ctse_6552.tw%7Ctse_6451.tw%7Ctse_6449.tw%7Cotc_6556.tw%7Ctse_6558.tw%7Cotc_6561.tw%7Cotc_6568.tw%7Cotc_6569.tw%7Cotc_6560.tw%7Cotc_6185.tw%7Cotc_6417.tw%7Ctse_5484.tw%7Cotc_5487.tw%7Cotc_5488.tw%7Cotc_5489.tw%7Cotc_5490.tw%7Cotc_5493.tw%7Cotc_5498.tw%7Cotc_5508.tw%7Cotc_5511.tw%7Cotc_5512.tw%7Cotc_5514.tw%7Ctse_5515.tw%7Cotc_5516.tw%7Ctse_5519.tw%7Cotc_5520.tw%7Ctse_5521.tw%7Ctse_5522.tw%7Cotc_5523.tw%7Ctse_5525.tw%7Cotc_5529.tw%7Cotc_5530.tw%7Cotc_5483.tw%7Cotc_5478.tw%7Cotc_5425.tw%7Cotc_5426.tw%7Ctse_5434.tw%7Cotc_5438.tw%7Cotc_5439.tw%7Cotc_5452.tw%7Ctse_5531.tw%7Cotc_5455.tw%7Cotc_5460.tw%7Cotc_5464.tw%7Cotc_5465.tw&json=1&delay=0&_=1797819481522 (Caused by ConnectTimeoutError(<HTTPSConnection(host='mis.twse.com.tw', port=443) at 0x7fd29d674aa0>, 'Connection to mis.twse.com.tw timed out. (connect timeout=15)'))
+10:20:33   第 24 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:21:11   第 25 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:22:29   第 28 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:23:06   第 29 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:23:35   第 30 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:24:13   第 31 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:26:35   第 38 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:27:49 全市場掃描 1455 檔，耗時 715 秒
+10:27:49 盤中 10:27｜漲停 35、跌停 0｜上漲 1097／下跌 255｜前 100 名佔成交 83%｜→ market_board.html
+10:28:23   第 1 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:30:33   第 8 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Max retries exceeded with url: /stock/api/getStockInfo.jsp?ex_ch=otc_6163.tw%7Cotc_8932.tw%7Cotc_3426.tw%7Ctse_3682.tw%7Ctse_4984.tw%7Ctse_5259.tw%7Ctse_3514.tw%7Ctse_3561.tw%7Ctse_6131.tw%7Ctse_6289.tw%7Ctse_3454.tw%7Ctse_3383.tw%7Ctse_2448.tw%7Ctse_3698.tw%7Ctse_2475.tw%7Ctse_2499.tw%7Ctse_1592.tw%7Ctse_3579.tw%7Ctse_5305.tw%7Ctse_4725.tw%7Ctse_1704.tw%7Ctse_3519.tw%7Ctse_2325.tw%7Ctse_2311.tw%7Ctse_1724.tw%7Ctse_3536.tw%7Ctse_5264.tw%7Ctse_1262.tw%7Ctse_8427.tw%7Ctse_6172.tw%7Ctse_6145.tw%7Ctse_2809.tw%7Ctse_2888.tw%7Ctse_2823.tw%7Ctse_2856.tw%7Ctse_1507.tw%7Ctse_1589.tw%7Ctse_6452.tw%7Ctse_4141.tw%7Ctse_1701.tw%7Ctse_4144.tw%7Ctse_2456.tw%7Ctse_6422.tw%7Ctse_6251.tw%7Ctse_2358.tw%7Ctse_2443.tw%7Ctse_8480.tw%7Ctse_2936.tw%7Ctse_1902.tw%7Ctse_2841.tw&json=1&delay=0&_=1797820200073 (Caused by ConnectTimeoutError(<HTTPSConnection(host='mis.twse.com.tw', port=443) at 0x7fd29d831eb0>, 'Connection to mis.twse.com.tw timed out. (connect timeout=15)'))
+10:31:13   第 9 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:32:24   第 11 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:33:02   第 12 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:33:40   第 13 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:34:18   第 14 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:34:45   第 15 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:35:12   第 16 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:35:36   第 17 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:36:13   第 18 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:36:51   第 19 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:37:14   第 20 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:38:25   第 24 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:40:32   第 33 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:42:34   第 40 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:43:10   第 41 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:43:56 全市場掃描 1128 檔，耗時 953 秒
+10:43:56 盤中 10:43｜漲停 22、跌停 0｜上漲 832／下跌 209｜前 100 名佔成交 91%｜→ market_board.html
+10:44:33   第 1 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:45:57   第 5 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:46:22   第 6 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:46:45   第 7 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:47:09   第 8 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+10:47:47   第 9 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:51:49 全市場掃描 1763 檔，耗時 458 秒
+10:51:49 盤中 10:51｜漲停 37、跌停 0｜上漲 1310／下跌 334｜前 100 名佔成交 81%｜→ market_board.html
+10:53:20   第 5 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:53:58   第 6 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:54:36   第 7 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+10:57:36 全市場掃描 1847 檔，耗時 332 秒
+10:57:36 盤中 10:57｜漲停 41、跌停 0｜上漲 1364／下跌 362｜前 100 名佔成交 81%｜→ market_board.html
+11:00:33   第 24 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Max retries exceeded with url: /stock/api/getStockInfo.jsp?ex_ch=tse_6965.tw%7Cotc_6967.tw%7Cotc_6968.tw%7Cotc_6971.tw%7Cotc_6982.tw%7Cotc_6983.tw%7Cotc_6986.tw%7Cotc_6961.tw%7Ctse_6958.tw%7Ctse_6936.tw%7Ctse_6937.tw%7Cotc_6938.tw%7Ctse_6944.tw%7Cotc_6945.tw%7Ctse_6994.tw%7Ctse_6947.tw%7Ctse_6952.tw%7Cotc_6953.tw%7Ctse_6955.tw%7Ctse_6957.tw%7Cotc_4979.tw%7Ctse_4977.tw%7Ctse_1762.tw%7Ctse_1773.tw%7Ctse_1776.tw%7Cotc_1777.tw%7Cotc_1780.tw%7Cotc_1781.tw%7Ctse_1783.tw%7Cotc_1784.tw%7Cotc_1785.tw%7Ctse_1786.tw%7Cotc_1788.tw%7Ctse_1789.tw%7Ctse_1795.tw%7Cotc_1796.tw%7Cotc_1799.tw%7Ctse_1802.tw%7Ctse_1805.tw%7Ctse_1806.tw%7Ctse_1808.tw%7Ctse_1760.tw%7Ctse_1752.tw%7Ctse_1722.tw%7Ctse_1723.tw%7Ctse_1725.tw%7Ctse_1726.tw%7Ctse_1727.tw%7Ctse_1730.tw%7Ctse_1809.tw&json=1&delay=0&_=1797822000405 (Caused by ConnectTimeoutError(<HTTPSConnection(host='mis.twse.com.tw', port=443) at 0x7fd29d90cb90>, 'Connection to mis.twse.com.tw timed out. (connect timeout=15)'))
+11:02:23   第 32 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+11:02:45   第 33 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Max retries exceeded with url: /stock/api/getStockInfo.jsp?ex_ch=otc_4129.tw%7Cotc_4131.tw%7Ctse_4133.tw%7Cotc_4116.tw%7Ctse_4137.tw%7Cotc_4138.tw%7Cotc_4139.tw%7Ctse_4142.tw%7Cotc_4147.tw%7Ctse_4148.tw%7Cotc_4153.tw%7Ctse_4155.tw%7Ctse_3617.tw%7Cotc_4113.tw%7Cotc_3709.tw%7Cotc_3710.tw%7Ctse_3711.tw%7Ctse_3712.tw%7Ctse_3714.tw%7Ctse_3715.tw%7Ctse_3716.tw%7Cotc_4114.tw%7Cotc_3718.tw%7Cotc_4102.tw%7Ctse_4104.tw%7Cotc_4105.tw%7Ctse_4106.tw%7Cotc_4107.tw%7Ctse_4108.tw%7Cotc_4109.tw%7Cotc_4111.tw%7Ctse_3717.tw%7Cotc_3615.tw%7Cotc_3611.tw%7Cotc_3491.tw%7Cotc_3492.tw%7Ctse_3494.tw%7Cotc_3498.tw%7Cotc_3499.tw%7Ctse_3501.tw%7Ctse_3504.tw%7Cotc_3508.tw%7Cotc_3511.tw%7Cotc_3490.tw%7Ctse_3515.tw%7Cotc_3516.tw%7Ctse_3518.tw%7Cotc_3520.tw%7Cotc_3523.tw%7Cotc_3526.tw&json=1&delay=0&_=1797822147215 (Caused by NameResolutionError("HTTPSConnection(host='mis.twse.com.tw', port=443): Failed to resolve 'mis.twse.com.tw' ([Errno -5] No address associated with hostname)"))
+11:03:09   第 34 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+11:03:57 全市場掃描 1699 檔，耗時 366 秒
+11:03:57 盤中 11:03｜漲停 36、跌停 1｜上漲 1266／下跌 325｜前 100 名佔成交 82%｜→ market_board.html
+11:08:57 全市場掃描 1896 檔，耗時 285 秒
+11:08:57 盤中 11:08｜漲停 45、跌停 2｜上漲 1428／下跌 353｜前 100 名佔成交 80%｜→ market_board.html
+11:10:16   第 10 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Max retries exceeded with url: /stock/api/getStockInfo.jsp?ex_ch=tse_6531.tw%7Cotc_6470.tw%7Cotc_6532.tw%7Ctse_6533.tw%7Cotc_6469.tw%7Ctse_6467.tw%7Cotc_6535.tw%7Cotc_6465.tw%7Ctse_6464.tw%7Cotc_6538.tw%7Ctse_6541.tw%7Cotc_6462.tw%7Cotc_6523.tw%7Cotc_6499.tw%7Ctse_6504.tw%7Cotc_6496.tw%7Ctse_6505.tw%7Cotc_6508.tw%7Cotc_6494.tw%7Cotc_6509.tw%7Cotc_6510.tw%7Cotc_6492.tw%7Cotc_6512.tw%7Ctse_6491.tw%7Cotc_6488.tw%7Cotc_6486.tw%7Cotc_6485.tw%7Ctse_6515.tw%7Cotc_6482.tw%7Cotc_6516.tw%7Cotc_6517.tw%7Ctse_6477.tw%7Cotc_6461.tw%7Cotc_6542.tw%7Ctse_6573.tw%7Cotc_6574.tw%7Cotc_6576.tw%7Cotc_6577.tw%7Cotc_6578.tw%7Ctse_6579.tw%7Ctse_6582.tw%7Cotc_6584.tw%7Ctse_6585.tw%7Cotc_6588.tw%7Cotc_6590.tw%7Ctse_6591.tw%7Ctse_6592.tw%7Ctse_6443.tw%7Cotc_6593.tw%7Cotc_6570.tw&json=1&delay=0&_=1797822598281 (Caused by NameResolutionError("HTTPSConnection(host='mis.twse.com.tw', port=443): Failed to resolve 'mis.twse.com.tw' ([Errno -5] No address associated with hostname)"))
+11:10:24   第 11 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Max retries exceeded with url: /stock/api/getStockInfo.jsp?ex_ch=otc_6546.tw%7Cotc_6547.tw%7Cotc_6548.tw%7Ctse_6456.tw%7Ctse_6550.tw%7Ctse_6552.tw%7Ctse_6451.tw%7Ctse_6449.tw%7Cotc_6556.tw%7Ctse_6558.tw%7Cotc_6561.tw%7Cotc_6568.tw%7Cotc_6569.tw%7Cotc_6560.tw%7Cotc_6185.tw%7Cotc_6417.tw%7Ctse_5484.tw%7Cotc_5487.tw%7Cotc_5488.tw%7Cotc_5489.tw%7Cotc_5490.tw%7Cotc_5493.tw%7Cotc_5498.tw%7Cotc_5508.tw%7Cotc_5511.tw%7Cotc_5512.tw%7Cotc_5514.tw%7Ctse_5515.tw%7Cotc_5516.tw%7Ctse_5519.tw%7Cotc_5520.tw%7Ctse_5521.tw%7Ctse_5522.tw%7Cotc_5523.tw%7Ctse_5525.tw%7Cotc_5529.tw%7Cotc_5530.tw%7Cotc_5483.tw%7Cotc_5478.tw%7Cotc_5425.tw%7Cotc_5426.tw%7Ctse_5434.tw%7Cotc_5438.tw%7Cotc_5439.tw%7Cotc_5452.tw%7Ctse_5531.tw%7Cotc_5455.tw%7Cotc_5460.tw%7Cotc_5464.tw%7Cotc_5465.tw&json=1&delay=0&_=1797822620379 (Caused by NameResolutionError("HTTPSConnection(host='mis.twse.com.tw', port=443): Failed to resolve 'mis.twse.com.tw' ([Errno -5] No address associated with hostname)"))
+11:13:24   第 26 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+11:15:21 全市場掃描 1755 檔，耗時 368 秒
+11:15:21 盤中 11:15｜漲停 46、跌停 1｜上漲 1325／下跌 326｜前 100 名佔成交 81%｜→ market_board.html
+11:16:32   第 5 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+11:16:55   第 6 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+11:21:16 全市場掃描 1879 檔，耗時 340 秒
+11:21:16 盤中 11:21｜漲停 48、跌停 2｜上漲 1429／下跌 335｜前 100 名佔成交 80%｜→ market_board.html
+11:21:50   第 1 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+11:22:28   第 2 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+11:26:02 全市場掃描 1830 檔，耗時 271 秒
+11:26:02 盤中 11:26｜漲停 47、跌停 2｜上漲 1406／下跌 320｜前 100 名佔成交 80%｜→ market_board.html
+11:29:50 全市場掃描 1909 檔，耗時 213 秒
+11:29:50 盤中 11:29｜漲停 50、跌停 2｜上漲 1458／下跌 339｜前 100 名佔成交 80%｜→ market_board.html
+11:35:16 全市場掃描 1912 檔，耗時 311 秒
+11:35:16 盤中 11:35｜漲停 52、跌停 4｜上漲 1447／下跌 347｜前 100 名佔成交 80%｜→ market_board.html
+11:39:32 全市場掃描 1913 檔，耗時 241 秒
+11:39:32 盤中 11:39｜漲停 54、跌停 2｜上漲 1450／下跌 350｜前 100 名佔成交 80%｜→ market_board.html
+11:40:40   第 4 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+11:43:06   第 23 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+11:43:44   第 24 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+11:44:21   第 25 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+11:46:25 全市場掃描 1730 檔，耗時 383 秒
+11:46:25 盤中 11:46｜漲停 50、跌停 2｜上漲 1314／下跌 319｜前 100 名佔成交 81%｜→ market_board.html
+11:50:17 全市場掃描 1919 檔，耗時 217 秒
+11:50:17 盤中 11:50｜漲停 54、跌停 2｜上漲 1445／下跌 361｜前 100 名佔成交 80%｜→ market_board.html
+11:53:47 全市場掃描 1920 檔，耗時 196 秒
+11:53:47 盤中 11:53｜漲停 54、跌停 2｜上漲 1447／下跌 363｜前 100 名佔成交 79%｜→ market_board.html
+11:58:45 全市場掃描 1921 檔，耗時 223 秒
+11:58:45 盤中 11:58｜漲停 53、跌停 2｜上漲 1445／下跌 365｜前 100 名佔成交 79%｜→ market_board.html
+12:01:17   第 5 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Max retries exceeded with url: /stock/api/getStockInfo.jsp?ex_ch=tse_4736.tw%7Cotc_8418.tw%7Ctse_6446.tw%7Cotc_4712.tw%7Cotc_5383.tw%7Cotc_4419.tw%7Cotc_3465.tw%7Cotc_5432.tw%7Cotc_6198.tw%7Cotc_8091.tw%7Cotc_6865.tw%7Cotc_6514.tw%7Ctse_6757.tw%7Ctse_1606.tw%7Ctse_4733.tw%7Ctse_1523.tw%7Ctse_1311.tw%7Ctse_1230.tw%7Ctse_1716.tw%7Ctse_1601.tw%7Ctse_2479.tw%7Ctse_2494.tw%7Ctse_3638.tw%7Ctse_3534.tw%7Ctse_2452.tw%7Ctse_8008.tw%7Ctse_6004.tw%7Ctse_6012.tw%7Ctse_3271.tw%7Ctse_1520.tw%7Ctse_2447.tw%7Ctse_5854.tw%7Ctse_3063.tw%7Ctse_3061.tw%7Ctse_3614.tw%7Ctse_3150.tw%7Ctse_2469.tw%7Ctse_6854.tw%7Ctse_2446.tw%7Ctse_2526.tw%7Ctse_3584.tw%7Ctse_8078.tw%7Ctse_2463.tw%7Ctse_3573.tw%7Ctse_6534.tw%7Ctse_6119.tw%7Ctse_6794.tw%7Ctse_2411.tw%7Ctse_3214.tw%7Ctse_3142.tw&json=1&delay=0&_=1797825658814 (Caused by NameResolutionError("HTTPSConnection(host='mis.twse.com.tw', port=443): Failed to resolve 'mis.twse.com.tw' ([Errno -5] No address associated with hostname)"))
+12:02:11   第 9 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Max retries exceeded with url: /stock/api/getStockInfo.jsp?ex_ch=tse_5236.tw%7Cotc_4130.tw%7Ctse_2867.tw%7Cotc_5371.tw%7Cotc_8183.tw%7Ctse_8908.tw%7Cotc_6118.tw%7Cotc_3224.tw%7Cotc_6474.tw%7Cotc_8067.tw%7Cotc_6154.tw%7Cotc_3360.tw%7Cotc_6265.tw%7Cotc_8068.tw%7Cotc_6270.tw%7Cotc_8032.tw%7Cotc_3232.tw%7Cotc_8084.tw%7Cotc_6227.tw%7Cotc_8096.tw%7Cotc_6113.tw%7Cotc_3444.tw%7Cotc_6637.tw%7Cotc_6640.tw%7Cotc_6613.tw%7Cotc_6603.tw%7Cotc_6615.tw%7Cotc_6596.tw%7Cotc_6441.tw%7Ctse_6605.tw%7Cotc_6425.tw%7Cotc_6609.tw%7Ctse_6442.tw%7Cotc_6419.tw%7Cotc_6604.tw%7Cotc_6597.tw%7Ctse_6614.tw%7Cotc_6620.tw%7Cotc_6612.tw%7Cotc_6432.tw%7Ctse_6598.tw%7Cotc_6435.tw%7Ctse_6606.tw%7Ctse_6625.tw%7Cotc_6617.tw%7Cotc_6498.tw%7Ctse_6525.tw%7Ctse_6526.tw%7Cotc_6527.tw%7Cotc_6530.tw&json=1&delay=0&_=1797825713005 (Caused by NameResolutionError("HTTPSConnection(host='mis.twse.com.tw', port=443): Failed to resolve 'mis.twse.com.tw' ([Errno -5] No address associated with hostname)"))
+12:02:19   第 10 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Max retries exceeded with url: /stock/api/getStockInfo.jsp?ex_ch=tse_6531.tw%7Cotc_6470.tw%7Cotc_6532.tw%7Ctse_6533.tw%7Cotc_6469.tw%7Ctse_6467.tw%7Cotc_6535.tw%7Cotc_6465.tw%7Ctse_6464.tw%7Cotc_6538.tw%7Ctse_6541.tw%7Cotc_6462.tw%7Cotc_6523.tw%7Cotc_6499.tw%7Ctse_6504.tw%7Cotc_6496.tw%7Ctse_6505.tw%7Cotc_6508.tw%7Cotc_6494.tw%7Cotc_6509.tw%7Cotc_6510.tw%7Cotc_6492.tw%7Cotc_6512.tw%7Ctse_6491.tw%7Cotc_6488.tw%7Cotc_6486.tw%7Cotc_6485.tw%7Ctse_6515.tw%7Cotc_6482.tw%7Cotc_6516.tw%7Cotc_6517.tw%7Ctse_6477.tw%7Cotc_6461.tw%7Cotc_6542.tw%7Ctse_6573.tw%7Cotc_6574.tw%7Cotc_6576.tw%7Cotc_6577.tw%7Cotc_6578.tw%7Ctse_6579.tw%7Ctse_6582.tw%7Cotc_6584.tw%7Ctse_6585.tw%7Cotc_6588.tw%7Cotc_6590.tw%7Ctse_6591.tw%7Ctse_6592.tw%7Ctse_6443.tw%7Cotc_6593.tw%7Cotc_6570.tw&json=1&delay=0&_=1797825735172 (Caused by NameResolutionError("HTTPSConnection(host='mis.twse.com.tw', port=443): Failed to resolve 'mis.twse.com.tw' ([Errno -5] No address associated with hostname)"))
+12:02:56   第 11 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+12:04:15   第 17 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Max retries exceeded with url: /stock/api/getStockInfo.jsp?ex_ch=otc_8048.tw%7Cotc_8049.tw%7Cotc_8050.tw%7Cotc_8054.tw%7Cotc_8059.tw%7Cotc_8064.tw%7Cotc_8069.tw%7Ctse_8070.tw%7Cotc_8038.tw%7Ctse_8033.tw%7Ctse_8011.tw%7Ctse_8016.tw%7Ctse_8021.tw%7Cotc_8024.tw%7Cotc_8027.tw%7Ctse_8028.tw%7Cotc_8034.tw%7Cotc_7805.tw%7Cotc_7806.tw%7Cotc_7810.tw%7Cotc_7811.tw%7Ctse_7812.tw%7Cotc_7814.tw%7Ctse_7818.tw%7Cotc_7819.tw%7Cotc_7820.tw%7Ctse_7821.tw%7Ctse_7822.tw%7Ctse_7823.tw%7Cotc_7825.tw%7Ctse_7803.tw%7Ctse_7827.tw%7Cotc_7777.tw%7Ctse_7780.tw%7Cotc_7782.tw%7Ctse_7786.tw%7Ctse_7788.tw%7Ctse_7791.tw%7Cotc_7792.tw%7Cotc_7794.tw%7Ctse_7795.tw%7Ctse_7799.tw%7Cotc_7828.tw%7Ctse_7867.tw%7Cotc_7869.tw%7Ctse_7835.tw%7Cotc_7839.tw%7Cotc_8071.tw%7Cotc_7842.tw%7Cotc_7848.tw&json=1&delay=0&_=1797825837197 (Caused by NameResolutionError("HTTPSConnection(host='mis.twse.com.tw', port=443): Failed to resolve 'mis.twse.com.tw' ([Errno -5] No address associated with hostname)"))
+12:06:19 全市場掃描 1726 檔，耗時 379 秒
+12:06:19 盤中 12:06｜漲停 48、跌停 2｜上漲 1294／下跌 333｜前 100 名佔成交 82%｜→ market_board.html
+12:09:43 全市場掃描 1929 檔，耗時 189 秒
+12:09:43 盤中 12:09｜漲停 56、跌停 3｜上漲 1445／下跌 375｜前 100 名佔成交 79%｜→ market_board.html
+12:11:28   第 5 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+12:12:04   第 6 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+12:15:56 全市場掃描 1906 檔，耗時 343 秒
+12:15:56 盤中 12:15｜漲停 56、跌停 2｜上漲 1427／下跌 373｜前 100 名佔成交 80%｜→ market_board.html
+12:17:54   第 7 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+12:18:32   第 8 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+12:19:10   第 9 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+12:22:44 全市場掃描 1860 檔，耗時 393 秒
+12:22:44 盤中 12:22｜漲停 52、跌停 3｜上漲 1399／下跌 358｜前 100 名佔成交 80%｜→ market_board.html
+12:24:03   第 2 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+12:28:01 全市場掃描 1889 檔，耗時 302 秒
+12:28:01 盤中 12:28｜漲停 57、跌停 4｜上漲 1426／下跌 363｜前 100 名佔成交 79%｜→ market_board.html
+12:28:47   第 1 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Max retries exceeded with url: /stock/api/getStockInfo.jsp?ex_ch=otc_3629.tw%7Cotc_3687.tw%7Cotc_5481.tw%7Cotc_5450.tw%7Cotc_6238.tw%7Cotc_6497.tw%7Cotc_5349.tw%7Cotc_8934.tw%7Cotc_5304.tw%7Ctse_6438.tw%7Ctse_6426.tw%7Ctse_3092.tw%7Ctse_1443.tw%7Ctse_2459.tw%7Ctse_2429.tw%7Ctse_1456.tw%7Ctse_6165.tw%7Ctse_2614.tw%7Ctse_3669.tw%7Ctse_3450.tw%7Ctse_2241.tw%7Ctse_8499.tw%7Ctse_1453.tw%7Cotc_6506.tw%7Cotc_3219.tw%7Cotc_8354.tw%7Cotc_5345.tw%7Cotc_8489.tw%7Cotc_3685.tw%7Cotc_3313.tw%7Cotc_6275.tw%7Cotc_5604.tw%7Cotc_4152.tw%7Cotc_2928.tw%7Cotc_3144.tw%7Cotc_4803.tw%7Cotc_8406.tw%7Cotc_4429.tw%7Ctse_2495.tw%7Ctse_2340.tw%7Ctse_6431.tw%7Cotc_3512.tw%7Cotc_5321.tw%7Cotc_5209.tw%7Cotc_8080.tw%7Cotc_5102.tw%7Ctse_3652.tw%7Cotc_5820.tw%7Cotc_3642.tw%7Cotc_6247.tw&json=1&delay=0&_=1797827307753 (Caused by NameResolutionError("HTTPSConnection(host='mis.twse.com.tw', port=443): Failed to resolve 'mis.twse.com.tw' ([Errno -3] Temporary failure in name resolution)"))
+12:30:32   第 22 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Max retries exceeded with url: /stock/api/getStockInfo.jsp?ex_ch=otc_6752.tw%7Ctse_6753.tw%7Ctse_6756.tw%7Cotc_6761.tw%7Cotc_6762.tw%7Cotc_6767.tw%7Cotc_6739.tw%7Cotc_6735.tw%7Ctse_6706.tw%7Cotc_6708.tw%7Cotc_6712.tw%7Ctse_6715.tw%7Cotc_6716.tw%7Ctse_6719.tw%7Ctse_6885.tw%7Cotc_6720.tw%7Ctse_6722.tw%7Cotc_6725.tw%7Cotc_6727.tw%7Cotc_6730.tw%7Cotc_6732.tw%7Cotc_6733.tw%7Cotc_6721.tw%7Ctse_6887.tw%7Ctse_7610.tw%7Ctse_7631.tw%7Cotc_7642.tw%7Ctse_7689.tw%7Cotc_7703.tw%7Cotc_7704.tw%7Ctse_7705.tw%7Cotc_7708.tw%7Cotc_7709.tw%7Ctse_7710.tw%7Ctse_7711.tw%7Cotc_7712.tw%7Cotc_7713.tw%7Cotc_7714.tw%7Cotc_6997.tw%7Cotc_7402.tw%7Cotc_7547.tw%7Cotc_7556.tw%7Cotc_7584.tw%7Cotc_7715.tw%7Cotc_7716.tw%7Cotc_7717.tw%7Ctse_7749.tw%7Ctse_7750.tw%7Cotc_7751.tw%7Cotc_7753.tw&json=1&delay=0&_=1797827398790 (Caused by ConnectTimeoutError(<HTTPSConnection(host='mis.twse.com.tw', port=443) at 0x7fd29d934980>, 'Connection to mis.twse.com.tw timed out. (connect timeout=15)'))
+12:31:22   第 24 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+12:33:44 全市場掃描 1807 檔，耗時 328 秒
+12:33:44 盤中 12:33｜漲停 53、跌停 4｜上漲 1358／下跌 350｜前 100 名佔成交 80%｜→ market_board.html
+12:34:18   第 1 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Max retries exceeded with url: /stock/api/getStockInfo.jsp?ex_ch=otc_3629.tw%7Cotc_3687.tw%7Cotc_5481.tw%7Cotc_5450.tw%7Cotc_6238.tw%7Cotc_6497.tw%7Cotc_5349.tw%7Cotc_8934.tw%7Cotc_5304.tw%7Ctse_6438.tw%7Ctse_6426.tw%7Ctse_3092.tw%7Ctse_1443.tw%7Ctse_2459.tw%7Ctse_2429.tw%7Ctse_1456.tw%7Ctse_6165.tw%7Ctse_2614.tw%7Ctse_3669.tw%7Ctse_3450.tw%7Ctse_2241.tw%7Ctse_8499.tw%7Ctse_1453.tw%7Cotc_6506.tw%7Cotc_3219.tw%7Cotc_8354.tw%7Cotc_5345.tw%7Cotc_8489.tw%7Cotc_3685.tw%7Cotc_3313.tw%7Cotc_6275.tw%7Cotc_5604.tw%7Cotc_4152.tw%7Cotc_2928.tw%7Cotc_3144.tw%7Cotc_4803.tw%7Cotc_8406.tw%7Cotc_4429.tw%7Ctse_2495.tw%7Ctse_2340.tw%7Ctse_6431.tw%7Cotc_3512.tw%7Cotc_5321.tw%7Cotc_5209.tw%7Cotc_8080.tw%7Cotc_5102.tw%7Ctse_3652.tw%7Cotc_5820.tw%7Cotc_3642.tw%7Cotc_6247.tw&json=1&delay=0&_=1797827640051 (Caused by NameResolutionError("HTTPSConnection(host='mis.twse.com.tw', port=443): Failed to resolve 'mis.twse.com.tw' ([Errno -5] No address associated with hostname)"))
+12:34:26   第 2 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Max retries exceeded with url: /stock/api/getStockInfo.jsp?ex_ch=tse_6869.tw%7Ctse_6873.tw%7Cotc_6594.tw%7Ctse_2432.tw%7Cotc_1258.tw%7Ctse_2722.tw%7Cotc_8477.tw%7Cotc_2719.tw%7Ctse_2701.tw%7Cotc_4804.tw%7Cotc_5703.tw%7Cotc_6763.tw%7Cotc_8044.tw%7Cotc_5701.tw%7Ctse_2723.tw%7Cotc_6741.tw%7Cotc_5301.tw%7Cotc_2745.tw%7Cotc_8433.tw%7Ctse_2702.tw%7Ctse_2748.tw%7Cotc_2947.tw%7Cotc_2734.tw%7Cotc_5905.tw%7Cotc_2756.tw%7Ctse_2705.tw%7Cotc_9960.tw%7Cotc_3171.tw%7Cotc_5902.tw%7Ctse_2707.tw%7Ctse_2712.tw%7Ctse_8462.tw%7Cotc_5278.tw%7Cotc_6728.tw%7Cotc_5704.tw%7Cotc_2755.tw%7Ctse_9943.tw%7Cotc_5903.tw%7Ctse_2704.tw%7Cotc_5904.tw%7Ctse_2753.tw%7Cotc_8472.tw%7Cotc_2752.tw%7Cotc_2718.tw%7Ctse_5706.tw%7Cotc_2743.tw%7Cotc_2754.tw%7Cotc_5287.tw%7Cotc_2916.tw%7Ctse_2731.tw&json=1&delay=0&_=1797827662169 (Caused by NameResolutionError("HTTPSConnection(host='mis.twse.com.tw', port=443): Failed to resolve 'mis.twse.com.tw' ([Errno -5] No address associated with hostname)"))
+12:35:32   第 6 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+12:36:16   第 8 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Max retries exceeded with url: /stock/api/getStockInfo.jsp?ex_ch=otc_6163.tw%7Cotc_8932.tw%7Cotc_3426.tw%7Ctse_3682.tw%7Ctse_4984.tw%7Ctse_5259.tw%7Ctse_3514.tw%7Ctse_3561.tw%7Ctse_6131.tw%7Ctse_6289.tw%7Ctse_3454.tw%7Ctse_3383.tw%7Ctse_2448.tw%7Ctse_3698.tw%7Ctse_2475.tw%7Ctse_2499.tw%7Ctse_1592.tw%7Ctse_3579.tw%7Ctse_5305.tw%7Ctse_4725.tw%7Ctse_1704.tw%7Ctse_3519.tw%7Ctse_2325.tw%7Ctse_2311.tw%7Ctse_1724.tw%7Ctse_3536.tw%7Ctse_5264.tw%7Ctse_1262.tw%7Ctse_8427.tw%7Ctse_6172.tw%7Ctse_6145.tw%7Ctse_2809.tw%7Ctse_2888.tw%7Ctse_2823.tw%7Ctse_2856.tw%7Ctse_1507.tw%7Ctse_1589.tw%7Ctse_6452.tw%7Ctse_4141.tw%7Ctse_1701.tw%7Ctse_4144.tw%7Ctse_2456.tw%7Ctse_6422.tw%7Ctse_6251.tw%7Ctse_2358.tw%7Ctse_2443.tw%7Ctse_8480.tw%7Ctse_2936.tw%7Ctse_1902.tw%7Ctse_2841.tw&json=1&delay=0&_=1797827758240 (Caused by NameResolutionError("HTTPSConnection(host='mis.twse.com.tw', port=443): Failed to resolve 'mis.twse.com.tw' ([Errno -5] No address associated with hostname)"))
+12:36:24   第 9 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Max retries exceeded with url: /stock/api/getStockInfo.jsp?ex_ch=tse_5236.tw%7Cotc_4130.tw%7Ctse_2867.tw%7Cotc_5371.tw%7Cotc_8183.tw%7Ctse_8908.tw%7Cotc_6118.tw%7Cotc_3224.tw%7Cotc_6474.tw%7Cotc_8067.tw%7Cotc_6154.tw%7Cotc_3360.tw%7Cotc_6265.tw%7Cotc_8068.tw%7Cotc_6270.tw%7Cotc_8032.tw%7Cotc_3232.tw%7Cotc_8084.tw%7Cotc_6227.tw%7Cotc_8096.tw%7Cotc_6113.tw%7Cotc_3444.tw%7Cotc_6637.tw%7Cotc_6640.tw%7Cotc_6613.tw%7Cotc_6603.tw%7Cotc_6615.tw%7Cotc_6596.tw%7Cotc_6441.tw%7Ctse_6605.tw%7Cotc_6425.tw%7Cotc_6609.tw%7Ctse_6442.tw%7Cotc_6419.tw%7Cotc_6604.tw%7Cotc_6597.tw%7Ctse_6614.tw%7Cotc_6620.tw%7Cotc_6612.tw%7Cotc_6432.tw%7Ctse_6598.tw%7Cotc_6435.tw%7Ctse_6606.tw%7Ctse_6625.tw%7Cotc_6617.tw%7Cotc_6498.tw%7Ctse_6525.tw%7Ctse_6526.tw%7Cotc_6527.tw%7Cotc_6530.tw&json=1&delay=0&_=1797827780385 (Caused by NameResolutionError("HTTPSConnection(host='mis.twse.com.tw', port=443): Failed to resolve 'mis.twse.com.tw' ([Errno -5] No address associated with hostname)"))
+12:39:24 全市場掃描 1804 檔，耗時 325 秒
+12:39:24 盤中 12:39｜漲停 56、跌停 2｜上漲 1348／下跌 355｜前 100 名佔成交 80%｜→ market_board.html
+12:43:18 全市場掃描 1940 檔，耗時 219 秒
+12:43:18 盤中 12:43｜漲停 60、跌停 4｜上漲 1446／下跌 380｜前 100 名佔成交 79%｜→ market_board.html
+12:44:12   第 2 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+12:45:18   第 4 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+12:46:32   第 13 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+12:46:55   第 14 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Max retries exceeded with url: /stock/api/getStockInfo.jsp?ex_ch=otc_5274.tw%7Cotc_5276.tw%7Ctse_5283.tw%7Ctse_5284.tw%7Ctse_5285.tw%7Ctse_5288.tw%7Cotc_5289.tw%7Cotc_5291.tw%7Ctse_5292.tw%7Cotc_6418.tw%7Ctse_6115.tw%7Cotc_6228.tw%7Cotc_6229.tw%7Ctse_6230.tw%7Cotc_6231.tw%7Cotc_6233.tw%7Cotc_6234.tw%7Ctse_6235.tw%7Cotc_6237.tw%7Ctse_6239.tw%7Cotc_6241.tw%7Cotc_6242.tw%7Ctse_6243.tw%7Cotc_6244.tw%7Cotc_6245.tw%7Ctse_6226.tw%7Ctse_6225.tw%7Ctse_6209.tw%7Cotc_6210.tw%7Cotc_6212.tw%7Ctse_6213.tw%7Ctse_6214.tw%7Ctse_6215.tw%7Cotc_6246.tw%7Ctse_6216.tw%7Cotc_6217.tw%7Cotc_6218.tw%7Cotc_6219.tw%7Cotc_6220.tw%7Cotc_6221.tw%7Cotc_6222.tw%7Cotc_6223.tw%7Ctse_6224.tw%7Cotc_6248.tw%7Ctse_6257.tw%7Ctse_6283.tw%7Cotc_6284.tw%7Ctse_6285.tw%7Cotc_6290.tw%7Cotc_6291.tw&json=1&delay=0&_=1797828396567 (Caused by NameResolutionError("HTTPSConnection(host='mis.twse.com.tw', port=443): Failed to resolve 'mis.twse.com.tw' ([Errno -5] No address associated with hostname)"))
+12:50:27 全市場掃描 1755 檔，耗時 415 秒
+12:50:27 盤中 12:50｜漲停 54、跌停 4｜上漲 1315／下跌 330｜前 100 名佔成交 81%｜→ market_board.html
+12:55:29 全市場掃描 1945 檔，耗時 287 秒
+12:55:29 盤中 12:55｜漲停 59、跌停 4｜上漲 1443／下跌 387｜前 100 名佔成交 79%｜→ market_board.html
+12:56:52   第 5 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+13:00:19 全市場掃描 1934 檔，耗時 275 秒
+13:00:19 盤中 13:00｜漲停 58、跌停 4｜上漲 1423／下跌 381｜前 100 名佔成交 79%｜→ market_board.html
+13:00:55   第 1 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Max retries exceeded with url: /stock/api/getStockInfo.jsp?ex_ch=otc_3629.tw%7Cotc_3687.tw%7Cotc_5481.tw%7Cotc_5450.tw%7Cotc_6238.tw%7Cotc_6497.tw%7Cotc_5349.tw%7Cotc_8934.tw%7Cotc_5304.tw%7Ctse_6438.tw%7Ctse_6426.tw%7Ctse_3092.tw%7Ctse_1443.tw%7Ctse_2459.tw%7Ctse_2429.tw%7Ctse_1456.tw%7Ctse_6165.tw%7Ctse_2614.tw%7Ctse_3669.tw%7Ctse_3450.tw%7Ctse_2241.tw%7Ctse_8499.tw%7Ctse_1453.tw%7Cotc_6506.tw%7Cotc_3219.tw%7Cotc_8354.tw%7Cotc_5345.tw%7Cotc_8489.tw%7Cotc_3685.tw%7Cotc_3313.tw%7Cotc_6275.tw%7Cotc_5604.tw%7Cotc_4152.tw%7Cotc_2928.tw%7Cotc_3144.tw%7Cotc_4803.tw%7Cotc_8406.tw%7Cotc_4429.tw%7Ctse_2495.tw%7Ctse_2340.tw%7Ctse_6431.tw%7Cotc_3512.tw%7Cotc_5321.tw%7Cotc_5209.tw%7Cotc_8080.tw%7Cotc_5102.tw%7Ctse_3652.tw%7Cotc_5820.tw%7Cotc_3642.tw%7Cotc_6247.tw&json=1&delay=0&_=1797829237495 (Caused by NameResolutionError("HTTPSConnection(host='mis.twse.com.tw', port=443): Failed to resolve 'mis.twse.com.tw' ([Errno -5] No address associated with hostname)"))
+13:01:03   第 2 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Max retries exceeded with url: /stock/api/getStockInfo.jsp?ex_ch=tse_6869.tw%7Ctse_6873.tw%7Cotc_6594.tw%7Ctse_2432.tw%7Cotc_1258.tw%7Ctse_2722.tw%7Cotc_8477.tw%7Cotc_2719.tw%7Ctse_2701.tw%7Cotc_4804.tw%7Cotc_5703.tw%7Cotc_6763.tw%7Cotc_8044.tw%7Cotc_5701.tw%7Ctse_2723.tw%7Cotc_6741.tw%7Cotc_5301.tw%7Cotc_2745.tw%7Cotc_8433.tw%7Ctse_2702.tw%7Ctse_2748.tw%7Cotc_2947.tw%7Cotc_2734.tw%7Cotc_5905.tw%7Cotc_2756.tw%7Ctse_2705.tw%7Cotc_9960.tw%7Cotc_3171.tw%7Cotc_5902.tw%7Ctse_2707.tw%7Ctse_2712.tw%7Ctse_8462.tw%7Cotc_5278.tw%7Cotc_6728.tw%7Cotc_5704.tw%7Cotc_2755.tw%7Ctse_9943.tw%7Cotc_5903.tw%7Ctse_2704.tw%7Cotc_5904.tw%7Ctse_2753.tw%7Cotc_8472.tw%7Cotc_2752.tw%7Cotc_2718.tw%7Ctse_5706.tw%7Cotc_2743.tw%7Cotc_2754.tw%7Cotc_5287.tw%7Cotc_2916.tw%7Ctse_2731.tw&json=1&delay=0&_=1797829259599 (Caused by NameResolutionError("HTTPSConnection(host='mis.twse.com.tw', port=443): Failed to resolve 'mis.twse.com.tw' ([Errno -5] No address associated with hostname)"))
+13:06:15 全市場掃描 1869 檔，耗時 341 秒
+13:06:15 盤中 13:06｜漲停 58、跌停 4｜上漲 1380／下跌 361｜前 100 名佔成交 79%｜→ market_board.html
+13:10:05 全市場掃描 1946 檔，耗時 215 秒
+13:10:05 盤中 13:10｜漲停 62、跌停 4｜上漲 1434／下跌 384｜前 100 名佔成交 79%｜→ market_board.html
+13:10:54   第 1 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+13:15:55 全市場掃描 1914 檔，耗時 335 秒
+13:15:55 盤中 13:15｜漲停 60、跌停 4｜上漲 1407／下跌 385｜前 100 名佔成交 79%｜→ market_board.html
+13:16:30   第 1 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+13:17:32   第 4 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+13:18:31   第 7 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+13:18:54   第 8 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Max retries exceeded with url: /stock/api/getStockInfo.jsp?ex_ch=otc_6163.tw%7Cotc_8932.tw%7Cotc_3426.tw%7Ctse_3682.tw%7Ctse_4984.tw%7Ctse_5259.tw%7Ctse_3514.tw%7Ctse_3561.tw%7Ctse_6131.tw%7Ctse_6289.tw%7Ctse_3454.tw%7Ctse_3383.tw%7Ctse_2448.tw%7Ctse_3698.tw%7Ctse_2475.tw%7Ctse_2499.tw%7Ctse_1592.tw%7Ctse_3579.tw%7Ctse_5305.tw%7Ctse_4725.tw%7Ctse_1704.tw%7Ctse_3519.tw%7Ctse_2325.tw%7Ctse_2311.tw%7Ctse_1724.tw%7Ctse_3536.tw%7Ctse_5264.tw%7Ctse_1262.tw%7Ctse_8427.tw%7Ctse_6172.tw%7Ctse_6145.tw%7Ctse_2809.tw%7Ctse_2888.tw%7Ctse_2823.tw%7Ctse_2856.tw%7Ctse_1507.tw%7Ctse_1589.tw%7Ctse_6452.tw%7Ctse_4141.tw%7Ctse_1701.tw%7Ctse_4144.tw%7Ctse_2456.tw%7Ctse_6422.tw%7Ctse_6251.tw%7Ctse_2358.tw%7Ctse_2443.tw%7Ctse_8480.tw%7Ctse_2936.tw%7Ctse_1902.tw%7Ctse_2841.tw&json=1&delay=0&_=1797830315639 (Caused by NameResolutionError("HTTPSConnection(host='mis.twse.com.tw', port=443): Failed to resolve 'mis.twse.com.tw' ([Errno -5] No address associated with hostname)"))
+13:19:17   第 9 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+13:19:40   第 10 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+13:20:17   第 11 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+13:22:34   第 25 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+13:23:12   第 26 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+13:23:50   第 27 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+13:25:17   第 35 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Max retries exceeded with url: /stock/api/getStockInfo.jsp?ex_ch=otc_3548.tw%7Ctse_3550.tw%7Cotc_3552.tw%7Cotc_3555.tw%7Cotc_3556.tw%7Cotc_3558.tw%7Ctse_3563.tw%7Cotc_3564.tw%7Cotc_3546.tw%7Cotc_4160.tw%7Cotc_4161.tw%7Cotc_4162.tw%7Cotc_4747.tw%7Cotc_4749.tw%7Cotc_4754.tw%7Ctse_4755.tw%7Cotc_4760.tw%7Ctse_4763.tw%7Ctse_4764.tw%7Ctse_4766.tw%7Ctse_4746.tw%7Cotc_4768.tw%7Ctse_4770.tw%7Ctse_4771.tw%7Cotc_4772.tw%7Cotc_4806.tw%7Ctse_4807.tw%7Cotc_4903.tw%7Ctse_4904.tw%7Cotc_4767.tw%7Ctse_4906.tw%7Cotc_4744.tw%7Cotc_4706.tw%7Cotc_4707.tw%7Cotc_4711.tw%7Cotc_4714.tw%7Cotc_4716.tw%7Ctse_4720.tw%7Cotc_4721.tw%7Ctse_4722.tw%7Cotc_4745.tw%7Cotc_4726.tw%7Cotc_4729.tw%7Cotc_4735.tw%7Ctse_4737.tw%7Ctse_4739.tw%7Cotc_4741.tw%7Cotc_4743.tw%7Cotc_4728.tw%7Cotc_4908.tw&json=1&delay=0&_=1797830699593 (Caused by NameResolutionError("HTTPSConnection(host='mis.twse.com.tw', port=443): Failed to resolve 'mis.twse.com.tw' ([Errno -5] No address associated with hostname)"))
+13:26:16   第 40 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Max retries exceeded with url: /stock/api/getStockInfo.jsp?ex_ch=tse_2464.tw%7Ctse_2465.tw%7Ctse_2466.tw%7Ctse_2467.tw%7Ctse_2468.tw%7Ctse_2471.tw%7Ctse_2472.tw%7Ctse_2474.tw%7Ctse_2476.tw%7Ctse_3011.tw%7Ctse_2497.tw%7Ctse_2498.tw%7Ctse_2603.tw%7Ctse_2605.tw%7Ctse_2606.tw%7Ctse_2607.tw%7Ctse_2608.tw%7Ctse_2609.tw%7Ctse_2610.tw%7Ctse_2611.tw%7Ctse_2612.tw%7Ctse_2613.tw%7Ctse_2615.tw%7Ctse_2616.tw%7Ctse_2618.tw%7Ctse_2630.tw%7Ctse_2633.tw%7Ctse_2634.tw%7Ctse_2636.tw%7Ctse_2637.tw%7Cotc_2641.tw%7Ctse_2642.tw%7Cotc_2643.tw%7Ctse_2645.tw%7Ctse_2617.tw%7Ctse_2597.tw%7Ctse_2548.tw%7Ctse_2501.tw%7Ctse_2504.tw%7Ctse_2505.tw%7Ctse_2506.tw%7Ctse_2509.tw%7Ctse_2511.tw%7Ctse_2514.tw%7Ctse_2515.tw%7Ctse_2516.tw%7Ctse_2520.tw%7Ctse_2524.tw%7Ctse_2527.tw%7Cotc_2596.tw&json=1&delay=0&_=1797830757876 (Caused by NameResolutionError("HTTPSConnection(host='mis.twse.com.tw', port=443): Failed to resolve 'mis.twse.com.tw' ([Errno -5] No address associated with hostname)"))
+13:26:55 全市場掃描 1456 檔，耗時 645 秒
+13:26:55 盤中 13:26｜漲停 48、跌停 3｜上漲 1057／下跌 307｜前 100 名佔成交 84%｜→ market_board.html
+13:27:31   第 1 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+13:28:14   第 3 批查詢失敗：HTTPSConnectionPool(host='mis.twse.com.tw', port=443): Read timed out. (read timeout=15)
+13:32:39 全市場掃描 1872 檔，耗時 328 秒
+13:32:39 盤中 13:32｜漲停 64、跌停 5｜上漲 1377／下跌 371｜前 100 名佔成交 80%｜→ market_board.html
+13:32:54 收盤掃描
+13:33:25   第 3 批查詢失敗：Expecting value: line 22 column 1 (char 21)
+13:35:37 全市場掃描 1909 檔，耗時 164 秒
+13:35:38 盤中 13:35｜漲停 63、跌停 4｜上漲 1418／下跌 369｜前 100 名佔成交 79%｜→ market_board.html
+13:35:38 結束
+13:37:50 股票清單：上市 1230、上櫃 934 檔
+13:37:50 收盤掃描
+13:38:52 全市場掃描 1957 檔，耗時 62 秒
+13:38:52 盤中 13:38｜漲停 63、跌停 4｜上漲 1437／下跌 408｜前 100 名佔成交 79%｜→ market_board.html
+13:38:52 結束
+18:06:36 股票清單：上市 1230、上櫃 934 檔
+18:06:36 上市 1087 檔（證交所官方）
+18:07:13 櫃買中心資料抓取失敗：HTTPSConnectionPool(host='www.tpex.org.tw', port=443): Read timed out.
+18:07:13 上櫃改用盤中收盤掃描資料 870 檔
+18:07:13 收盤 18:07｜漲停 63、跌停 4｜上漲 1441／下跌 399｜前 100 名佔成交 79%｜→ market_board.html
+21:46:19 股票清單：上市 1230、上櫃 934 檔
+21:46:19 上市 1087 檔（證交所官方）
+21:46:38 上櫃 871 檔（櫃買中心）
+21:46:38 收盤 21:46｜漲停 63、跌停 4｜上漲 1455／下跌 380｜前 100 名佔成交 79%｜→ market_board.html
