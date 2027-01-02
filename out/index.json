@@ -1,0 +1,172 @@
+[
+ {
+  "guru": "buffett",
+  "id": "BUFFETT",
+  "name": "巴菲特",
+  "market": "TW",
+  "built": "2027-01-02 15:48",
+  "asof": "2026 年第 3 季財報",
+  "price_date": "1151231",
+  "tested": 722,
+  "count": {
+   "hit": 1,
+   "manual": 0,
+   "wait": 12,
+   "pending": 0
+  },
+  "file": "buffett_tw.json"
+ },
+ {
+  "guru": "buffett",
+  "id": "BUFFETT",
+  "name": "巴菲特",
+  "market": "US",
+  "built": "2027-01-02 15:51",
+  "asof": "S&P 1500，Yahoo 約 4 年財報（暫用）",
+  "price_date": "2026/12/31 當週",
+  "tested": 1154,
+  "count": {
+   "hit": 0,
+   "manual": 0,
+   "wait": 0,
+   "pending": 3
+  },
+  "file": "buffett_us.json"
+ },
+ {
+  "guru": "schloss",
+  "id": "SCHLOSS",
+  "name": "許洛斯",
+  "market": "TW",
+  "built": "2027-01-02 15:48",
+  "asof": "2026 年第 3 季財報",
+  "price_date": "1151231",
+  "tested": 1228,
+  "count": {
+   "hit": 46,
+   "manual": 0,
+   "wait": 60,
+   "pending": 0
+  },
+  "file": "schloss_tw.json"
+ },
+ {
+  "guru": "schloss",
+  "id": "SCHLOSS",
+  "name": "許洛斯",
+  "market": "US",
+  "built": "2027-01-02 15:51",
+  "asof": "S&P 1500，Yahoo 約 4 年財報（暫用）",
+  "price_date": "2026/12/31 當週",
+  "tested": 1468,
+  "count": {
+   "hit": 0,
+   "manual": 0,
+   "wait": 0,
+   "pending": 10
+  },
+  "file": "schloss_us.json"
+ },
+ {
+  "guru": "templeton",
+  "id": "TEMPLETON",
+  "name": "坦伯頓",
+  "market": "TW",
+  "built": "2027-01-02 15:48",
+  "asof": "2026 年第 3 季財報",
+  "price_date": "1151231",
+  "tested": 841,
+  "count": {
+   "hit": 8,
+   "manual": 0,
+   "wait": 10,
+   "pending": 0
+  },
+  "file": "templeton_tw.json"
+ },
+ {
+  "guru": "templeton",
+  "id": "TEMPLETON",
+  "name": "坦伯頓",
+  "market": "US",
+  "built": "2027-01-02 15:51",
+  "asof": "S&P 1500，Yahoo 約 4 年財報（暫用）",
+  "price_date": "2026/12/31 當週",
+  "tested": 1153,
+  "count": {
+   "hit": 0,
+   "manual": 0,
+   "wait": 9,
+   "pending": 0
+  },
+  "file": "templeton_us.json"
+ },
+ {
+  "guru": "lynch",
+  "id": "LYNCH",
+  "name": "彼得林區",
+  "market": "TW",
+  "built": "2027-01-02 15:49",
+  "asof": "2026 年第 3 季財報",
+  "price_date": "1151231",
+  "tested": 679,
+  "count": {
+   "hit": 62,
+   "manual": 0,
+   "wait": 22,
+   "pending": 1
+  },
+  "file": "lynch_tw.json"
+ },
+ {
+  "guru": "lynch",
+  "id": "LYNCH",
+  "name": "彼得林區",
+  "market": "US",
+  "built": "2027-01-02 15:51",
+  "asof": "S&P 1500，Yahoo 約 4 年財報（暫用）",
+  "price_date": "2026/12/31 當週",
+  "tested": 1056,
+  "count": {
+   "hit": 45,
+   "manual": 0,
+   "wait": 37,
+   "pending": 8
+  },
+  "file": "lynch_us.json"
+ },
+ {
+  "guru": "hohn",
+  "id": "HOHN",
+  "name": "霍恩",
+  "market": "TW",
+  "built": "2027-01-02 15:49",
+  "asof": "2026 年第 3 季財報",
+  "price_date": "1151231",
+  "tested": 571,
+  "count": {
+   "hit": 0,
+   "manual": 2,
+   "wait": 0,
+   "pending": 0
+  },
+  "file": "hohn_tw.json"
+ },
+ {
+  "guru": "hohn",
+  "id": "HOHN",
+  "name": "霍恩",
+  "market": "US",
+  "built": "2027-01-02 15:51",
+  "asof": "S&P 1500，Yahoo 約 4 年財報（暫用）",
+  "price_date": "2026/12/31 當週",
+  "tested": 893,
+  "count": {
+   "hit": 0,
+   "manual": 0,
+   "wait": 0,
+   "pending": 30
+  },
+  "file": "hohn_us.json"
+ }
+]

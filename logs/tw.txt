@@ -1,0 +1,7 @@
+15:45:26 月營收更新 2 個檔
+15:45:46   tpex_mainboard_quotes 失敗：525 Server Error: <none> for url: https://www.tpex.org.tw/openapi/v1/tpex_mainboard_quotes
+15:45:52 公司 2001 家，有股價 1951 家
+15:46:19 is_2026Q3：1997 家
+15:46:36 bs_2026Q3：1997 家
+15:46:50 cf_2026Q3：1997 家
+15:48:48 Yahoo 第 1 輪：2000 / 2002

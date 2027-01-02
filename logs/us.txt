@@ -1,0 +1,2 @@
+15:49:02 SEC 回應 403： SEC.gov | Request Rate Threshold Exceeded U.S. Securities and Exchange Commission Automated access to our sites must comply with SEC.gov's Privacy and Security Policy. Please visit www.sec.gov/developer for more developer resources and Fair Access guidelines. Please visit www.sec.gov/privacy for more information on Privacy Policy. Reference ID: 0.c65ec817.1798876142.5f6dacba 
+SEC 暫時限制這個網路位址，這次不更新 SEC 財報，保留上次資料

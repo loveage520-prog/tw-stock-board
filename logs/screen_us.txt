@@ -1,0 +1,5 @@
+巴菲特 US：檢查 1154 家 → hit 0、manual 0、wait 0、pending 3
+許洛斯 US：檢查 1468 家 → hit 0、manual 0、wait 0、pending 10
+坦伯頓 US：檢查 1153 家 → hit 0、manual 0、wait 9、pending 0
+彼得林區 US：檢查 1056 家 → hit 45、manual 0、wait 37、pending 8
+霍恩 US：檢查 893 家 → hit 0、manual 0、wait 0、pending 30
